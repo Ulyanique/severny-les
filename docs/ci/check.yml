@@ -1,5 +1,6 @@
-# Готовый workflow: переложить в .github/workflows/check.yml, когда у токена PR будет
-# разрешение на workflows (GitHub App в Arena его не имеет — пуш отклонили).
+# Готовый workflow. Включить одной командой владельца репозитория:
+#   cp docs/ci/check.yml .github/workflows/check.yml && git add .github && git commit -m ci && git push
+# (Arena-токен без workflows permission — пуш такого файла отклоняется GitHub'ом.)
 name: check
 
 on:
