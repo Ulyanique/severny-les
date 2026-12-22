@@ -7,7 +7,7 @@
       const watchWindow = (type, fn) => window.addEventListener(type, fn, { signal: lifetime.signal });
       const watchDocument = (type, fn) => document.addEventListener(type, fn, { signal: lifetime.signal });
       let rankedRun = null;
-      let atGrid = false, waitForTriggers = false;
+      let atGrid = false, waitForTriggers = false, contextLost = false;
       const sprintMode = !endless;
       let bypass = false, gamepadLast = [], drag = null, toastTimer, dirty = true, lastNote = -1, readyGas = false;
       if (handheld) {

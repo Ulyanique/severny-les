@@ -258,6 +258,20 @@
         if (document.hidden) unfocus();
         clockLast = performance.now();
       });
+      // Потеря WebGL-контекста (сон телефона, сброс драйвера): без кадра ехать нельзя —
+      // ставим паузу и замораживаем animate, пока браузер не вернёт контекст.
+      // lifetime отсекает намеренный forceContextLoss при смене трассы.
+      canvas.addEventListener("webglcontextlost", () => {
+        contextLost = true;
+        if (exportingMovie) movie.dismiss();
+        unfocus();
+      }, { signal: lifetime.signal });
+      canvas.addEventListener("webglcontextrestored", () => {
+        contextLost = false;
+        unfocus();
+        nextRear = null;
+        dirty = true;
+      }, { signal: lifetime.signal });
       canvas.onpointerdown = (e) => {
         if (car.crashing || car.wakeAge < 0.62 || drag || e.pointerType === "touch" && !e.isPrimary) return;
         if (tuning(mode)) {

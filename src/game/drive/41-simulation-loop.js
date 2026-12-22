@@ -169,7 +169,7 @@
         }
       }, animate = function(now) {
         if (lifetime.signal.aborted) return;
-        if (movie.blocked) {
+        if (movie.blocked || contextLost) {
           clockLast = now;
           requestAnimationFrame(animate);
           return;
