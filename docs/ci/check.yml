@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Сборка без зависимостей: npm install не нужен.
+      - run: npm ci
       # Проверяет, что модули src/ собираются в байт-в-байт тот же single-file,
       # синтаксис цел, а id в разметке и JS не разъехались.
       - run: npm run check
@@ -28,6 +28,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm ci
       - run: npm run build
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - run: npm run smoke

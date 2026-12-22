@@ -9,9 +9,11 @@ Cloudflare Worker `minus34-records.minus34-rally.workers.dev`), 9 языков �
 
 ## Быстрый старт
 
-Нужен только Node ≥ 18, зависимостей нет.
+Нужен Node ≥ 18. Зависимости только dev: `three` + `esbuild` для сборки,
+`@sparticuz/chromium` + `puppeteer-core` для browser smoke.
 
 ```bash
+npm install     # dev-зависимости (один раз)
 npm run dev     # dev-сервер на http://0.0.0.0:5173 — сборка в памяти + авто-перезагрузка при правках в src/
 npm run build   # собрать самодостаточный single-file dist/index.html
 npm run check   # проверки: сборка == замороженный оригинал v93, синтаксис, id-разметка/JS/CSS, файлы-сироты
@@ -40,9 +42,8 @@ src/
     audio/*.bin             PCM-сэмплы: волна, щётки, удары, салонный вход
     radio/texture-chunks.json  текстуры магнитолы (14 слоёв)
   game/
-    vendor/                 Three.js r187 по маркерам бандла: 00-runtime,
-                            10-three-module, 20-three-core, 30-three-exports,
-                            40-rounded-box (vendored, не редактировать)
+    vendor/entry.js         точка входа vendor-бандла: build собирает three@0.187.0
+                            через esbuild в three_module_exports (не vendored-копия)
     data/                   country-names, country-flags (генерируется из ассетов),
                             driver-book, online-board
     drive/01..46 + 28b      тело mountDrive по разделам: конфиг → лес/дорога → физика →

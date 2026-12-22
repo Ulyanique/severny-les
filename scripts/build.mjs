@@ -10,6 +10,7 @@
 // Итог на неизменённых модулях байт-в-байт равен legacy/minus-34-baseline.html
 // (проверка: npm run check).
 import fs from 'node:fs';
+import * as esbuild from 'esbuild';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -32,12 +33,9 @@ function assembleJs(files) {
 
 // Порядок главного бандла: сначала vendor и данные верхнего уровня IIFE,
 // затем тело mountDrive по чанкам, затем Pioneer и бут.
+// Vendor Three.js больше не лежит кусками в репозитории: его генерирует build.mjs
+// из npm three@0.187.0 через entry в src/game/vendor/entry.js (см. vendorBundle()).
 export const MAIN_CHUNKS = [
-  'src/game/vendor/00-runtime.js',
-  'src/game/vendor/10-three-module.js',
-  'src/game/vendor/20-three-core.js',
-  'src/game/vendor/30-three-exports.js',
-  'src/game/vendor/40-rounded-box.js',
   'src/game/data/country-names.js',
   'src/game/data/country-flags.js',
   'src/game/data/driver-book.js',
@@ -189,8 +187,34 @@ function substitute(text, token, value, where) {
   return text.split(token).join(value);
 }
 
+// Vendor-бандл: esbuild собирает entry.js в IIFE с globalName three_module_exports.
+// Игровой код исторически ссылается на классы голыми именами (Vector3, Scene, …) —
+// shim деструктурирует все экспорты three в область видимости главного IIFE;
+// список экспортов читается из установленного three.module.js при сборке.
+function vendorBundle() {
+  const result = esbuild.buildSync({
+    entryPoints: ['src/game/vendor/entry.js'],
+    bundle: true,
+    format: 'iife',
+    globalName: 'three_module_exports',
+    platform: 'browser',
+    target: 'es2020',
+    write: false,
+    logLevel: 'silent',
+  });
+  const moduleSource = read('node_modules/three/build/three.module.js');
+  const exportBlocks = [...moduleSource.matchAll(/export\s*\{([^}]*)\}/g)];
+  if (!exportBlocks.length) throw new Error('не найден экспорт в three.module.js');
+  const names = exportBlocks[exportBlocks.length - 1][1]
+    .split(',').map((s) => s.trim()).filter(Boolean)
+    .map((s) => (s.includes(' as ') ? s.split(' as ')[1].trim() : s));
+  // RoundedBoxGeometry — аддон, его нет в экспортах three.module.js, но игровой код зовёт его голым именем.
+  if (!names.includes('RoundedBoxGeometry')) names.push('RoundedBoxGeometry');
+  return result.outputFiles[0].text + `const {${names.join(',')}} = three_module_exports;\n`;
+}
+
 export function assembleMainJs() {
-  let main = assembleJs(MAIN_CHUNKS);
+  let main = '(() => {\n' + vendorBundle() + assembleJs(MAIN_CHUNKS);
   for (const [token, file] of Object.entries(BINARY_TOKENS)) {
     main = substitute(main, token, fs.readFileSync(file).toString('base64'), file);
   }

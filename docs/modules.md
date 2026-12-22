@@ -14,11 +14,7 @@
 | `src/scripts/locale/05-online-text.js` | 255–281 | словарь: онлайн-таблица |
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
-| `src/game/vendor/00-runtime.js` | 1–8 | runtime-обёртки IIFE esbuild |
-| `src/game/vendor/10-three-module.js` | 9–456 | three.module.js, часть 1 |
-| `src/game/vendor/20-three-core.js` | 457–32750 | three.core.js (ядро) |
-| `src/game/vendor/30-three-exports.js` | 32751–44141 | three.module.js, часть 2 (экспорты) |
-| `src/game/vendor/40-rounded-box.js` | 44142–44261 | RoundedBoxGeometry |
+| `src/game/vendor/entry.js` | — | `export * from 'three'` + RoundedBoxGeometry; build собирает esbuild'ом в `three_module_exports` (three@0.187.0 из npm), классы деструктурируются shim'ом в build.mjs |
 | `src/game/data/country-names.js` | 44262–44263 | данные: названия стран (en) |
 | `src/game/data/country-flags.js` | 44264–44540 | лицензия flag-icons + объект, генерируемый build из `src/assets/flags/*.webp` |
 | `src/game/data/driver-book.js` | 44541–44619 | рекорды водителя: localStorage, IIFE |
