@@ -23,7 +23,7 @@ let buildError = null;
 async function rebuild() {
   try {
     await loadBuild();
-    html = build();
+    html = build({ sourcemap: true });
     buildError = null;
     version++;
     console.log(`[dev] собран dist в памяти (${html.length} chars), версия ${version}`);

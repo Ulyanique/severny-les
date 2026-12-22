@@ -8,7 +8,7 @@
 ## Команды
 
 ```bash
-npm run dev        # dev-сервер 0.0.0.0:5173, пересборка по вотчеру, авто-reload браузера
+npm run dev        # dev-сервер 0.0.0.0:5173, пересборка по вотчеру, авто-reload, инлайн-sourcemap главного JS
 npm run build      # сборка dist/index.html из src/ (нужны devDeps: three, esbuild)
 npm run check      # проверки: сборка == эталон legacy/, синтаксис, id, CSS-селекторы, файлы-сироты
 npm run smoke      # браузерный smoke-тест (playwright или Sparticuz, см. ниже)

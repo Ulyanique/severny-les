@@ -239,28 +239,127 @@ function moduleBundle(file, globalName) {
   return result.outputFiles[0].text;
 }
 
-export function assembleMainJs() {
-  let main = '(() => {\n' + vendorBundle() + moduleBundle('src/modules/route-geometry.mjs', 'route_geometry_module') + moduleBundle('src/modules/car-physics.mjs', 'car_physics_module') + moduleBundle('src/modules/audio-dsp.mjs', 'audio_dsp_module') + assembleJs(MAIN_CHUNKS);
+// Построчная сборка главного JS с провенансом (для dev-sourcemap): каждая выходная
+// строка знает свой исходный файл и строку. Подстановки токенов выполняются по строкам;
+// новые строки от ассетов получают провенанс ассета (шейдеры — честные .glsl-строки).
+// Итоговая строка при выключенной карте байт-в-байт та же, что при прямой конкатенации.
+function trackedMain() {
+  const lines = [];   // тексты строк без '\n'
+  const prov = [];    // {file|null, line(1-based)} на строку, null = сгенерировано
+  let open = false;   // последняя строка не завершена (нет trailing '\n')
+
+  function append(text, file, firstLine = 1) {
+    if (!text) return;
+    const parts = text.split('\n');
+    for (let i = 0; i < parts.length; i++) {
+      if (i === 0 && open && lines.length) {
+        // Слияние в открытую строку; пустая открытая строка фактически начинается здесь.
+        if (lines[lines.length - 1] === '') prov[prov.length - 1] = file ? { file, line: firstLine } : null;
+        lines[lines.length - 1] += parts[i];
+      } else {
+        lines.push(parts[i]);
+        prov.push(file ? { file, line: firstLine + i } : null);
+      }
+    }
+    open = true; // последняя строка открыта: следующий append вольёт в неё первую часть
+  }
+
+  function subst(token, value, assetFile, assetFirstLine = 1, where) {
+    const full = lines.join('\n');
+    const count = full.split(token).length - 1;
+    if (count !== 1) throw new Error(`${where}: токен ${token} встречается ${count} раз(а), ожидался 1`);
+    const pos = full.indexOf(token);
+    let lineIdx = 0, acc = 0;
+    while (acc + lines[lineIdx].length < pos) { acc += lines[lineIdx].length + 1; lineIdx++; }
+    const col = pos - acc;
+    const prefix = lines[lineIdx].slice(0, col);
+    const suffix = lines[lineIdx].slice(col + token.length);
+    const vparts = value.split('\n');
+    const newLines = vparts.length === 1
+      ? [prefix + vparts[0] + suffix]
+      : [prefix + vparts[0], ...vparts.slice(1, -1), vparts[vparts.length - 1] + suffix];
+    const newProv = vparts.length === 1
+      ? [prov[lineIdx]]
+      : [prov[lineIdx], ...vparts.slice(1, -1).map((_, k) => (assetFile ? { file: assetFile, line: assetFirstLine + 1 + k } : null)), assetFile ? { file: assetFile, line: assetFirstLine + vparts.length - 1 } : null];
+    lines.splice(lineIdx, 1, ...newLines);
+    prov.splice(lineIdx, 1, ...newProv);
+  }
+
+  append('(() => {\n', null);
+  append(vendorBundle(), null);
+  append(moduleBundle('src/modules/route-geometry.mjs', 'route_geometry_module'), null);
+  append(moduleBundle('src/modules/car-physics.mjs', 'car_physics_module'), null);
+  append(moduleBundle('src/modules/audio-dsp.mjs', 'audio_dsp_module'), null);
+  for (const file of MAIN_CHUNKS) {
+    const raw = read(file);
+    const stripped = raw.startsWith('// @module:');
+    let body = stripModuleHeader(raw, 'js');
+    if (body && !body.endsWith('\n')) body += '\n';
+    append(body, file, stripped ? 2 : 1);
+  }
   for (const [token, file] of Object.entries(BINARY_TOKENS)) {
-    main = substitute(main, token, fs.readFileSync(file).toString('base64'), file);
+    subst(token, fs.readFileSync(file).toString('base64'), null, 1, file);
   }
   for (const [token, file] of Object.entries(SHADER_TOKENS)) {
-    main = substitute(main, token, read(file), file);
+    subst(token, read(file), file, 1, file);
   }
   for (const [token, spec] of Object.entries(TEXT_TOKENS)) {
     let value = read(spec.file);
-    if (spec.stripHeader) value = stripModuleHeader(value, spec.stripHeader);
-    main = substitute(main, token, value, spec.file);
+    let firstLine = 1;
+    if (spec.stripHeader) { value = stripModuleHeader(value, spec.stripHeader); firstLine = 2; }
+    subst(token, value, spec.file, firstLine, spec.file);
   }
-  main = substitute(main, '__COUNTRY_FLAGS__', countryFlagsEntries(), 'src/assets/flags/');
-  main = substitute(main, '__LANTERN_GLYPHS__', lanternGlyphCases(), 'src/assets/lantern-glyphs.json');
+  subst('__COUNTRY_FLAGS__', countryFlagsEntries(), null, 1, 'src/assets/flags/');
+  subst('__LANTERN_GLYPHS__', lanternGlyphCases(), null, 1, 'src/assets/lantern-glyphs.json');
   // URL API рекордов: config/records-api.json, переопределяется env RECORDS_API_URL.
   const recordsApi = process.env.RECORDS_API_URL || JSON.parse(read('config/records-api.json')).apiBaseUrl;
-  main = substitute(main, '__RECORDS_API_URL__', recordsApi, 'config/records-api.json');
+  subst('__RECORDS_API_URL__', recordsApi, null, 1, 'config/records-api.json');
+  return { lines, prov };
+}
+
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function vlq(value) {
+  let v = value < 0 ? ((-value) << 1) | 1 : value << 1;
+  let out = '';
+  do {
+    let digit = v & 31;
+    v >>>= 5;
+    if (v > 0) digit |= 32;
+    out += B64[digit];
+  } while (v > 0);
+  return out;
+}
+
+// Source map v3: по сегменту на строку (колонка 0 -> начало исходной строки).
+// Источники — пути от корня репозитория с префиксом '/': dev-сервер раздаёт src/ и config/ как статику.
+function buildSourceMap(prov) {
+  const sources = [];
+  const sourceIndex = new Map();
+  const mappings = [];
+  let prevSrc = 0, prevLine = 0;
+  for (const p of prov) {
+    if (!p) { mappings.push(''); continue; }
+    if (!sourceIndex.has(p.file)) { sourceIndex.set(p.file, sources.length); sources.push('/' + p.file); }
+    const src = sourceIndex.get(p.file);
+    const line0 = p.line - 1;
+    mappings.push(vlq(0) + vlq(src - prevSrc) + vlq(line0 - prevLine) + vlq(0));
+    prevSrc = src;
+    prevLine = line0;
+  }
+  return { version: 3, sources, names: [], mappings: mappings.join(';') };
+}
+
+export function assembleMainJs({ sourcemap = false } = {}) {
+  const { lines, prov } = trackedMain();
+  let main = lines.join('\n');
+  if (sourcemap) {
+    const map = buildSourceMap(prov);
+    main += '\n//# sourceMappingURL=data:application/json;base64,' + Buffer.from(JSON.stringify(map), 'utf8').toString('base64');
+  }
   return main;
 }
 
-export function build() {
+export function build({ sourcemap = false } = {}) {
   let html = read('index.html');
   const values = {
     '%%TOUCH_JS%%': stripModuleHeader(read('src/scripts/bootstrap/touch.js'), 'js'),
@@ -269,7 +368,7 @@ export function build() {
     '%%LOCALE_JS%%': assembleJs(LOCALE_CHUNKS),
     '%%SOUND_DATA_URI%%': 'data:audio/mp4;base64,' + fs.readFileSync('src/assets/sound-loop.mp4').toString('base64'),
     '%%ERROR_JS%%': stripModuleHeader(read('src/scripts/bootstrap/error-handler.js'), 'js'),
-    '%%MAIN_JS%%': assembleMainJs(),
+    '%%MAIN_JS%%': assembleMainJs({ sourcemap }),
   };
   for (const [token, value] of Object.entries(values)) html = substitute(html, token, value, 'index.html');
   if (html.includes('%%')) throw new Error('в сборке остались токены %%...%%');

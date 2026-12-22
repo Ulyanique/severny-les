@@ -157,8 +157,9 @@ esbuild: `src/game/vendor/entry.js` собирается в `three_module_export
    Golden `scripts/golden-audio.mjs`: PCM-пробы, пробы+суммы всех слоёв,
    toString-roundtrip для ворклета — проверено и на бандольном esbuild-выводе.
 4. ✅ **Three.js через npm** (шаг 4): `three@0.187.0` + esbuild, shim-деструктуризация
-   экспортов, `RoundedBoxGeometry` из аддонов. Sourcemaps в dev — следующим шагом
-   при переходе главного бандла на esbuild-entry (пилот — геометрия трассы).
+   экспортов, `RoundedBoxGeometry` из аддонов. Sourcemaps в dev — ✅ отдельным шагом:
+   построчная сборка с провенансом в build.mjs, инлайн-карта только в dev
+   (production-байты неизменны); источники — чанки, .glsl и ассеты.
 5. ✅ **GLSL в файлы.** Все статические сегменты ≥120 симв. (90 файлов,
    `src/shaders/*.glsl`) вынесены; build подставляет их токенами `__GLSL_*__`
    внутрь шаблонных литералов (raw) — dist при этом байт-в-байт равен эталону.
