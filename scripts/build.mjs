@@ -299,6 +299,7 @@ function trackedMain() {
   append(moduleBundle('src/modules/marker-motion.mjs', 'marker_motion_module'), null);
   append(moduleBundle('src/modules/marker-layout.mjs', 'marker_layout_module'), null);
   append(moduleBundle('src/modules/camera-math.mjs', 'camera_math_module'), null);
+  append(moduleBundle('src/modules/glass-wipers.mjs', 'glass_wipers_module'), null);
   for (const file of MAIN_CHUNKS) {
     const raw = read(file);
     const stripped = raw.startsWith('// @module:');

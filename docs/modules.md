@@ -15,6 +15,7 @@
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
 | `src/shaders/*.glsl` | — | 90 файлов: статические сегменты шейдеров, подставляются токенами `__GLSL_*__` (check сверяет пары токен↔файл) |
+| `src/modules/glass-wipers.mjs` | — | стекло и щётки: снег/слякоть + решатель капель (createGlassWipers); golden `npm test` (scripts/golden-glass.mjs) |
 | `src/modules/camera-math.mjs` | — | поза камеры водителя и импакт-позы (createCameraRig); golden `npm test` (scripts/golden-camera.mjs) |
 | `src/modules/marker-layout.mjs` | — | раскладка маркеров у поворотов: столбы-ориентиры, сдвиг 1.5м, сайты (createMarkerLayout); golden `npm test` (scripts/golden-layout.mjs) |
 | `src/modules/marker-motion.mjs` | — | моушн маркеров-делиниаторов: удар, полёт, ремап, чекпоинты (createMarkerMotion); golden `npm test` (scripts/golden-marker.mjs) |
@@ -54,7 +55,7 @@
 | `src/game/drive/19-lamp-fixtures.js` | 50527–51211 | расстановка фонарей, проводов и указателей; математика слотов/фиксаций — `src/modules/lamp-placement.mjs`, моушн/раскладка маркеров — `src/modules/marker-motion.mjs` / `marker-layout.mjs` |
 | `src/game/drive/20-roadside-stream.js` | 51212–51585 | стриминг дороги/леса вокруг машины, шевроны поворотов; физика падения столбов — `src/modules/pole-physics.mjs` |
 | `src/game/drive/21-cabin-finish.js` | 51586–52266 | отделка салона и зеркала заднего вида |
-| `src/game/drive/22-glass-wipers.js` | 52267–52755 | стекло: снег/слякоть и решатель щёток |
+| `src/game/drive/22-glass-wipers.js` | 52267–52755 | стекло: снег/слякоть и решатель щёток; shim модуля `src/modules/glass-wipers.mjs` + обёртки над glassSolver |
 | `src/game/drive/23-glass-passes.js` | 52756–53365 | проходы стекла: blur щёток, вода, плёнка |
 | `src/game/drive/24-cabin-interior.js` | 53366–54682 | интерьер салона целиком: buildInterior |
 | `src/game/drive/25-sky-pane-meter.js` | 54683–54880 | небо, свет на стекле и экспозамер кадра |
