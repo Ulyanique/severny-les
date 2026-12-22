@@ -13,7 +13,7 @@
     "check": "node scripts/check.mjs",
     "split": "node scripts/split-original.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "test": "node scripts/golden-route.mjs && node scripts/golden-route2.mjs && node scripts/golden-physics.mjs && node scripts/golden-audio.mjs && node scripts/golden-rally.mjs && node scripts/golden-snow.mjs && node scripts/golden-pole.mjs && node scripts/golden-mux.mjs && node scripts/golden-movie-audio.mjs && node scripts/golden-lamp.mjs && node scripts/golden-marker.mjs && node scripts/golden-layout.mjs && node scripts/golden-camera.mjs && node scripts/golden-glass.mjs",
+    "test": "node scripts/golden-route.mjs && node scripts/golden-route2.mjs && node scripts/golden-physics.mjs && node scripts/golden-audio.mjs && node scripts/golden-rally.mjs && node scripts/golden-snow.mjs && node scripts/golden-pole.mjs && node scripts/golden-mux.mjs && node scripts/golden-movie-audio.mjs && node scripts/golden-lamp.mjs && node scripts/golden-marker.mjs && node scripts/golden-layout.mjs && node scripts/golden-camera.mjs && node scripts/golden-glass.mjs && node scripts/golden-forest.mjs",
     "format": "prettier --write \"src/styles/**/*.css\""
   },
   "devDependencies": {

@@ -15,6 +15,7 @@
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
 | `src/shaders/*.glsl` | — | 90 файлов: статические сегменты шейдеров, подставляются токенами `__GLSL_*__` (check сверяет пары токен↔файл) |
+| `src/modules/forest-placement.mjs` | — | решения раскладки леса: setback/waveStand/keepPlant/place + циклы fillBlock (createForestPlacer); golden `npm test` (scripts/golden-forest.mjs) |
 | `src/modules/glass-wipers.mjs` | — | стекло и щётки: снег/слякоть + решатель капель (createGlassWipers); golden `npm test` (scripts/golden-glass.mjs) |
 | `src/modules/camera-math.mjs` | — | поза камеры водителя и импакт-позы (createCameraRig); golden `npm test` (scripts/golden-camera.mjs) |
 | `src/modules/marker-layout.mjs` | — | раскладка маркеров у поворотов: столбы-ориентиры, сдвиг 1.5м, сайты (createMarkerLayout); golden `npm test` (scripts/golden-layout.mjs) |
@@ -40,7 +41,7 @@
 | `src/game/drive/04-language-menu.js` | 45118–45248 | меню выбора языка |
 | `src/game/drive/05-country-picker.js` | 45249–45369 | выбор страны водителя с флагами |
 | `src/game/drive/06-driver-menu.js` | 45370–45746 | меню водителя и рекордов |
-| `src/game/drive/07-forest.js` | 45747–46568 | генерация леса вдоль трассы |
+| `src/game/drive/07-forest.js` | 45747–46568 | генерация леса вдоль трассы; решения раскладки — `src/modules/forest-placement.mjs`, эмиссия геометрии здесь |
 | `src/game/drive/08-snow-terrain.js` | 46569–46836 | снежный рельеф: Three-обёртки; профиль/порошок — `src/modules/snow-terrain.mjs` |
 | `src/game/drive/09-road.js` | 46837–47445 | построение полотна дороги и обочин |
 | `src/game/drive/10-wheel-cluster.js` | 47446–48109 | колесо BMW и цифровая приборная панель |
