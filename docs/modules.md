@@ -18,7 +18,7 @@
 | `src/modules/rally-seed.mjs` | — | генератор бесконечной трассы по сиду (createRally); golden `npm test` (scripts/golden-rally.mjs) |
 | `src/modules/audio-dsp.mjs` | — | аудио-DSP: PCM-декодеры, слои волна/дворники/удар, makeStraightSix; golden `npm test` (scripts/golden-audio.mjs) |
 | `src/modules/car-physics.mjs` | — | физика машины (stepCar и подсистемы), ES-модуль; golden-replay `npm test` (scripts/golden-physics.mjs) |
-| `src/modules/route-geometry.mjs` | — | чистая геометрия трассы, ES-модуль; golden `npm test` (scripts/golden-route.mjs) |
+| `src/modules/route-geometry.mjs` | — | геометрия трассы целиком (slope/x/profile/tilt/verges/поляны/ноты/лампы); golden `npm test` (golden-route.mjs + golden-route2.mjs) |
 | `src/game/vendor/entry.js` | — | `export * from 'three'` + RoundedBoxGeometry; build собирает esbuild'ом в `three_module_exports` (three@0.187.0 из npm), классы деструктурируются shim'ом в build.mjs |
 | `src/game/data/country-names.js` | 44262–44263 | данные: названия стран (en) |
 | `src/game/data/country-flags.js` | 44264–44540 | лицензия flag-icons + объект, генерируемый build из `src/assets/flags/*.webp` |
@@ -41,7 +41,7 @@
 | `src/game/drive/14-lantern-glsl.js` | 49027–49076 | GLSL фонарей-«волны» на встречной полосе |
 | `src/game/drive/15-lighting.js` | 49077–49334 | освещение: beam map, LOW_BEAM, WORLD_LIGHT, uniforms |
 | `src/game/drive/16-scene-helpers.js` | 49335–49430 | сцены world/room и 3D-хелперы piece/group/emitter |
-| `src/game/drive/17-route-geometry.js` | 49431–49725 | геометрия трассы: поляны, фонари, verges; чистая часть — `src/modules/route-geometry.mjs` |
+| `src/game/drive/17-route-geometry.js` | 49431–49725 | shim модуля геометрии + `allLamps` (остальное — `src/modules/route-geometry.mjs`) |
 | `src/game/drive/18-car-physics.js` | 49726–50526 | shim модуля `src/modules/car-physics.mjs` + регистрация деревьев (trunkBins) |
 | `src/game/drive/19-lamp-fixtures.js` | 50527–51211 | расстановка фонарей, проводов и указателей |
 | `src/game/drive/20-roadside-stream.js` | 51212–51585 | стриминг дороги/леса вокруг машины, шевроны поворотов |
