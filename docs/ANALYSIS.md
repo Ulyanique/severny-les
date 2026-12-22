@@ -151,9 +151,11 @@ esbuild: `src/game/vendor/entry.js` собирается в `three_module_export
    `scripts/golden-physics.mjs`: LCG-лента 90 с + straight 30 с при h=1/120,
    сверка === снапшотов и всех числовых полей. Crash-ветки с деревьями лентой
    не покрыты (код перенесён дословно).
-3. **Аудио-синтез** (`31-audio-synth.js`, `32-cabin-audio.js`): функции уже почти
-   самодостаточны (PCM теперь ассеты, а не строки в коде) — выносятся в модули,
-   принимающие `AudioContext` параметром.
+3. ✅ **Аудио-синтез** (`src/modules/audio-dsp.mjs`): PCM-декодеры и слои
+   (wave/wiper/impact) + makeStraightSix + реестр импактов — автономные функции
+   без AudioContext (рендер в ворклет); 32-й чанк (UI микшера) остался в бандле.
+   Golden `scripts/golden-audio.mjs`: PCM-пробы, пробы+суммы всех слоёв,
+   toString-roundtrip для ворклета — проверено и на бандольном esbuild-выводе.
 4. ✅ **Three.js через npm** (шаг 4): `three@0.187.0` + esbuild, shim-деструктуризация
    экспортов, `RoundedBoxGeometry` из аддонов. Sourcemaps в dev — следующим шагом
    при переходе главного бандла на esbuild-entry (пилот — геометрия трассы).

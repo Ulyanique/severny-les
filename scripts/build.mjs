@@ -231,7 +231,7 @@ function moduleBundle(file, globalName) {
 }
 
 export function assembleMainJs() {
-  let main = '(() => {\n' + vendorBundle() + moduleBundle('src/modules/route-geometry.mjs', 'route_geometry_module') + moduleBundle('src/modules/car-physics.mjs', 'car_physics_module') + assembleJs(MAIN_CHUNKS);
+  let main = '(() => {\n' + vendorBundle() + moduleBundle('src/modules/route-geometry.mjs', 'route_geometry_module') + moduleBundle('src/modules/car-physics.mjs', 'car_physics_module') + moduleBundle('src/modules/audio-dsp.mjs', 'audio_dsp_module') + assembleJs(MAIN_CHUNKS);
   for (const [token, file] of Object.entries(BINARY_TOKENS)) {
     main = substitute(main, token, fs.readFileSync(file).toString('base64'), file);
   }

@@ -23,7 +23,7 @@
       sat, mix, bell,
       roadAt, roadX, roadSlope, trackDistance, roadStation,
       trunkBins,
-      registerImpact,
+      registerImpact: (...args) => registerImpact(...args),
       poleImpacts: () => (typeof poleImpacts !== "undefined" ? poleImpacts : undefined),
       roadSurface: () => (typeof roadSurface === "function" ? roadSurface : null)
     });

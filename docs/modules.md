@@ -14,6 +14,7 @@
 | `src/scripts/locale/05-online-text.js` | 255–281 | словарь: онлайн-таблица |
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
+| `src/modules/audio-dsp.mjs` | — | аудио-DSP: PCM-декодеры, слои волна/дворники/удар, makeStraightSix; golden `npm test` (scripts/golden-audio.mjs) |
 | `src/modules/car-physics.mjs` | — | физика машины (stepCar и подсистемы), ES-модуль; golden-replay `npm test` (scripts/golden-physics.mjs) |
 | `src/modules/route-geometry.mjs` | — | чистая геометрия трассы, ES-модуль; golden `npm test` (scripts/golden-route.mjs) |
 | `src/game/vendor/entry.js` | — | `export * from 'three'` + RoundedBoxGeometry; build собирает esbuild'ом в `three_module_exports` (three@0.187.0 из npm), классы деструктурируются shim'ом в build.mjs |
@@ -53,7 +54,7 @@
 | `src/game/drive/28b-lantern-glyphs.js` | 56142–56219 | switch масок слов-фонарей; данные — `src/assets/lantern-glyphs.json`, build генерирует case-строки |
 | `src/game/drive/29-lens-renderer.js` | 56220–56456 | линза, рендерер, render targets и размер кадра |
 | `src/game/drive/30-camera.js` | 56457–56658 | поза камеры водителя и отрисовка кадра |
-| `src/game/drive/31-audio-synth.js` | 56659–57249 | синтез звука: WAV-слои, двигатель «прямая шестёрка» |
+| `src/game/drive/31-audio-synth.js` | 56659–57249 | кэши PCM + driveSoundState; DSP-слои — `src/modules/audio-dsp.mjs` |
 | `src/game/drive/32-cabin-audio.js` | 57250–57769 | сведение звука салона |
 | `src/game/drive/33-radio-movie-audio.js` | 57770–58069 | таймлайн радио и аудио для киноэкспорта |
 | `src/game/drive/34-movie-recorder.js` | 58070–58371 | запись поездки (видео + звук в MP4) |
