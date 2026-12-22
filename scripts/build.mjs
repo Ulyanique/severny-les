@@ -1,0 +1,159 @@
+// Сборка −34° из модулей src/ в один самодостаточный dist/index.html (как исходный single-file релиз).
+//
+// - Корневой index.html — шаблон с токенами %%...%% (разметка, meta, порядок скриптов).
+// - JS/CSS модули могут начинаться со строки `// @module:` / `/* @module:` — build её срезает.
+// - Чанки склеиваются в исходном порядке. Внутри mountDrive все чанки — части одного
+//   тела функции (общее замыкание), поэтому по отдельности они не запускаются:
+//   порядок в списках ниже — часть контракта. См. docs/ANALYSIS.md.
+// - Бинарные ассеты (PCM, радио-текстуры, Pioneer CSS) подставляются по токенам
+//   __...__ внутри chunk'ов; звук салона — по токену %%SOUND_DATA_URI%% в шаблоне.
+// Итог на неизменённых модулях байт-в-байт равен legacy/minus-34-v93-original.html
+// (проверка: npm run check).
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const read = (file) => fs.readFileSync(file, 'utf8');
+
+function stripModuleHeader(content, kind) {
+  const marker = kind === 'css' ? '/* @module:' : '// @module:';
+  if (!content.startsWith(marker)) return content;
+  const nl = content.indexOf('\n');
+  return nl < 0 ? '' : content.slice(nl + 1);
+}
+
+function assembleJs(files) {
+  return files.map((file) => {
+    const body = stripModuleHeader(read(file), 'js');
+    return body.endsWith('\n') || body === '' ? body : body + '\n';
+  }).join('');
+}
+
+// Порядок главного бандла: сначала vendor и данные верхнего уровня IIFE,
+// затем тело mountDrive по чанкам, затем Pioneer и бут.
+export const MAIN_CHUNKS = [
+  'src/game/vendor/three.js',
+  'src/game/data/country-names.js',
+  'src/game/data/country-flags.js',
+  'src/game/data/driver-book.js',
+  'src/game/data/online-board.js',
+  'src/game/shell-dom.js',
+  'src/game/drive/01-config.js',
+  'src/game/drive/02-world-shadows.js',
+  'src/game/drive/03-text-bindings.js',
+  'src/game/drive/04-language-menu.js',
+  'src/game/drive/05-country-picker.js',
+  'src/game/drive/06-driver-menu.js',
+  'src/game/drive/07-forest.js',
+  'src/game/drive/08-snow-terrain.js',
+  'src/game/drive/09-road.js',
+  'src/game/drive/10-wheel-cluster.js',
+  'src/game/drive/11-radio.js',
+  'src/game/drive/12-arms.js',
+  'src/game/drive/13-rally-seed.js',
+  'src/game/drive/14-lantern-glsl.js',
+  'src/game/drive/15-lighting.js',
+  'src/game/drive/16-scene-helpers.js',
+  'src/game/drive/17-route-geometry.js',
+  'src/game/drive/18-car-physics.js',
+  'src/game/drive/19-lamp-fixtures.js',
+  'src/game/drive/20-roadside-stream.js',
+  'src/game/drive/21-cabin-finish.js',
+  'src/game/drive/22-glass-wipers.js',
+  'src/game/drive/23-glass-passes.js',
+  'src/game/drive/24-cabin-interior.js',
+  'src/game/drive/25-sky-pane-meter.js',
+  'src/game/drive/26-bonnet-optics.js',
+  'src/game/drive/27-fx-particles.js',
+  'src/game/drive/28-lantern-words.js',
+  'src/game/drive/28b-lantern-glyphs.js',
+  'src/game/drive/29-lens-renderer.js',
+  'src/game/drive/30-camera.js',
+  'src/game/drive/31-audio-synth.js',
+  'src/game/drive/32-cabin-audio.js',
+  'src/game/drive/33-radio-movie-audio.js',
+  'src/game/drive/34-movie-recorder.js',
+  'src/game/drive/35-menu-glass.js',
+  'src/game/drive/36-drive-state-a.js',
+  'src/game/drive/37-drive-state-b.js',
+  'src/game/drive/38-seat-lens-ui.js',
+  'src/game/drive/39-touch-layout.js',
+  'src/game/drive/40-pad-input.js',
+  'src/game/drive/41-simulation-loop.js',
+  'src/game/drive/42-route-start.js',
+  'src/game/drive/43-desktop-ui.js',
+  'src/game/drive/44-init-state.js',
+  'src/game/drive/45-input-bindings.js',
+  'src/game/drive/46-init-run.js',
+  'src/game/pioneer/pioneer-copy.js',
+  'src/game/pioneer/pioneer-player.js',
+  'src/game/99-boot.js',
+];
+
+export const LOCALE_CHUNKS = [
+  'src/scripts/locale/00-header.js',
+  'src/scripts/locale/01-menu-text.js',
+  'src/scripts/locale/02-race-text.js',
+  'src/scripts/locale/03-driver-text.js',
+  'src/scripts/locale/04-pad-text.js',
+  'src/scripts/locale/05-online-text.js',
+  'src/scripts/locale/06-phone-text.js',
+  'src/scripts/locale/07-logic.js',
+];
+
+// Токены внутри chunk'ов главного бандла -> содержимое файлов ассетов.
+const BINARY_TOKENS = {
+  __PCM_WAVE__: 'src/assets/audio/wave-pcm.bin',
+  __PCM_WIPER__: 'src/assets/audio/wiper-pcm.bin',
+  __PCM_IMPACT__: 'src/assets/audio/impact-pcm.bin',
+  __PCM_CABIN_ENTRY__: 'src/assets/audio/cabin-entry-pcm.bin',
+};
+const TEXT_TOKENS = {
+  __RADIO_TEXTURE_CHUNKS__: { file: 'src/assets/radio/texture-chunks.json' },
+  __PIONEER_CSS__: { file: 'src/styles/pioneer.css', stripHeader: 'css' },
+};
+
+function substitute(text, token, value, where) {
+  const count = text.split(token).length - 1;
+  if (count !== 1) throw new Error(`${where}: токен ${token} встречается ${count} раз(а), ожидался 1`);
+  return text.split(token).join(value);
+}
+
+export function assembleMainJs() {
+  let main = assembleJs(MAIN_CHUNKS);
+  for (const [token, file] of Object.entries(BINARY_TOKENS)) {
+    main = substitute(main, token, fs.readFileSync(file).toString('base64'), file);
+  }
+  for (const [token, spec] of Object.entries(TEXT_TOKENS)) {
+    let value = read(spec.file);
+    if (spec.stripHeader) value = stripModuleHeader(value, spec.stripHeader);
+    main = substitute(main, token, value, spec.file);
+  }
+  return main;
+}
+
+export function build() {
+  let html = read('index.html');
+  const values = {
+    '%%TOUCH_JS%%': stripModuleHeader(read('src/scripts/bootstrap/touch.js'), 'js'),
+    '%%STYLE_BASE%%': stripModuleHeader(read('src/styles/base.css'), 'css'),
+    '%%STYLE_NORTH%%': stripModuleHeader(read('src/styles/north.css'), 'css'),
+    '%%LOCALE_JS%%': assembleJs(LOCALE_CHUNKS),
+    '%%SOUND_DATA_URI%%': 'data:audio/mp4;base64,' + fs.readFileSync('src/assets/sound-loop.mp4').toString('base64'),
+    '%%ERROR_JS%%': stripModuleHeader(read('src/scripts/bootstrap/error-handler.js'), 'js'),
+    '%%MAIN_JS%%': assembleMainJs(),
+  };
+  for (const [token, value] of Object.entries(values)) html = substitute(html, token, value, 'index.html');
+  if (html.includes('%%')) throw new Error('в сборке остались токены %%...%%');
+  return html;
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const html = build();
+  fs.mkdirSync('dist', { recursive: true });
+  fs.writeFileSync('dist/index.html', html);
+  const sha = crypto.createHash('sha256').update(html).digest('hex').slice(0, 16);
+  console.log(`dist/index.html  ${html.length} chars  sha256:${sha}`);
+}

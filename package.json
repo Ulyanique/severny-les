@@ -1,0 +1,16 @@
+{
+  "name": "severny-les",
+  "version": "93.0.0",
+  "private": true,
+  "description": "−34° · Северный лес — зимнее ралли и спринт из салона BMW. Модульная сборка в single-file dist/index.html.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "split": "node scripts/split-original.mjs"
+  }
+}

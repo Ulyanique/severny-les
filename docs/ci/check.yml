@@ -1,0 +1,20 @@
+# Готовый workflow: переложить в .github/workflows/check.yml, когда у токена PR будет
+# разрешение на workflows (GitHub App в Arena его не имеет — пуш отклонили).
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Сборка без зависимостей: npm install не нужен.
+      # Проверяет, что модули src/ собираются в байт-в-байт тот же single-file,
+      # синтаксис цел, а id в разметке и JS не разъехались.
+      - run: npm run check
