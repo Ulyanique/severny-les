@@ -56484,6 +56484,10 @@ float lampShadow(int i,vec3 p,vec3 n) {
         renderer2.render(scene, cam2);
       }
       const lampKeys = Array(6);
+      // Тайлы ламп кешируются по ключу; после потери контекста атлас пуст, поэтому кеш недействителен.
+      renderer2.domElement.addEventListener("webglcontextrestored", () => {
+        for (const slot of slots) slot.key = null;
+      });
       return function updateShadows2(state) {
         const oldTarget = renderer2.getRenderTarget(), auto = renderer2.autoClear;
         const oldXr = renderer2.xr.enabled;
@@ -62455,6 +62459,10 @@ float rubberWet(float side,float radius,float contact,float cycle,vec2 span) {
       room2.add(mesh);
       u.film = { value: field.texture };
       let prior = -1, revision = -1;
+      // Плёнка не перерисовывается при неизменном t (пауза); новый контекст требует перерисовки.
+      renderer.domElement.addEventListener("webglcontextrestored", () => {
+        prior = revision = -1;
+      });
       return function flushFilm2(t) {
         if (t === prior && revision === live.revision) return;
         prior = t;
@@ -68099,7 +68107,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
       }, animate = function(now) {
         if (lifetime.signal.aborted) return;
-        if (movie.blocked) {
+        if (movie.blocked || contextLost) {
           clockLast = now;
           requestAnimationFrame(animate);
           return;
@@ -68728,7 +68736,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const watchWindow = (type, fn) => window.addEventListener(type, fn, { signal: lifetime.signal });
       const watchDocument = (type, fn) => document.addEventListener(type, fn, { signal: lifetime.signal });
       let rankedRun = null;
-      let atGrid = false, waitForTriggers = false;
+      let atGrid = false, waitForTriggers = false, contextLost = false;
       const sprintMode = !endless;
       let bypass = false, gamepadLast = [], drag = null, toastTimer, dirty = true, lastNote = -1, readyGas = false;
       if (handheld) {
@@ -69092,6 +69100,20 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (document.hidden) unfocus();
         clockLast = performance.now();
       });
+      // Потеря WebGL-контекста (сон телефона, сброс драйвера): без кадра ехать нельзя —
+      // ставим паузу и замораживаем animate, пока браузер не вернёт контекст.
+      // lifetime отсекает намеренный forceContextLoss при смене трассы.
+      canvas.addEventListener("webglcontextlost", () => {
+        contextLost = true;
+        if (exportingMovie) movie.dismiss();
+        unfocus();
+      }, { signal: lifetime.signal });
+      canvas.addEventListener("webglcontextrestored", () => {
+        contextLost = false;
+        unfocus();
+        nextRear = null;
+        dirty = true;
+      }, { signal: lifetime.signal });
       canvas.onpointerdown = (e) => {
         if (car.crashing || car.wakeAge < 0.62 || drag || e.pointerType === "touch" && !e.isPrimary) return;
         if (tuning(mode)) {
@@ -71086,30 +71108,34 @@ dialog.wide {
     };
   })();
   // Миграция storage на единый неймспейс minus34.v1.* (см. docs/storage-keys.md).
-  // Копирует отсутствующие новые ключи; старые остаются резервом. Порядок префиксов
-  // важен: sever2500.camera.* пишется раньше sever600.camera.* в общий minus34.v1.camera.*.
+  // Выполняется один раз: старые ключи остаются резервом, и повторная копия вернула бы
+  // то, что игрок уже сбросил (например, раскладку сенсорного управления).
+  // Идём по префиксам, а не по порядку localStorage (он не определён): sever2500.camera.*
+  // должен выиграть у sever600.camera.* в общем minus34.v1.camera.*.
   try {
-    const exact = { "sever.desktop.language": "minus34.v1.language", "sever.graphics.mode": "minus34.v1.graphics.mode" };
-    const prefixes = [
-      ["sever2500.audio.", "minus34.v1.audio."],
-      ["sever2500.camera.", "minus34.v1.camera."],
-      ["sever600.camera.", "minus34.v1.camera."],
-      ["sever2500.mirrors.", "minus34.v1.mirrors."],
-      ["sever2500.time.", "minus34.v1.records.time."],
-      ["sever.rally.distance.", "minus34.v1.records.distance."],
-      ["sever.desktop.", "minus34.v1.desktop."],
-      ["sever.mobile.", "minus34.v1.mobile."],
-      ["mvh.", "minus34.v1.mvh."]
-    ];
-    const names = [];
-    for (let i = 0; i < localStorage.length; i++) names.push(localStorage.key(i));
-    for (const key of names) {
-      let to = exact[key];
-      if (!to) {
-        const found = prefixes.find(([from]) => key.startsWith(from));
-        if (found) to = found[1] + key.slice(found[0].length);
+    const done = "minus34.v1.migrated";
+    if (localStorage.getItem(done) === null) {
+      const prefixes = [
+        ["sever.desktop.language", "minus34.v1.language"],
+        ["sever.graphics.mode", "minus34.v1.graphics.mode"],
+        ["sever2500.audio.", "minus34.v1.audio."],
+        ["sever2500.camera.", "minus34.v1.camera."],
+        ["sever600.camera.", "minus34.v1.camera."],
+        ["sever2500.mirrors.", "minus34.v1.mirrors."],
+        ["sever2500.time.", "minus34.v1.records.time."],
+        ["sever.rally.distance.", "minus34.v1.records.distance."],
+        ["sever.desktop.", "minus34.v1.desktop."],
+        ["sever.mobile.", "minus34.v1.mobile."],
+        ["mvh.", "minus34.v1.mvh."]
+      ];
+      const names = new Set(Object.keys(localStorage));
+      for (const [from, to] of prefixes) for (const key of names) {
+        if (!key.startsWith(from)) continue;
+        names.delete(key);
+        const target = to + key.slice(from.length);
+        if (localStorage.getItem(target) === null) localStorage.setItem(target, localStorage.getItem(key));
       }
-      if (to && localStorage.getItem(to) === null) localStorage.setItem(to, localStorage.getItem(key));
+      localStorage.setItem(done, "1");
     }
   } catch { }
   mountDrive();
