@@ -54420,6 +54420,132 @@ var movie_mux_module = (() => {
   }
   return __toCommonJS(movie_mux_exports);
 })();
+var movie_audio_module = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/modules/movie-audio.mjs
+  var movie_audio_exports = {};
+  __export(movie_audio_exports, {
+    createMovieStereo: () => createMovieStereo,
+    createRadioTimeline: () => createRadioTimeline
+  });
+  function createRadioTimeline(captureMusic) {
+    const cues = [];
+    let previous = null;
+    return {
+      cues,
+      cut() {
+        previous = null;
+      },
+      tick(tick) {
+        const live = captureMusic();
+        if (live.audible) {
+          if (!previous || previous.revision !== live.revision || previous.file !== live.file || previous.volume !== live.volume || previous.processed !== live.processed) {
+            previous = {
+              first: tick,
+              last: tick,
+              revision: live.revision,
+              file: live.file,
+              offset: live.position,
+              volume: live.volume,
+              processed: live.processed,
+              settings: { ...live.settings }
+            };
+            cues.push(previous);
+          }
+          previous.last = tick + 1;
+        } else previous = null;
+        return live.display;
+      }
+    };
+  }
+  function createMovieStereo(deps) {
+    const { OfflineAudioContext, cabinForMovie, rideTickRate } = deps;
+    function movieStereo(cues, rate, signal) {
+      if (!cues.length) return null;
+      const perTick = rate / rideTickRate();
+      const windowSize = rate * 8, fade = rate * 6e-3 | 0;
+      let index = 0, decoded = null, file = null, buffer = null, start = 0, end = 0;
+      const offline2 = (n) => new OfflineAudioContext(2, n, rate);
+      async function render(cue, first) {
+        if (file !== cue.file) {
+          file = decoded = null;
+          const bytes = await cue.file.arrayBuffer();
+          signal.throwIfAborted();
+          decoded = await offline2(1).decodeAudioData(bytes);
+          file = cue.file;
+        }
+        signal.throwIfAborted();
+        start = first;
+        end = Math.min(cue.last * perTick, first + windowSize);
+        const pos = cue.offset + (first - cue.first * perTick) / rate;
+        const history2 = Math.floor(Math.min(0.18, pos) * rate);
+        const ac = offline2(end - start + history2), src = ac.createBufferSource();
+        src.buffer = decoded;
+        if (cue.processed) {
+          const fx2 = cabinForMovie(ac, src);
+          fx2.tune(cue.settings, false, true);
+          fx2.volume(cue.volume, true);
+        } else {
+          const gain = ac.createGain();
+          gain.gain.value = cue.volume;
+          src.connect(gain);
+          gain.connect(ac.destination);
+        }
+        src.start(0, Math.max(0, pos - history2 / rate));
+        const rendered = await ac.startRendering();
+        buffer = [0, 1].map((ch) => rendered.getChannelData(ch).subarray(history2));
+        signal.throwIfAborted();
+      }
+      const ceiling = (x) => Math.abs(x) < 0.9 ? x : Math.sign(x) * (0.9 + 0.095 * Math.tanh((Math.abs(x) - 0.9) / 0.095));
+      return async (first, left, right) => {
+        const limit = first + left.length;
+        while (index < cues.length) {
+          const cue = cues[index], from = cue.first * perTick, to = cue.last * perTick;
+          if (from >= limit) return;
+          if (first >= to) {
+            index++;
+            buffer = null;
+            continue;
+          }
+          const sample = Math.max(first, from);
+          if (!buffer || sample >= end) await render(cue, sample);
+          const stop = Math.min(end, limit);
+          for (let pos = sample; pos < stop; pos++) {
+            const i = pos - first, k = pos - start;
+            const level = Math.min(1, (pos - from) / fade, (to - 1 - pos) / fade);
+            left[i] = ceiling(left[i] + buffer[0][k] * level);
+            right[i] = ceiling(right[i] + buffer[1][k] * level);
+          }
+          first = stop;
+          if (stop >= to) {
+            index++;
+            buffer = null;
+          }
+          if (stop === limit) return;
+        }
+      };
+    }
+    return movieStereo;
+  }
+  return __toCommonJS(movie_audio_exports);
+})();
   // <stdin>
   var countryNames = { "AD": "Andorra", "AE": "United Arab Emirates", "AF": "Afghanistan", "AG": "Antigua & Barbuda", "AI": "Anguilla", "AL": "Albania", "AM": "Armenia", "AO": "Angola", "AQ": "Antarctica", "AR": "Argentina", "AS": "Samoa (American)", "AT": "Austria", "AU": "Australia", "AW": "Aruba", "AX": "\xC5land Islands", "AZ": "Azerbaijan", "BA": "Bosnia & Herzegovina", "BB": "Barbados", "BD": "Bangladesh", "BE": "Belgium", "BF": "Burkina Faso", "BG": "Bulgaria", "BH": "Bahrain", "BI": "Burundi", "BJ": "Benin", "BL": "St Barthelemy", "BM": "Bermuda", "BN": "Brunei", "BO": "Bolivia", "BQ": "Caribbean NL", "BR": "Brazil", "BS": "Bahamas", "BT": "Bhutan", "BV": "Bouvet Island", "BW": "Botswana", "BY": "Belarus", "BZ": "Belize", "CA": "Canada", "CC": "Cocos (Keeling) Islands", "CD": "Congo (Dem. Rep.)", "CF": "Central African Rep.", "CG": "Congo (Rep.)", "CH": "Switzerland", "CI": "C\xF4te d\u2019Ivoire", "CK": "Cook Islands", "CL": "Chile", "CM": "Cameroon", "CN": "China", "CO": "Colombia", "CR": "Costa Rica", "CU": "Cuba", "CV": "Cape Verde", "CW": "Cura\xE7ao", "CX": "Christmas Island", "CY": "Cyprus", "CZ": "Czech Republic", "DE": "Germany", "DJ": "Djibouti", "DK": "Denmark", "DM": "Dominica", "DO": "Dominican Republic", "DZ": "Algeria", "EC": "Ecuador", "EE": "Estonia", "EG": "Egypt", "EH": "Western Sahara", "ER": "Eritrea", "ES": "Spain", "ET": "Ethiopia", "FI": "Finland", "FJ": "Fiji", "FK": "Falkland Islands", "FM": "Micronesia", "FO": "Faroe Islands", "FR": "France", "GA": "Gabon", "GB": "Britain (UK)", "GD": "Grenada", "GE": "Georgia", "GF": "French Guiana", "GG": "Guernsey", "GH": "Ghana", "GI": "Gibraltar", "GL": "Greenland", "GM": "Gambia", "GN": "Guinea", "GP": "Guadeloupe", "GQ": "Equatorial Guinea", "GR": "Greece", "GS": "South Georgia & the South Sandwich Islands", "GT": "Guatemala", "GU": "Guam", "GW": "Guinea-Bissau", "GY": "Guyana", "HK": "Hong Kong", "HM": "Heard Island & McDonald Islands", "HN": "Honduras", "HR": "Croatia", "HT": "Haiti", "HU": "Hungary", "ID": "Indonesia", "IE": "Ireland", "IL": "Israel", "IM": "Isle of Man", "IN": "India", "IO": "British Indian Ocean Territory", "IQ": "Iraq", "IR": "Iran", "IS": "Iceland", "IT": "Italy", "JE": "Jersey", "JM": "Jamaica", "JO": "Jordan", "JP": "Japan", "KE": "Kenya", "KG": "Kyrgyzstan", "KH": "Cambodia", "KI": "Kiribati", "KM": "Comoros", "KN": "St Kitts & Nevis", "KP": "Korea (North)", "KR": "Korea (South)", "KW": "Kuwait", "KY": "Cayman Islands", "KZ": "Kazakhstan", "LA": "Laos", "LB": "Lebanon", "LC": "St Lucia", "LI": "Liechtenstein", "LK": "Sri Lanka", "LR": "Liberia", "LS": "Lesotho", "LT": "Lithuania", "LU": "Luxembourg", "LV": "Latvia", "LY": "Libya", "MA": "Morocco", "MC": "Monaco", "MD": "Moldova", "ME": "Montenegro", "MF": "St Martin (French)", "MG": "Madagascar", "MH": "Marshall Islands", "MK": "North Macedonia", "ML": "Mali", "MM": "Myanmar (Burma)", "MN": "Mongolia", "MO": "Macau", "MP": "Northern Mariana Islands", "MQ": "Martinique", "MR": "Mauritania", "MS": "Montserrat", "MT": "Malta", "MU": "Mauritius", "MV": "Maldives", "MW": "Malawi", "MX": "Mexico", "MY": "Malaysia", "MZ": "Mozambique", "NA": "Namibia", "NC": "New Caledonia", "NE": "Niger", "NF": "Norfolk Island", "NG": "Nigeria", "NI": "Nicaragua", "NL": "Netherlands", "NO": "Norway", "NP": "Nepal", "NR": "Nauru", "NU": "Niue", "NZ": "New Zealand", "OM": "Oman", "PA": "Panama", "PE": "Peru", "PF": "French Polynesia", "PG": "Papua New Guinea", "PH": "Philippines", "PK": "Pakistan", "PL": "Poland", "PM": "St Pierre & Miquelon", "PN": "Pitcairn", "PR": "Puerto Rico", "PS": "Palestine", "PT": "Portugal", "PW": "Palau", "PY": "Paraguay", "QA": "Qatar", "RE": "R\xE9union", "RO": "Romania", "RS": "Serbia", "RU": "Russia", "RW": "Rwanda", "SA": "Saudi Arabia", "SB": "Solomon Islands", "SC": "Seychelles", "SD": "Sudan", "SE": "Sweden", "SG": "Singapore", "SH": "St Helena", "SI": "Slovenia", "SJ": "Svalbard & Jan Mayen", "SK": "Slovakia", "SL": "Sierra Leone", "SM": "San Marino", "SN": "Senegal", "SO": "Somalia", "SR": "Suriname", "SS": "South Sudan", "ST": "Sao Tome & Principe", "SV": "El Salvador", "SX": "St Maarten (Dutch)", "SY": "Syria", "SZ": "Eswatini (Swaziland)", "TC": "Turks & Caicos Is", "TD": "Chad", "TF": "French S. Terr.", "TG": "Togo", "TH": "Thailand", "TJ": "Tajikistan", "TK": "Tokelau", "TL": "East Timor", "TM": "Turkmenistan", "TN": "Tunisia", "TO": "Tonga", "TR": "Turkey", "TT": "Trinidad & Tobago", "TV": "Tuvalu", "TW": "Taiwan", "TZ": "Tanzania", "UA": "Ukraine", "UG": "Uganda", "UM": "US minor outlying islands", "US": "United States", "UY": "Uruguay", "UZ": "Uzbekistan", "VA": "Vatican City", "VC": "St Vincent", "VE": "Venezuela", "VG": "Virgin Islands (UK)", "VI": "Virgin Islands (US)", "VN": "Vietnam", "VU": "Vanuatu", "WF": "Wallis & Futuna", "WS": "Samoa (western)", "YE": "Yemen", "YT": "Mayotte", "ZA": "South Africa", "ZM": "Zambia", "ZW": "Zimbabwe" };
   /*!
@@ -65972,101 +66098,13 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         preset: () => ({ ...settings })
       };
     }
-    function radioTimeline() {
-      const cues = [];
-      let previous = null;
-      return {
-        cues,
-        cut() {
-          previous = null;
-        },
-        tick(tick) {
-          const live = window.pioneer.captureMusic();
-          if (live.audible) {
-            if (!previous || previous.revision !== live.revision || previous.file !== live.file || previous.volume !== live.volume || previous.processed !== live.processed) {
-              previous = {
-                first: tick,
-                last: tick,
-                revision: live.revision,
-                file: live.file,
-                offset: live.position,
-                volume: live.volume,
-                processed: live.processed,
-                settings: { ...live.settings }
-              };
-              cues.push(previous);
-            }
-            previous.last = tick + 1;
-          } else previous = null;
-          return live.display;
-        }
-      };
-    }
-    function movieStereo(cues, rate, signal) {
-      if (!cues.length) return null;
-      const perTick = rate / rideTickRate;
-      const windowSize = rate * 8, fade = rate * 6e-3 | 0;
-      let index = 0, decoded = null, file = null, buffer = null, start = 0, end = 0;
-      const offline2 = (n) => new OfflineAudioContext(2, n, rate);
-      async function render(cue, first) {
-        if (file !== cue.file) {
-          file = decoded = null;
-          const bytes = await cue.file.arrayBuffer();
-          signal.throwIfAborted();
-          decoded = await offline2(1).decodeAudioData(bytes);
-          file = cue.file;
-        }
-        signal.throwIfAborted();
-        start = first;
-        end = Math.min(cue.last * perTick, first + windowSize);
-        const pos = cue.offset + (first - cue.first * perTick) / rate;
-        const history2 = Math.floor(Math.min(0.18, pos) * rate);
-        const ac = offline2(end - start + history2), src = ac.createBufferSource();
-        src.buffer = decoded;
-        if (cue.processed) {
-          const fx2 = window.pioneer.cabinForMovie(ac, src);
-          fx2.tune(cue.settings, false, true);
-          fx2.volume(cue.volume, true);
-        } else {
-          const gain = ac.createGain();
-          gain.gain.value = cue.volume;
-          src.connect(gain);
-          gain.connect(ac.destination);
-        }
-        src.start(0, Math.max(0, pos - history2 / rate));
-        const rendered = await ac.startRendering();
-        buffer = [0, 1].map((ch) => rendered.getChannelData(ch).subarray(history2));
-        signal.throwIfAborted();
-      }
-      const ceiling = (x) => Math.abs(x) < 0.9 ? x : Math.sign(x) * (0.9 + 0.095 * Math.tanh((Math.abs(x) - 0.9) / 0.095));
-      return async (first, left, right) => {
-        const limit = first + left.length;
-        while (index < cues.length) {
-          const cue = cues[index], from = cue.first * perTick, to = cue.last * perTick;
-          if (from >= limit) return;
-          if (first >= to) {
-            index++;
-            buffer = null;
-            continue;
-          }
-          const sample = Math.max(first, from);
-          if (!buffer || sample >= end) await render(cue, sample);
-          const stop = Math.min(end, limit);
-          for (let pos = sample; pos < stop; pos++) {
-            const i = pos - first, k = pos - start;
-            const level = Math.min(1, (pos - from) / fade, (to - 1 - pos) / fade);
-            left[i] = ceiling(left[i] + buffer[0][k] * level);
-            right[i] = ceiling(right[i] + buffer[1][k] * level);
-          }
-          first = stop;
-          if (stop >= to) {
-            index++;
-            buffer = null;
-          }
-          if (stop === limit) return;
-        }
-      };
-    }
+    // Таймлайн радио и стереомикс музыки — ES-модуль src/modules/movie-audio.mjs (golden: scripts/golden-movie-audio.mjs).
+    const radioTimeline = () => movie_audio_module.createRadioTimeline(() => window.pioneer.captureMusic());
+    const movieStereo = movie_audio_module.createMovieStereo({
+      OfflineAudioContext: typeof OfflineAudioContext !== "undefined" ? OfflineAudioContext : null,
+      cabinForMovie: (ac, src) => window.pioneer.cabinForMovie(ac, src),
+      rideTickRate: () => rideTickRate
+    });
     // MP4-муксер киноэкспорта — ES-модуль src/modules/movie-mux.mjs (golden: scripts/golden-mux.mjs).
     const makeMovieMux = movie_mux_module.makeMovieMux;
     const rideVideo = {

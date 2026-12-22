@@ -294,6 +294,7 @@ function trackedMain() {
   append(moduleBundle('src/modules/snow-terrain.mjs', 'snow_terrain_module'), null);
   append(moduleBundle('src/modules/pole-physics.mjs', 'pole_physics_module'), null);
   append(moduleBundle('src/modules/movie-mux.mjs', 'movie_mux_module'), null);
+  append(moduleBundle('src/modules/movie-audio.mjs', 'movie_audio_module'), null);
   for (const file of MAIN_CHUNKS) {
     const raw = read(file);
     const stripped = raw.startsWith('// @module:');
