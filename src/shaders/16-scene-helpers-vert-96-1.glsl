@@ -1,0 +1,1 @@
+varying vec3 P,N;void main(){ P=(modelMatrix*vec4(position,1.)).xyz;N=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(

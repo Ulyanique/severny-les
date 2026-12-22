@@ -1,0 +1,89 @@
+/* @module: база: скоростная линза в панели посадки (первую строку build.mjs срезает) */
+#seatPanel #speedLensEnabled {
+  height: 27px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+#seatPanel #speedLensEnabled[aria-pressed="true"] {
+  color: #ffcb98;
+  border-color: #ffc48945;
+  background: #ffb5741a;
+}
+#seatPanel #speedPane .cameraScale {
+  gap: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#seatPanel #speedLensRange {
+  font-size: 12px;
+  line-height: 1.35;
+  margin: 0 0 11px;
+  color: #c3c6cd;
+}
+#speedSample {
+  background: #08090d66;
+  padding: 7px 12px 10px;
+  border-radius: 10px;
+  border: 1px solid #ffffff15;
+  margin-bottom: 10px;
+}
+#speedLensValue {
+  font-weight: 600;
+  font-size: 16px;
+}
+#speedPane input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (max-height: 500px), (max-width: 565px) and (orientation: portrait) {
+  #seatPanel #speedLensRange {
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  #seatPanel #speedSample {
+    padding: 4px 8px 6px;
+    margin-bottom: 4px;
+  }
+  #seatPanel #speedPane .cameraScale {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  #seatPanel #speedLensEnabled {
+    height: 24px;
+  }
+  #seatPanel .views {
+    margin: 2px 0 6px;
+  }
+  #seatPanel #speedPane input {
+    height: 26px;
+  }
+  #seatPanel strong {
+    margin-bottom: 5px;
+  }
+}
+#seatPanel .cameraRanges input:focus-visible {
+  outline-offset: -1px;
+  border-radius: 4px;
+  outline: 1px solid #ffc489aa;
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  #seatPanel #speedLensRange,
+  #seatPanel #focalHint,
+  #seatPanel strong {
+    display: none;
+  }
+  #seatPanel .views {
+    margin: 0 0 4px;
+  }
+  #seatPanel .row {
+    padding-top: 4px;
+    margin-top: 3px;
+  }
+  #seatPanel .row button {
+    height: 30px;
+  }
+  #seatPanel #speedPane input,
+  #seatPanel #seatBase input {
+    height: 24px;
+  }
+}

@@ -1,0 +1,139 @@
+/* @module: база: стартовый экран, финиш, карта трассы (первую строку build.mjs срезает) */
+#intro,
+#finish {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 17vh var(--gutter) clamp(24px, 6.2vh, 78px);
+  background: linear-gradient(transparent, #01020360 43%, #010203da);
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+#intro button,
+#finish button {
+  pointer-events: auto;
+}
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 11px;
+  letter-spacing: 2.1px;
+  font-weight: 650;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-shadow: var(--shade);
+}
+.tag:before {
+  content: "";
+  display: inline-block;
+  width: 25px;
+  height: 12px;
+  transform: skewX(-24deg);
+  background: linear-gradient(
+    90deg,
+    #ffb57448 0 24%,
+    transparent 24% 37%,
+    #ffb574a3 37% 63%,
+    transparent 63% 76%,
+    #ffb574 76%
+  );
+}
+h1,
+h2 {
+  font-size: clamp(32px, 4.6vw, 78px);
+  line-height: 1.02;
+  letter-spacing: -0.052em;
+  font-weight: 670;
+  margin: 12px 0 24px;
+  text-shadow: var(--shade);
+}
+.row,
+.keyBar,
+.keyBar span,
+.keyBar label,
+.options {
+  display: flex;
+  align-items: center;
+}
+.row {
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.keyBar {
+  gap: 17px;
+  font-size: 13px;
+  color: #e3e1df;
+}
+.keyBar span {
+  gap: 5px;
+}
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  min-width: 24px;
+  min-height: 23px;
+  background: #ffffff0c;
+  border: 1px solid #ffffff47;
+  border-radius: 5px;
+  color: white;
+  font:
+    550 12px -apple-system,
+    BlinkMacSystemFont,
+    Arial,
+    sans-serif;
+}
+.keyBar kbd:last-of-type {
+  margin-right: 3px;
+}
+.primary {
+  height: 44px;
+  background: var(--accent);
+  border: 0;
+  color: #1b1009;
+  font-weight: 620;
+  padding: 0 16px;
+  font-size: 15px;
+  gap: 11px;
+}
+.primary:hover,
+.primary:focus-visible {
+  background: #ffcb98;
+}
+.primary kbd {
+  color: #2e1908;
+  border-color: #40220970;
+  background: #fff2;
+  font-weight: 650;
+}
+.primary svg {
+  width: 16px;
+  stroke-width: 2;
+}
+.map {
+  align-self: flex-end;
+  width: clamp(240px, 24vw, 420px);
+  text-align: right;
+  padding-bottom: 2px;
+}
+.map svg {
+  width: 100%;
+  height: auto;
+}
+.mapLegend {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  color: #cecac6;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+}
+.mapLegend span:last-child {
+  color: #f7f4ef;
+}

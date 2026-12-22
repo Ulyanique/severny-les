@@ -1,0 +1,2 @@
+// @module: глобальный обработчик ошибок загрузки 3D (первую строку build.mjs срезает; исходник — legacy v93)
+window.addEventListener("error",function(){let a=document.getElementById('load');if(a&&!a.hidden)a.textContent=northLocale.tr("Не удалось запустить 3D. Открой файл в Chrome с аппаратным ускорением WebGL 2.")})

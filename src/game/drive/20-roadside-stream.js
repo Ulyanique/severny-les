@@ -1,0 +1,305 @@
+// @module: стриминг дороги/леса вокруг машины, шевроны поворотов (первую строку build.mjs срезает; исходник — legacy v93)
+    const updRoad = buildRoad(T, world, roadX, lightUniforms);
+    const roadSurface = updRoad.surface;
+    const updForest = buildForest(T, world, roadX, lightUniforms, outerWidening, roadSurface);
+    const roadside = installDelineators(endless ? [] : layOutMarkers());
+    roadside.ensure(0);
+    function finishFlags() {
+      const batch = [], ind = [], colors = [];
+      function slab(x, y, z, w2, h2, d, r, g, b) {
+        const geo2 = new T.BoxGeometry(w2, h2, d), start = batch.length / 3, ps = geo2.attributes.position;
+        for (let j = 0; j < ps.count; j++) {
+          batch.push(ps.getX(j) + x, ps.getY(j) + y, ps.getZ(j) + z);
+          colors.push(r, g, b);
+        }
+        for (let j of geo2.index.array) ind.push(start + j);
+        geo2.dispose();
+      }
+      for (let side of [-1, 1]) {
+        const z = -finishStation, off = side * (roadSurface(-z, side).edge + 0.32);
+        const x = roadX(-z) + off, y = roadLevel(-z, off);
+        slab(x, y + 0.985, z, 0.048, 1.97, 0.048, 0.29, 0.26, 0.23);
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 10; j++) {
+          const c = (i + j) % 2 ? 0.91 : 0.028;
+          slab(x + side * (i + 0.48) * 0.128, y + 0.75 + j * 0.128, z + 0.032 * sin(i * 1.7), 0.129, 0.129, 0.048, c, c, c);
+        }
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(batch, 3));
+      geo.setAttribute("albedo", new T.Float32BufferAttribute(colors, 3));
+      geo.setIndex(ind);
+      geo.computeVertexNormals();
+      const mat = new T.ShaderMaterial({
+        uniforms: lightUniforms,
+        vertexShader: `__GLSL_20_ROADSIDE_STREAM_VERT__`,
+        fragmentShader: WORLD_LIGHT + `varying vec3 P,C,N;void main(){gl_FragColor=vec4(winterFog(C*winterLight(P,normalize(N)),P),1.);}`
+      });
+      piece(world, geo, mat);
+    }
+    if (!endless) finishFlags();
+    const poleImpacts = (() => {
+      const fallen = /* @__PURE__ */ new Map(), moving = /* @__PURE__ */ new Map(), dirty = /* @__PURE__ */ new Set();
+      const snow = (x, s) => roadSurface(s, x - roadX(s)).worldHeight;
+      // Физика падения столбов — ES-модуль src/modules/pole-physics.mjs (golden: scripts/golden-pole.mjs).
+      const polePhysics = pole_physics_module.createPolePhysics({
+        math: { sin, cos, abs, sqrt, PI, min, max },
+        sat, mix, driveClamp, smoothEdge,
+        roadX, snowHeight: snow
+      });
+      const axis = V();
+      let revision = -1;
+      function light(p, on) {
+        if (p.value) {
+          p.value.disabled = !on;
+          p.bulb.visible = on;
+        }
+      }
+      function upright(p) {
+        p.root.position.set(p.x, p.y, -p.s);
+        p.root.quaternion.identity();
+        light(p, true);
+        dirty.add(p.s);
+      }
+      function pose(p, f) {
+        const { swing, bounce, shift } = polePhysics.poseMath(f);
+        p.root.position.set(p.x + f.sx * shift, mix(p.y, f.base, shift) + 0.24 * shift * (1 - shift), -p.s - f.ss * shift);
+        p.root.quaternion.setFromAxisAngle(axis.set(-f.ds, 0, -f.dx), f.angle * swing - bounce);
+        dirty.add(p.s);
+      }
+      function bind(clear) {
+        revision = poleRevision;
+        moving.clear();
+        let wire = false;
+        for (const p of poleFixtures) {
+          if (!p.active) continue;
+          const f = fallen.get(p.id);
+          if (!f && !clear) continue;
+          if (!f) upright(p);
+          else {
+            light(p, false);
+            pose(p, f);
+            if (f.age < f.duration + 0.19) moving.set(p, f);
+          }
+          if (p.kind === "wire") wire = true;
+        }
+        if (wire) syncPoleWires();
+      }
+      function ensure(s) {
+        if (revision === poleRevision) return;
+        if (endless) {
+          for (const [id, f] of fallen) if (abs(f.s - s) > 1100) fallen.delete(id);
+        }
+        bind(false);
+      }
+      function knock(p, c, speed, side, normal, u2, v) {
+        const { f, direct, loss, strength } = polePhysics.computeFall(p, c, speed, side, normal, u2, v);
+        fallen.set(p.id, f);
+        moving.set(p, f);
+        light(p, false);
+        dirty.add(p.s);
+        if (c.crashing || c.polePower > 0 && c.poleAge < 0.29) return;
+        registerImpact(c, "pole", side, speed * (0.26 + 0.74 * direct));
+        c.u *= 1 - loss;
+        c.v *= 1 - loss;
+        c.polePower = strength;
+        c.poleSide = side;
+        c.poleAge = 0;
+        c.impact = max(c.impact, 0.9 * strength);
+      }
+      function step(c, h2, oldX, oldS, oldBody, u2 = c.u, v = c.v) {
+        if (c.polePower > 0) {
+          c.poleAge += h2;
+          if (c.poleAge >= 0.72) c.polePower = 0;
+        }
+        if (moving.size) {
+          let wire = false;
+          for (const [p, f] of moving) {
+            f.age += h2;
+            pose(p, f);
+            if (p.kind === "wire") wire = true;
+            if (f.age >= f.duration + 0.19) moving.delete(p);
+          }
+          if (wire) syncPoleWires();
+        }
+        if (c.crashed || c.crashing && c.crashAge > 0 || abs(c.x - roadX(c.s)) < 3) return;
+        const speed = Math.hypot(u2, v);
+        if (speed < 0.08) return;
+        const samples = max(1, Math.ceil((h2 * speed + 2.55 * abs(c.body - oldBody)) / 0.095));
+        for (const p of poleFixtures) {
+          if (!p.active || abs(p.s - c.s) > 3.2 || abs(p.x - c.x) > 3.2 || fallen.has(p.id)) continue;
+          for (let i = 0; i <= samples; i++) {
+            const hit = polePhysics.poleSample(p, oldX, oldS, oldBody, c, i / samples, u2, v, speed);
+            if (!hit) continue;
+            knock(p, c, speed, hit.side, hit.closing, u2, v);
+            break;
+          }
+        }
+      }
+      function reset() {
+        const restore = fallen.size > 0;
+        fallen.clear();
+        bind(restore);
+      }
+      function checkpoint() {
+        const saved = structuredClone(fallen);
+        return () => {
+          fallen.clear();
+          for (const [id, f] of saved) fallen.set(id, { ...f });
+          bind(true);
+        };
+      }
+      function shadowDirty(s) {
+        for (const pos of dirty) if (abs(s - pos) < 34) return true;
+        return false;
+      }
+      return { step, ensure, reset, checkpoint, shadowDirty, get fallen() {
+        return fallen.size;
+      }, presented() {
+        dirty.clear();
+      } };
+    })();
+    function installChevrons() {
+      if (!endless) {
+        const noop = () => {
+        };
+        return Object.assign(() => {
+        }, { step: noop, reset: noop, checkpoint: () => noop });
+      }
+      const capacity = 4, sites = [], xyz = [], normals = [], face = [];
+      function part(g, x, y, z, panel = false) {
+        const p = g.attributes.position, n = g.attributes.normal;
+        for (let j = 0; j < (g.index ? g.index.count : p.count); j++) {
+          const i = g.index ? g.index.getX(j) : j;
+          xyz.push(p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z);
+          normals.push(n.getX(i), n.getY(i), n.getZ(i));
+          face.push(panel && n.getZ(i) > 0.99 ? 1 : 0);
+        }
+        g.dispose();
+      }
+      const shape = new T.Shape();
+      shape.moveTo(-0.5, -0.47).lineTo(0.5, -0.47).quadraticCurveTo(0.54, -0.47, 0.54, -0.43).lineTo(0.54, 0.43).quadraticCurveTo(0.54, 0.47, 0.5, 0.47).lineTo(-0.5, 0.47).quadraticCurveTo(-0.54, 0.47, -0.54, 0.43).lineTo(-0.54, -0.43).quadraticCurveTo(-0.54, -0.47, -0.5, -0.47);
+      part(new T.ExtrudeGeometry(shape, {
+        depth: 0.016,
+        curveSegments: 4,
+        bevelThickness: 3e-3,
+        bevelSize: 5e-3,
+        bevelSegments: 2
+      }).scale(0.56, 0.56, 1), 0, 0.91, 0.034, true);
+      part(new T.CylinderGeometry(0.027, 0.031, 1.24, 12), 0, 0.48, 0);
+      for (const y of [0.76, 1.06]) part(new T.BoxGeometry(0.44, 0.029, 0.022), 0, y, 0.021);
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+      geo.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
+      geo.setAttribute("panel", new T.Float32BufferAttribute(face, 1));
+      const turn = new T.InstancedBufferAttribute(new Float32Array(capacity), 1);
+      geo.setAttribute("turn", turn);
+      const mat = new T.ShaderMaterial({ uniforms: lightUniforms, vertexShader: LANTERN_VERTEX + `__GLSL_20_ROADSIDE_STREAM_VERT_1__${lanternPoint("P")},1.);
+ }`, fragmentShader: WORLD_LIGHT + `__GLSL_20_ROADSIDE_STREAM_FRAG__` });
+      const mesh = new T.InstancedMesh(geo, mat, capacity);
+      mesh.name = "Breakaway bend chevrons";
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      mesh.count = 0;
+      mesh.visible = false;
+      world.add(mesh);
+      const matrix = new T.Matrix4(), point = V(), scale = V(1, 1, 1);
+      function write(i, x, y, z, q) {
+        if (q.x * q.x + q.z * q.z > 0.06) {
+          for (const a of [-0.305, 0, 0.305]) for (const b of [0.644, 0.91, 1.176]) for (const c of [0.01, 0.053]) {
+            point.set(a, b, c).applyQuaternion(q);
+            const s = -z - point.z, off = x + point.x - roadX(s);
+            y = max(y, roadSurface(s, off).worldHeight - point.y - 4e-3);
+          }
+        }
+        mesh.setMatrixAt(i, matrix.compose(point.set(x, y, z), q, scale));
+      }
+      const motion = makeMarkerMotion(sites, write, capacity);
+      function publish() {
+        mesh.count = sites.length;
+        mesh.visible = mesh.count > 0;
+        sites.forEach((p, i) => turn.setX(i, p.direction));
+        turn.needsUpdate = mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.count) {
+          mesh.computeBoundingSphere();
+          mesh.boundingSphere.radius += 8;
+        }
+      }
+      function place(b) {
+        const side = b.outside, first = min(12, b.length * 0.16), last = min(74, b.length * 0.82);
+        const eye = b.a - 30, eyeX = roadX(eye);
+        for (let j = 0; j < capacity; j++) {
+          let best, score = Infinity;
+          const target = b.start + mix(first, last, j / (capacity - 1));
+          for (let k = -10; k <= 10; k++) {
+            const m = target + k * 0.5, s = roadStation(m);
+            const off = side * (roadSurface(s, side).edge + (j === 0 ? 0.89 : 0.7)), x = roadX(s) + off;
+            let cost = k * k * 2e-3;
+            const near = lampSlot(s), line = Math.round((s + 14) / 36);
+            for (let i = near - 1; i <= near + 1; i++) if ((i % 2 === 0 ? -1 : 1) === side)
+              cost += 30 * max(0, 2.3 - abs(lampSite(i) - s)) ** 2;
+            if (side === 1) for (let i = line - 1; i <= line + 1; i++) {
+              const pole = wireSite(i);
+              if (pole !== null) cost += 30 * max(0, 2.3 - abs(pole - s)) ** 2;
+            }
+            for (const tree of trunkBins.get(Math.floor(s / 8)) || []) {
+              const gap = Math.hypot(tree.x - x, tree.s - s) - tree.radius;
+              cost += 20 * max(0, 1.9 - gap) ** 2;
+            }
+            const prev = sites[j - 1];
+            if (prev) {
+              const projected = side * ((prev.x - eyeX) * (s - eye) / (prev.s - eye) - (x - eyeX));
+              const width = 0.305 * (1 + (s - eye) / (prev.s - eye));
+              cost += max(0, width + 0.18 - projected) ** 2 + 4 * max(0, 9 - (m - prev.m)) ** 2;
+            }
+            if (cost >= score) continue;
+            score = cost;
+            const look = roadStation(m - 42);
+            best = {
+              x,
+              y: roadSurface(s, off).worldHeight,
+              z: -s,
+              s,
+              m,
+              direction: b.direction,
+              yaw: Math.atan2(roadX(look) - x, s - look)
+            };
+          }
+          sites.push(best);
+        }
+      }
+      let cell, active = null;
+      function ensureChevrons(s) {
+        const key = Math.floor(s / 16);
+        if (key === cell) return;
+        cell = key;
+        const centre = 16 * key + 8;
+        const b = rally.bendsBetween(centre - 230, centre + 210).find((p) => p.afterStraight && p.a > centre - 192 && p.a + 74 < centre + 192);
+        const id = b ? b.a : null;
+        if (active === id) return;
+        active = id;
+        sites.length = 0;
+        if (b) place(b);
+        motion.reset();
+        publish();
+      }
+      ensureChevrons.mesh = mesh;
+      ensureChevrons.motion = motion;
+      ensureChevrons.step = (car, h2) => {
+        if (sites.length && motion.step(car, h2)) mesh.instanceMatrix.needsUpdate = true;
+      };
+      ensureChevrons.reset = () => {
+        motion.reset();
+        mesh.instanceMatrix.needsUpdate = true;
+      };
+      ensureChevrons.checkpoint = () => {
+        const saved = { cell, active, sites: sites.slice(), matrices: mesh.instanceMatrix.array.slice() };
+        const restore = motion.checkpoint();
+        return () => {
+          ({ cell, active } = saved);
+          sites.splice(0, sites.length, ...saved.sites);
+          restore();
+          mesh.instanceMatrix.array.set(saved.matrices);
+          publish();
+        };
+      };
+      return ensureChevrons;
+    }

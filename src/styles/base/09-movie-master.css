@@ -1,0 +1,233 @@
+/* @module: база: кинорежим и мастер-график эквалайзера (первую строку build.mjs срезает) */
+#movie i,
+#moviePause i {
+  display: block;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  background: #ff6357;
+  box-shadow:
+    0 0 0 2px #101115,
+    0 0 0 3px #ffffff38;
+  margin: 2px;
+}
+#movie[aria-pressed="true"] i,
+#moviePause[aria-pressed="true"] i {
+  border-radius: 2px;
+  box-shadow: 0 0 10px #fe4a3b66;
+}
+#actions #movie[aria-pressed="true"] {
+  border-color: #ff675b88;
+  background: #281514b8;
+  font-variant-numeric: tabular-nums;
+}
+#movie kbd {
+  font-size: 11px;
+  padding: 1px 5px;
+}
+#movieTools {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 7px;
+  margin: 0 0 9px;
+}
+#movieTools button {
+  height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+#moviePause {
+  flex: 1;
+  justify-content: flex-start;
+}
+#moviePause kbd {
+  margin-left: auto;
+}
+#moviePanel {
+  color: #f7f6f2;
+  width: min(428px, calc(100vw - 28px));
+  background: linear-gradient(130deg, #1b1e22, #0b0d11);
+  max-height: calc(100dvh - 28px);
+  padding: 26px;
+  margin: auto;
+}
+#moviePanel::backdrop {
+  background: #030508b5;
+  backdrop-filter: blur(8px);
+}
+#moviePanel h2 {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  margin: 12px 0 5px;
+}
+#moviePanel .tag {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+#movieDetail {
+  margin: 0 0 22px;
+  color: #c5c6cb;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#movieTrack {
+  border-radius: 4px;
+  height: 5px;
+  background: #ffffff20;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+#movieBar {
+  background: var(--accent);
+  height: 100%;
+  transition: width 0.12s;
+}
+#movieControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#movieControls > * {
+  height: 42px;
+}
+#movieDownload,
+#movieAgain {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+#movieDownload:focus-visible {
+  outline: 2px solid #fff9;
+  outline-offset: 3px;
+}
+#movieDownload svg {
+  height: 18px;
+}
+@media (max-width: 1000px) {
+  body.drive #movie .btnLabel {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  body.drive #actions #movie {
+    width: 26px;
+    padding: 0;
+  }
+  body.drive #actions #motor,
+  body.drive #actions #full,
+  body.drive #actions #options {
+    width: 29px;
+    padding: 0;
+  }
+  body.drive #actions {
+    gap: 4px;
+  }
+}
+.masterSection {
+  margin: 8px 0 6px;
+  padding: 13px 0 4px;
+  border-block: 1px solid #ffffff16;
+}
+.masterHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.masterHead strong {
+  font-weight: 550;
+  letter-spacing: -0.005em;
+}
+.mixBox #masterLP {
+  min-width: 72px;
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 20px;
+}
+#masterLP::before {
+  content: "";
+  border-radius: 100%;
+  height: 6px;
+  width: 6px;
+  background: currentColor;
+}
+#masterLP[aria-pressed="true"] {
+  color: #ffbe84;
+  border-color: #ffc48966;
+  background: #ffb57417;
+}
+#masterLP[aria-pressed="false"] {
+  color: #aaafb7;
+}
+.masterGraph {
+  padding: 3px 4px;
+  cursor: ew-resize;
+  touch-action: none;
+  border-radius: 8px;
+  border: 1px solid #ffffff0f;
+  background: #06080b88;
+}
+.masterGraph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke: none;
+  pointer-events: none;
+}
+#masterGrid path {
+  stroke: #ffffff22;
+  stroke-width: 1;
+}
+#masterGrid text {
+  font: 11px var(--mono);
+  fill: #acb3bc;
+}
+#masterCurve,
+#masterNeedle {
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+#masterNeedle {
+  stroke-width: 1;
+}
+#masterDot {
+  fill: #fff0dd;
+  stroke: #ed9d59;
+}
+.masterSection.direct #masterArea {
+  opacity: 0.12;
+}
+.masterSection.direct #masterCurve,
+.masterSection.direct #masterNeedle {
+  stroke: #868e9c;
+}
+.masterSection.direct #masterDot {
+  fill: #bac1ca;
+  stroke: #535963;
+}
+.masterSection.direct output {
+  color: #bac1ca;
+}
+@media (max-width: 500px) {
+  #masterGrid text {
+    font-size: 13px;
+  }
+  .masterSection {
+    margin-top: 5px;
+    padding-top: 10px;
+  }
+}
+@media (max-height: 500px) and (min-width: 501px) {
+  .masterGraph {
+    width: min(100%, 410px);
+    margin: auto;
+  }
+  .masterSection {
+    margin: 2px 0;
+    padding-top: 6px;
+  }
+}

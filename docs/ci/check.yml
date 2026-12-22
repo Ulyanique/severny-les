@@ -1,0 +1,34 @@
+# Готовый workflow. Включить одной командой владельца репозитория:
+#   cp docs/ci/check.yml .github/workflows/check.yml && git add .github && git commit -m ci && git push
+# (Arena-токен без workflows permission — пуш такого файла отклоняется GitHub'ом.)
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      # Проверяет, что модули src/ собираются в байт-в-байт тот же single-file,
+      # синтаксис цел, а id в разметке и JS не разъехались.
+      - run: npm run check
+
+  # Браузерный smoke: игра открывается, window.isReady, нет ошибок консоли.
+  # В песочнице Arena браузера нет — этот job заработает на GitHub-раннере.
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm run smoke
