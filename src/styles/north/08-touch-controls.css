@@ -1,0 +1,325 @@
+/* @module: ночная тема: сенсорное управление и редактор кнопок (первую строку build.mjs срезает) */
+/* Touch controls sit below the dashboard. The wheel is the visual centre. */
+.handheld body.north #actions #wipe {display:none}
+.handheld body.north.home #actions #full{
+ top:var(--edgeT);right:var(--edgeR);min-width:44px;height:44px;
+ font-size:13px;border-color:#fff5;touch-action:manipulation
+}
+.handheld body.north.home #actions #full:not(:active):hover{
+ background:#080d1199;color:#fff
+}
+/* Keep the action discoverable even when Safari needs installation help.
+   On narrow name screens allow room for both the language and wordmark. */
+.handheld body.north.home #actions #full{
+ width:auto;gap:7px;padding:0 12px;max-width:calc(50vw - var(--edgeR) - 8px);
+ font-size:clamp(12px,2.1vw,13px)
+}
+.handheld body.north.home #actions #full span{
+ display:block;white-space:normal;line-height:1.15;text-align:center;min-width:0
+}
+.handheld body.north.home #actions #full svg{flex:none;width:18px;height:18px}
+.handheld body.north.home.driverPage #actions #full{
+ max-width:calc(50vw - var(--edgeR) - 38px);
+}
+@media(max-width:440px){
+ .handheld body.north.home #actions #full{padding:0 8px;gap:5px}
+ .handheld body.north.home.driverPage #actions #full{padding:0 6px}
+ .handheld body.north.home.driverPage #actions #full svg{display:none}
+}
+.handheld body.north.drive:not(.clean) #actions #full:not([hidden]){
+ display:flex;align-items:center;justify-content:center;order:4;flex:none;
+ width:44px;height:44px;padding:0;background:#080b1059;border:1px solid #ffffff25;
+ border-radius:50%;color:#fff
+}
+@media(max-width:380px){
+ .handheld body.north.drive:not(.clean) #actions #full:not([hidden]){width:40px;height:40px}
+ .handheld body.north.drive:has(#movie[aria-pressed=true]) #distance{width:37vw}
+}
+@media(max-width:680px),(max-height:430px){
+ html:not(.handheld) body.north.home #actions #full{
+  width:auto;height:39px;padding:0 10px;gap:7px;font-size:12px
+ }
+ html:not(.handheld) body.north.home #actions #full span{display:inline}
+}
+.handheld.standalone body.north :is(#enterScreen,#full){display:none!important}
+.handheld body.north #screenHelp{overflow:auto;touch-action:pan-y;padding:20px;line-height:1.42;background:var(--sheet)}
+.handheld body.north #screenHelp :is(form,p,button){white-space:normal}
+.handheld body.north #screenHelp #copyGame{margin:0 0 10px}
+.handheld body.north #screenHelp button{min-height:44px}
+.handheld body.north #keySheet dl{grid-template-columns: minmax(0, .87fr) minmax(0,1.3fr);column-gap:10px}
+.handheld body.north #keySheet :is(dt,dd){white-space:normal;height:auto;min-height:42px;padding:8px 0}
+.handheld body.north #keySheet dd{text-align:end}
+.handheld body.north #keySheet #assist{display:flex;width:100%;margin-top:12px;justify-content:space-between;white-space:normal;min-height:44px}
+.handheld body.north #keySheet #assist::after{content:'';flex:none;width:30px;height:17px;border-radius:20px;background:radial-gradient(circle at 8px center,#ddd 5px,transparent 6px),#ffffff22}
+.handheld body.north #keySheet #assist[aria-pressed=true]::after{background:radial-gradient(circle at 22px center,#fff 5px,transparent 6px),#d85447}
+.handheld .north #runActions button{padding-inline:6px;min-width:0}
+.handheld .north #runActions #resume{flex:1.35}
+.handheld .north.drive{
+ --track-pad:var(--edgeL);--track-top:calc(var(--edgeT) + 4px);
+ --pedal-h:clamp(54px,16dvh,80px);
+ --track-bottom:calc(var(--edgeB) + var(--pedal-h) + 15px)
+}
+.handheld .north.drive #touch{
+ display:flex;gap:5px;align-items:flex-end;z-index:2;
+ padding-inline:var(--edgeL) var(--edgeR);
+}
+.handheld .north.impact.drive #touch{display:none}
+.handheld .north.drive #touch div{gap:clamp(4px,1.1vw,12px)}
+.handheld .north.drive #touch button,.handheld #touchEditor .editKey{
+ flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:3px;white-space:normal;text-align:center;
+ width:clamp(48px,min(16vw,11.8dvh + 4vw),108px);height:var(--pedal-h);
+ background:linear-gradient(180deg,#14191e85,#0c1016aa);border:1px solid #e8f2ff50;
+ border-radius:14px;color:#f5f7fb;text-shadow:0 1px 3px #000b;
+ font:500 clamp(10px,1.42vw,14px)/1.08 var(--ui);
+ -webkit-tap-highlight-color:transparent;transition:background .08s,color .08s
+}
+.handheld .north.drive #touch button::before,.handheld .north.drive #touch button::after{display:none}
+.handheld .north.drive #touch button svg,.handheld #touchEditor .editKey svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+.handheld .north.drive #touch button[data-key=KeyW],.handheld #touchEditor .editKey[data-key=KeyW]{height:calc(var(--pedal-h) + 8px);color:#ffc991;border-color:#ffc48b9c}
+.handheld .north.drive #touch button.down{color:#120e09;background:#ffc58dea;border-color:#ffe2cc;text-shadow:none}
+.handheld .north.drive #touch button>*,.handheld #touchEditor .editKey>*{pointer-events:none}
+.handheld .north.drive #status{right:var(--edgeR);bottom:var(--track-bottom);font-size:12px}
+.handheld .north.drive #speedo{
+ left:var(--edgeL);bottom:var(--track-bottom);gap:8px
+}
+.handheld .north.drive #kmh{font-size:clamp(29px,8.5dvh,45px)}
+.handheld .north.drive #gearDial{width:29px}
+.handheld .north.drive #speedo small{font-size:10px}
+.handheld .north.drive #rallyBest{font-size:10px;letter-spacing:.04em}
+.handheld .north.drive #distance{top:var(--track-top);width:clamp(163px,28vw,215px)}
+.handheld .north.drive #actions{right:var(--edgeR);top:var(--edgeT);gap:2px}
+.handheld body.north.drive #actions :is(#wipe,#options,#movie[aria-pressed=true]){
+ display:flex;align-items:center;justify-content:center;
+ width:44px;height:44px;min-width:44px;padding:0;
+ background:#080b1059;border:1px solid #ffffff25;border-radius:50%;color:#fff
+}
+.handheld body.north.drive #actions :is(#wipe,#options):active{background:#ffffff33}
+.handheld body.north.drive #actions #wipe svg{width:23px;height:23px;stroke-width:1.6}
+.handheld body.north.drive #actions #movie[aria-pressed=true] .btnLabel{display:none}
+.handheld .north.drive #hudHint{display:none}
+.handheld .north.drive #musicHint{
+ bottom:calc(var(--edgeB) + var(--pedal-h) + 13px);width:min(53vw,530px);
+ font-size:clamp(11px,1.6vw,15px);line-height:1.25;letter-spacing:.018em;
+ text-shadow:0 1px 3px #000,0 1px 9px #000,0 1px 16px #000
+}
+.handheld .north.drive #musicHint .signature{margin-top:.35em;font-size:1em}
+.handheld .north.drive #musicHint .shareLine{display:inline}
+.handheld .north.drive #musicHint .shareLine+.shareLine:before{content:' '}
+.handheld .north.drive #toast{bottom:calc(var(--track-bottom) + 10px)}
+.handheld .north.drive #toast,.handheld .north.home #toast{max-width:82vw;white-space:normal}
+@media(max-height:345px),(max-width:730px){
+ .handheld .north.drive #touch button span,.handheld #touchEditor .editKey span{display:none}
+ .handheld .north.drive #rallyBest{display:none}
+ .handheld .north.drive #note{gap:5px}
+ .handheld .north.drive #noteDistance{font-size:14px}
+ .handheld .north.drive #noteSpeed{font-size:11px}
+ .handheld .north.drive #musicHint{bottom:calc(var(--edgeB) + var(--pedal-h) + 7px)}
+}
+@media(max-width:560px){
+ .handheld .north.drive #note{top:calc(var(--track-top) + 57px)}
+ .handheld .north.drive #distance{width:min(46vw,180px)}
+ .handheld .north.drive #distance .row{gap:4px}
+ .handheld .north.drive #touch button,.handheld #touchEditor .editKey{width:clamp(45px,15.8vw,75px)}
+ .handheld .north.drive #status{max-width:43vw;font-size:11px}
+ .handheld .north.drive #musicHint{
+  bottom:calc(var(--track-bottom) + 65px);width:90vw;font-size:clamp(12px,3.55vw,16px)
+ }
+}
+@media(min-width:561px) and (max-width:780px){
+ .handheld .north.drive #distance{width:24vw}
+ .handheld .north.drive #distance .row{gap:5px}
+ .handheld .north.drive #routeMark{display:none}
+}
+@media(max-width:380px){
+ .handheld .north.drive #meters span{display:none}
+ .handheld .north.drive #actions{gap:0}
+ .handheld body.north.drive #actions :is(#wipe,#options,#movie[aria-pressed=true]){min-width:40px;width:40px;height:40px}
+}
+.handheld .north.driverPage #intro :is(input[type=text],input[type=search]){
+ -webkit-user-select:text;user-select:text;font-size:16px;touch-action:manipulation
+}
+.handheld .north.home #intro #driverLayer[hidden],.handheld .north.home #intro #driverDock[hidden],
+.handheld .north.home #intro #chooseMode[hidden],.handheld .north #actions #full[hidden]{display:none!important}
+
+
+.handheld .north.home.driverPage #intro #driverLayer :is(form,section)[hidden],
+.handheld .north #pauseMain[hidden]{display:none!important}
+.handheld .north #pauseMain #renderPercent{min-width:3em}
+@media(min-width:730px) and (max-height:520px){
+ .handheld .north.drive #musicHint{bottom:calc(var(--edgeB) + 10px);width:min(39vw,425px);left:46.5%;font-size:clamp(11px,1.56vw,15px)}
+}
+@media(max-height:360px) and (orientation:landscape){
+ .handheld .north #keySheet :is(dt,dd){font-size:13px;min-height:31px;padding-block:5px}
+ .handheld .north #keySheet #assist{margin-top:5px}
+}
+
+/* Shared screen space for the five controls. Keep the top controls,
+   browser edges, home indicator and editor tools clear at all times. */
+.handheld .north{--touchTop:158px}
+.handheld #touchArea{
+ position:fixed;inset:calc(var(--edgeT) + var(--touchTop)) var(--edgeR) var(--edgeB) var(--edgeL);
+ pointer-events:none;visibility:hidden
+}
+.handheld .north #pause.editingTouch{visibility:hidden;backdrop-filter:none;-webkit-backdrop-filter:none}
+.handheld .north #pause #preferences button#editTouch svg:first-child{color:#ffd3ac}
+/* Keep the editor reachable without scrolling past graphics on small phones. */
+@media(max-width:619px) and (max-height:620px){
+ .handheld .north #pauseMain{display:flex;flex-direction:column}
+ .handheld .north #pauseMain .menuHead{order:-2}
+ .handheld .north #pauseMain #preferences{order:-1}
+}
+.handheld .north #touchEditor{
+ position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ padding:0;border:0;margin:0;color:var(--paper);overflow:hidden;
+ background:linear-gradient(to bottom,#01050a56 0%,#03060a21 55%,#0103064d);
+ font:500 14px/1.2 var(--ui);touch-action:none;overscroll-behavior:none
+}
+#touchEditor::backdrop{background:transparent}
+#touchEditor::before{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle,#fff3 1px,transparent 1.25px) center / 24px 24px;
+ mask-image:linear-gradient(transparent 8%,#0007 65%,#000)
+}
+.handheld .north #touchEditor .editKey,.handheld .north.drive #touch.freeKeys button{
+ position:fixed;margin:0;padding:0;overflow:hidden;touch-action:none;
+ font-size:clamp(10px,calc(clamp(10px,1.42vw,14px)*var(--keyScale,1)),19px);
+ -webkit-touch-callout:none
+}
+.handheld .north #touchEditor .editKey svg,.handheld .north.drive #touch.freeKeys button svg{
+ width:clamp(18px,calc(24px*var(--keyScale,1)),40px);height:clamp(18px,calc(24px*var(--keyScale,1)),40px)
+}
+.handheld .north #touchEditor .editKey{cursor:grab}
+.handheld .north #touchEditor button.editKey[aria-pressed=true]{
+ border-color:#ffd0a1;outline:1.5px solid #ffc78e;outline-offset:3px;box-shadow:0 0 24px #f7a96335;z-index:1
+}
+.handheld .north #touchEditor .editKey.moving{cursor:grabbing;background:#34251dea;opacity:1!important}
+.handheld .north #touchEditor .editKey span,.handheld .north.drive #touch.freeKeys button span{
+ max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25
+}
+#touchTools{
+ position:absolute;top:var(--edgeT);left:50%;transform:translateX(-50%);z-index:2;
+ width:min(var(--phone-w),680px);padding:6px 13px 3px;border:1px solid #ffffff24;
+ border-radius:15px;background:linear-gradient(135deg,#181d22f2,#101316ed);box-shadow:0 10px 24px #0004
+}
+:lang(ar) #touchTools{direction:rtl}
+.touchHeader{display:flex;align-items:center;gap:6px}
+.touchTitle{flex:1;min-width:0;padding-inline-start:1px}
+.touchTitle strong{display:block;color:#ffcf9f;font-weight:550;font-size:16px}
+.touchTitle small{display:block;font-weight:400;color:#c3c6cb;font-size:12px;margin-top:3px}
+#touchTools button{
+ color:#f1f1f2;min-width:40px;height:40px;padding:0 10px;font-size:13px;font-weight:500;
+ border-radius:10px;touch-action:manipulation;gap:6px
+}
+#touchTools button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#touchTools #swapTouch{padding:0}
+#touchTools #swapTouch[aria-pressed=true]{color:#ffcf9f;background:#ffa96b1a;border-color:#ffc78e66}
+#touchTools #saveTouch{background:var(--paper);border-color:transparent;color:#101215;font-weight:600}
+#touchTools #cancelTouch svg{display:none}
+#touchTools button:active{filter:brightness(.7)}
+.touchRanges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:7px}
+.touchRanges label{display:grid;grid-template-columns:1fr auto;align-items:center;color:#e3e5e9;font-size:13px;gap:0 4px;line-height:16px}
+.touchRanges output{font-variant-numeric:tabular-nums;color:#ffcf9f;direction:ltr}
+.touchRanges input{
+ display:block;appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:34px;
+ padding:0;margin:0;background:transparent;cursor:pointer;grid-column:1/-1;touch-action:none;direction:ltr
+}
+.touchRanges input::-webkit-slider-runnable-track{height:3px;border-radius:4px;background:linear-gradient(to right,#ffd1a5 var(--fill),#ffffff36 var(--fill))}
+.touchRanges input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:#faf9f5;box-shadow:0 2px 6px #0006}
+.touchRanges input::-moz-range-track{height:3px;border-radius:4px;background:#ffffff36}
+.touchRanges input::-moz-range-progress{height:3px;background:#ffd1a5}
+.touchRanges input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#faf9f5}
+@media (max-width:730px){
+ #touchTools #resetTouch span{display:none}
+ #touchTools #resetTouch{padding:0}
+ .touchTitle small{font-size:11px}
+}
+@media(max-width:620px){
+ .touchTitle small{display:none}
+ #touchTools{padding-inline:10px}
+ .touchRanges{gap:16px}
+}
+@media(max-width:495px){
+ #touchTools button{font-size:12px}
+ #touchTools #cancelTouch span,#touchTools #saveTouch svg{display:none}
+ #touchTools #cancelTouch{padding:0}
+ #touchTools #cancelTouch svg{display:block}
+ .touchRanges label{font-size:12px}
+ .touchTitle strong{font-size:14px}
+}
+@media(max-width:380px){
+ #touchTools #saveTouch span{display:none}
+ #touchTools #saveTouch{padding:0}
+ #touchTools #saveTouch svg{display:block}
+ .touchRanges label{font-size:11px}
+ .touchRanges{gap:12px}
+}
+@media(orientation:landscape) and (max-height:430px) and (min-width:620px){
+ .handheld .north #pause #preferences button{min-height:39px;height:auto;padding-block:6px}
+ .handheld .north #pause .menu{padding-block:7px 9px}
+ .handheld .north #pause #pauseMain .menuHead{padding-bottom:4px}
+}
+
+/* Short switches leave the driving surface free for both thumbs. */
+.touchModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 0 5px}
+#touchTools .touchModes button{
+ min-width:0;padding:0 10px;height:36px;border-radius:9px;justify-content:space-between;
+ border:1px solid #ffffff24;background:#ffffff06;text-align:start;
+ font-size:clamp(11px,2.4vw,13px);line-height:1.04;white-space:normal
+}
+#touchTools .touchModes i{display:block;width:29px;height:17px;border-radius:16px;background:#ffffff27;flex:none;position:relative}
+#touchTools .touchModes i:before{
+ content:'';position:absolute;inset-block-start:3px;inset-inline-start:3px;width:11px;height:11px;
+ border-radius:50%;background:#ddd;transition:inset-inline-start .14s
+}
+#touchTools .touchModes [aria-pressed=true]{color:#ffcca0;border-color:#ffc88f66;background:#ee9a4914}
+#touchTools .touchModes [aria-pressed=true] i{background:#ffbf85}
+#touchTools .touchModes [aria-pressed=true] i:before{inset-inline-start:15px;background:#211b16}
+@media(max-width:415px){
+ .touchModes{gap:7px}
+ #touchTools .touchModes button{padding-inline:7px;gap:4px}
+}
+.handheld .north #touchEditor .touchAxis,.handheld .north.drive #touch button.touchAxis{
+ --inset:clamp(20px,calc(26px * var(--keyScale,1)),32px);
+ --ball:clamp(20px,calc(26px * var(--keyScale,1)),36px);
+ direction:ltr;touch-action:none;user-select:none;-webkit-touch-callout:none;
+ color:#f7f6f3;background:linear-gradient(180deg,#14191eac,#090d13bf);
+ border-radius:17px;box-shadow:inset 0 1px 5px #0001
+}
+.handheld .north #touchEditor .touchAxis[data-key=Throttle],.handheld .north.drive #touch button.touchAxis[data-key=Throttle]{
+ color:#ffca91;border-color:#ffc48ba8
+}
+.handheld .north.drive #touch button.touchAxis.engaged{
+ color:#ffcd9f;border-color:#ffcf9fdb;background:linear-gradient(180deg,#30251ac7,#0b0d13cf)
+}
+.axisRail,.axisFill,.axisThumb{position:absolute;display:block;pointer-events:none;border-radius:100px}
+.axisRail{background:#f0f3ff3a;box-shadow:0 1px 3px #0004}
+.axisFill{background:currentColor;box-shadow:0 0 8px #fbc89250}
+.axisThumb{
+ width:var(--ball);height:var(--ball);transform:translate(-50%,-50%);background:currentColor;
+ box-shadow:inset 0 -3px 4px #0002,inset 0 2px 3px #fff3,0 1px 5px #0006,0 0 10px #fdbe8544
+}
+.axisThumb:before,.axisThumb:after{content:'';position:absolute;top:31%;height:38%;width:1.5px;border-radius:1px;left:40%;background:#32282178}
+.axisThumb:after{left:57%}
+[data-key=Steer] .axisRail{left:var(--inset);right:var(--inset);top:calc(50% - 2px);height:4px}
+[data-key=Steer] .axisRail:before{
+ content:'';position:absolute;left:calc(50% - 1px);width:2px;top:-6px;height:16px;border-radius:2px;background:#ffd2aab5
+}
+[data-key=Steer] .axisFill{left:var(--start);width:var(--length);height:100%}
+[data-key=Steer] .axisThumb{left:var(--pos);top:50%}
+[data-key=Throttle] .axisRail{top:var(--inset);bottom:calc(var(--ball) / 2 + 6px);left:calc(50% - 2px);width:4px}
+[data-key=Throttle] .axisFill{bottom:0;height:var(--length);width:100%}
+[data-key=Throttle] .axisThumb{left:50%;top:calc(100% - var(--pos));transform:translate(-50%,-50%) rotate(90deg)}
+.handheld .north :is(#touchEditor,#touch.freeKeys) button.touchAxis svg{
+ position:absolute;display:block;width:16px;height:16px;stroke-width:2;
+ stroke-linecap:round;stroke-linejoin:round;opacity:.82
+}
+.touchAxis[data-key=Steer] svg{left:2px;top:calc(50% - 8px)}
+.touchAxis[data-key=Steer] svg:last-child{left:auto;right:2px}
+.touchAxis[data-key=Throttle] svg{top:4px;left:calc(50% - 8px)}
+@media(prefers-reduced-motion:no-preference){
+ .touchAxis:not(.engaged) .axisThumb{transition:top .1s ease-out,left .1s ease-out}
+ .touchAxis:not(.engaged) .axisFill{transition:height .1s ease-out,left .1s ease-out,width .1s ease-out}
+}
+
+

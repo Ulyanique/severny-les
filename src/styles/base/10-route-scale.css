@@ -1,0 +1,43 @@
+/* @module: база: выбор режима, сид ралли, масштаб рендера (первую строку build.mjs срезает) */
+#chooseMode{display:inline-flex;align-items:center;gap:22px;border-bottom:1px solid #ffffff37}
+#chooseMode button{gap:7px;letter-spacing:.025em;line-height:1;font-size:13px;font-weight:600;color:#d4d7da;background:transparent;border:none;border-radius:0;padding:7px 0 11px;position:relative;text-shadow:var(--shade)}
+#chooseMode svg{width:20px;height:20px;stroke-width:1.55}
+#chooseMode button[aria-pressed=true]{color:var(--accent)}
+#chooseMode button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 -1px;background:currentColor;height:2px}
+#chooseMode button:hover{color:white}
+#intro h1{margin-top:16px}
+#routeInfo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:12px;letter-spacing:.02em;color:#d1d2d6}
+#copyCode{padding:3px 0;gap:6px;border:0;border-radius:0;background:none;color:#ececed;font:12px var(--mono)}
+#copyCode svg{width:14px;height:14px}
+#copyCode:hover{color:var(--accent)}
+#newRally{border:0;border-left:1px solid #fff4;padding:2px 0 2px 12px;border-radius:0;background:none;font-size:12px}
+#newRally:hover{color:var(--accent)}
+#miniBest{display:none}
+body.marathon #meters{color:var(--accent);font-family:var(--mono)}
+body.marathon #line{height:2px}
+#rallyBest{color:#d7dbe0;font-size:11px;letter-spacing:.045em;margin-top:6px}
+@media(max-width:760px),(max-height:500px){
+ #miniBest{display:inline}#routeInfo{gap:8px;margin-top:9px;font-size:11px}
+ #chooseMode{gap:14px}#chooseMode button{font-size:12px;padding-bottom:7px;gap:4px}
+ #chooseMode svg{width:16px;height:16px}
+ #intro h1{margin:8px 0 12px}
+}
+@media(max-width:380px){#chooseMode button{font-size:11px}#chooseMode{gap:10px}#intro .row{flex-wrap:nowrap}}
+@media(max-width:340px){#chooseMode svg{display:none}}
+#scalePicker{position:fixed;top:max(clamp(16px,3.4vh,42px),env(safe-area-inset-top));left:max(var(--gutter),env(safe-area-inset-left));display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;font-size:13px;font-weight:550;white-space:nowrap;pointer-events:auto;background:#101115c9;backdrop-filter:blur(12px);border:1px solid #fff3;border-radius:9px}
+#scalePicker svg{width:17px;height:17px}
+#scalePicker .chevron{width:14px;height:14px;stroke-width:2}
+#scaleLabel{color:var(--accent);font-weight:600;min-width:4.7em;text-align:center;border-left:1px solid #fff3;padding-left:8px}
+#scalePicker:hover,#scalePicker:focus-within{background:#343331de}
+#scalePicker:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+#resolution{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;touch-action:manipulation;color-scheme:dark;font:inherit}
+@media(max-width:760px),(max-height:500px){
+ #scalePicker{top:max(12px,env(safe-area-inset-top));height:32px;font-size:12px;gap:6px;padding:0 8px}
+}
+@media(pointer:coarse){#resolution{top:50%;height:44px;transform:translateY(-50%);font-size:16px}}
+@media(max-width:425px){
+ #scalePicker .scaleTitle{display:none}
+ #scalePicker{gap:4px;padding:0 7px}
+ #scaleLabel{min-width:4.4em;padding:0;border:0}
+}
+@media(max-width:345px){#scalePicker .scaleIcon{display:none}}

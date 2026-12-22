@@ -33,7 +33,11 @@ function assembleJs(files) {
 // Порядок главного бандла: сначала vendor и данные верхнего уровня IIFE,
 // затем тело mountDrive по чанкам, затем Pioneer и бут.
 export const MAIN_CHUNKS = [
-  'src/game/vendor/three.js',
+  'src/game/vendor/00-runtime.js',
+  'src/game/vendor/10-three-module.js',
+  'src/game/vendor/20-three-core.js',
+  'src/game/vendor/30-three-exports.js',
+  'src/game/vendor/40-rounded-box.js',
   'src/game/data/country-names.js',
   'src/game/data/country-flags.js',
   'src/game/data/driver-book.js',
@@ -102,6 +106,54 @@ export const LOCALE_CHUNKS = [
   'src/scripts/locale/07-logic.js',
 ];
 
+// Стили главного окна собираются из компонентных файлов по порядку.
+// Pioneer CSS остаётся одиночным файлом (он вставляется в Shadow DOM плеера).
+export const BASE_CSS = [
+  'src/styles/base/01-core.css',
+  'src/styles/base/02-intro.css',
+  'src/styles/base/03-hud.css',
+  'src/styles/base/04-menus-camera.css',
+  'src/styles/base/05-finish-crash-touch.css',
+  'src/styles/base/06-adaptive-lens.css',
+  'src/styles/base/07-audio-panel.css',
+  'src/styles/base/08-seat-speedlens.css',
+  'src/styles/base/09-movie-master.css',
+  'src/styles/base/10-route-scale.css',
+  'src/styles/base/11-handheld.css',
+  'src/styles/base/12-savemix.css',
+];
+export const NORTH_CSS = [
+  'src/styles/north/01-theme-intro.css',
+  'src/styles/north/02-readouts.css',
+  'src/styles/north/03-mirror-quality.css',
+  'src/styles/north/04-language-text.css',
+  'src/styles/north/05-windshield-records.css',
+  'src/styles/north/06-country.css',
+  'src/styles/north/07-touch-scenes.css',
+  'src/styles/north/08-touch-controls.css',
+];
+
+export function assembleCss(files) {
+  return files.map((file) => {
+    const body = stripModuleHeader(read(file), 'css');
+    return body.endsWith('\n') || body === '' ? body : body + '\n';
+  }).join('');
+}
+
+// Объект countryFlags генерируется из россыпи WebP-файлов: один файл — одна страна,
+// порядок записей — по коду страны (как в оригинале).
+function countryFlagsEntries() {
+  const dir = 'src/assets/flags';
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp')).sort();
+  if (!files.length) throw new Error('нет файлов флагов в ' + dir);
+  return files.map((file, i) => {
+    const code = file.slice(0, -'.webp'.length);
+    if (!/^[A-Z]{2}$/.test(code)) throw new Error(`файл флага должен называться <CC>.webp, получено ${file}`);
+    const b64 = fs.readFileSync(path.join(dir, file)).toString('base64');
+    return `    ${code}: "data:image/webp;base64,${b64}"${i < files.length - 1 ? ',' : ''}`;
+  }).join('\n');
+}
+
 // Токены внутри chunk'ов главного бандла -> содержимое файлов ассетов.
 const BINARY_TOKENS = {
   __PCM_WAVE__: 'src/assets/audio/wave-pcm.bin',
@@ -130,6 +182,10 @@ export function assembleMainJs() {
     if (spec.stripHeader) value = stripModuleHeader(value, spec.stripHeader);
     main = substitute(main, token, value, spec.file);
   }
+  main = substitute(main, '__COUNTRY_FLAGS__', countryFlagsEntries(), 'src/assets/flags/');
+  // URL API рекордов: config/records-api.json, переопределяется env RECORDS_API_URL.
+  const recordsApi = process.env.RECORDS_API_URL || JSON.parse(read('config/records-api.json')).apiBaseUrl;
+  main = substitute(main, '__RECORDS_API_URL__', recordsApi, 'config/records-api.json');
   return main;
 }
 
@@ -137,8 +193,8 @@ export function build() {
   let html = read('index.html');
   const values = {
     '%%TOUCH_JS%%': stripModuleHeader(read('src/scripts/bootstrap/touch.js'), 'js'),
-    '%%STYLE_BASE%%': stripModuleHeader(read('src/styles/base.css'), 'css'),
-    '%%STYLE_NORTH%%': stripModuleHeader(read('src/styles/north.css'), 'css'),
+    '%%STYLE_BASE%%': assembleCss(BASE_CSS),
+    '%%STYLE_NORTH%%': assembleCss(NORTH_CSS),
     '%%LOCALE_JS%%': assembleJs(LOCALE_CHUNKS),
     '%%SOUND_DATA_URI%%': 'data:audio/mp4;base64,' + fs.readFileSync('src/assets/sound-loop.mp4').toString('base64'),
     '%%ERROR_JS%%': stripModuleHeader(read('src/scripts/bootstrap/error-handler.js'), 'js'),

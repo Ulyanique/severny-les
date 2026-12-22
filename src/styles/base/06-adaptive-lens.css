@@ -1,0 +1,22 @@
+/* @module: база: адаптив и панель линзы (первую строку build.mjs срезает) */
+@media(hover:none),(pointer:coarse){body.drive #touch{display:flex}body.drive #speedo,body.drive #status{bottom:calc(18vh + 36px)}#intro .keyBar,#intro kbd{display:none}#actions .btnLabel{display:none}}
+@media(max-width:980px){.map{width:23vw}.row{gap:14px}.keyBar{gap:10px}.mapLegend{font-size:10px}#intro .keyBar span:last-child{display:none}}
+@media(max-width:760px),(max-height:500px){:root{--gutter:18px}.map{display:none}#actions{top:12px}.btnLabel{display:none}#actions button{height:31px}.tag{font-size:10px}#intro,#finish{padding-bottom:18px}#intro h1,#finish h2{margin:8px 0 12px;font-size:31px}#speedo{gap:8px}#kmh{font-size:33px}#note{top:10px}#distance{top:12px;width:153px}#distance .row,#elapsed{font-size:11px}#status{font-size:13px}#intro .keyBar{display:none}.menu{padding:16px}.menu .row{flex-wrap:wrap}.menu h2{font-size:24px}#speedo small{font-size:9px}}
+@media(max-width:550px){#note{top:69px}#intro,#finish{padding-bottom:8vh}#status{bottom:18vh}#finish p{font-size:13px}}
+#lensPanel[hidden]{display:none}
+#lensPanel{position:fixed;right:max(15px,3vw);bottom:calc(68px + env(safe-area-inset-bottom));box-sizing:border-box;width:min(318px,calc(100vw - 30px));z-index:4;color:#f8f6f1;background:linear-gradient(120deg,#1d2025ef,#0c1016f5);backdrop-filter:blur(20px);border:1px solid #fff2;border-radius:17px;box-shadow:0 10px 42px #0006;padding:14px 19px 16px;max-height:calc(100dvh - 84px);overflow:auto;font-size:13px;font-weight:450;user-select:none}
+#lensPanel .topline,#lensPanel .row,#lensPanel label{display:flex;align-items:center;justify-content:space-between}
+#lensPanel .topline{font-size:16px;margin:0 -7px 12px 0}
+#lensPanel strong{font-weight:620;letter-spacing:-.02em}
+#lensPanel label{cursor:pointer;line-height:20px}
+#lensPanel output{color:#ffc489;font-variant-numeric:tabular-nums}
+#lensPanel input{display:block;width:100%;margin:1px 0 10px;appearance:none;background:linear-gradient(90deg,#ffb778 var(--level),#ffffff36 var(--level)) center / 100% 3px no-repeat;height:22px;cursor:pointer;touch-action:none}
+#lensPanel input::-webkit-slider-thumb{appearance:none;box-shadow:0 1px 4px #0007;width:13px;height:13px;border-radius:50%;background:#ffedd9}
+#lensPanel input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#ffedd9;border:none}
+#lensPanel button{min-height:0;min-width:28px;height:29px;font-size:13px;border-radius:7px;padding:4px 8px}
+#lensPanel .row{border-top:1px solid #fff2;padding-top:12px;margin:2px -4px 0}
+#compareLens{background:#ffffff12}#compareLens:hover{background:#ffffff24}
+#lensPanel kbd{font:11px system-ui;display:inline-block;padding:0 4px;border:1px solid #fff4;border-radius:4px}
+#resetLens{color:#cbcdd2}#lensPanel.bypass #sliders{opacity:.52}
+@media(max-width:550px){#optic span{display:none}#optic{padding:5px}}
+@media(max-height:430px){#lensPanel{padding-block:8px}#lensPanel .topline{margin-bottom:5px}#lensPanel input{margin-bottom:3px;height:18px}#lensPanel .row{padding-top:6px}}

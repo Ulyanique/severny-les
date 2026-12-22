@@ -1,0 +1,4 @@
+{
+  "$comment": "Базовый URL API рекордов (Cloudflare Worker). Сборка подставляет значение в online-board по токену __RECORDS_API_URL__; для dev можно переопределить переменной окружения RECORDS_API_URL.",
+  "apiBaseUrl": "https://minus34-records.minus34-rally.workers.dev"
+}

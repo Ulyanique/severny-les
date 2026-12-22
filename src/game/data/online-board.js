@@ -69,7 +69,7 @@
         return count;
       } };
     }
-    const api = "https://minus34-records.minus34-rally.workers.dev";
+    const api = "__RECORDS_API_URL__";
     const enabled = /^https:\/\/[a-z0-9.-]+$/.test(api) && location.protocol === "https:";
     const prefix = "minus34.ranks.v1.";
     const memory = /* @__PURE__ */ new Map(), saving = /* @__PURE__ */ new Map(), failed = /* @__PURE__ */ new Set();

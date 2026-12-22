@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { build, MAIN_CHUNKS, LOCALE_CHUNKS } from './build.mjs';
+import { build, MAIN_CHUNKS, LOCALE_CHUNKS, BASE_CSS, NORTH_CSS } from './build.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.error('FAIL', msg); };
@@ -60,8 +60,9 @@ const inventory = (files) => files.map((f) => [f, fs.statSync(f).size]);
 const all = [
   ...inventory(MAIN_CHUNKS), ...inventory(LOCALE_CHUNKS),
   ['index.html', Buffer.byteLength(template)],
-  ['src/styles/base.css', fs.statSync('src/styles/base.css').size],
-  ['src/styles/north.css', fs.statSync('src/styles/north.css').size],
+  ...BASE_CSS.map((f) => [f, fs.statSync(f).size]),
+  ...NORTH_CSS.map((f) => [f, fs.statSync(f).size]),
+  ['src/assets/flags/*.webp (249 файлов)', fs.readdirSync('src/assets/flags').filter((f) => f.endsWith('.webp')).reduce((s, f) => s + fs.statSync('src/assets/flags/' + f).size, 0)],
   ['src/styles/pioneer.css', fs.statSync('src/styles/pioneer.css').size],
   ['src/scripts/bootstrap/touch.js', fs.statSync('src/scripts/bootstrap/touch.js').size],
   ['src/scripts/bootstrap/error-handler.js', fs.statSync('src/scripts/bootstrap/error-handler.js').size],

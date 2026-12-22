@@ -27,21 +27,30 @@ npm run check   # проверки: сборка == замороженный о�
 ```
 index.html                  шаблон страницы (разметка, meta, токены %%...%%)
 src/
-  styles/                   base.css, north.css (тема), pioneer.css (Shadow DOM плеера)
+  styles/                   base/*.css — база по компонентам (12 файлов),
+                            north/*.css — ночная тема по компонентам (8 файлов),
+                            pioneer.css — Shadow DOM плеера
   scripts/
     bootstrap/              touch.js (до бандла), error-handler.js
     locale/                 northLocale: 6 словарей-доменов + логика выбора языка
   assets/
+    flags/*.webp            249 флагов стран, по файлу на страну (build генерирует объект)
     sound-loop.mp4          зацикленный звук салона
     audio/*.bin             PCM-сэмплы: волна, щётки, удары, салонный вход
     radio/texture-chunks.json  текстуры магнитолы (14 слоёв)
   game/
-    vendor/three.js         Three.js r187 + RoundedBoxGeometry (vendored, не редактировать)
-    data/                   country-names, country-flags (250 WebP), driver-book, online-board
+    vendor/                 Three.js r187 по маркерам бандла: 00-runtime,
+                            10-three-module, 20-three-core, 30-three-exports,
+                            40-rounded-box (vendored, не редактировать)
+    data/                   country-names, country-flags (генерируется из ассетов),
+                            driver-book, online-board
     drive/01..46 + 28b      тело mountDrive по разделам: конфиг → лес/дорога → физика →
                             салон/стекло → камера → аудио-синтез → цикл и инициализация
     pioneer/                переводы и плеер Pioneer (Shadow DOM)
     shell-dom.js, 99-boot.js
+config/
+  records-api.json          URL API рекордов (env RECORDS_API_URL переопределяет)
+
 scripts/
   build.mjs                 сборка modules → dist/index.html (+ токены ассетов)
   dev.mjs                   dev-сервер с пересборкой и автоперезагрузкой
@@ -50,6 +59,7 @@ scripts/
 legacy/                     замороженные single-file снапшоты v42 / v44 / v93 (не редактировать)
 docs/
   ANALYSIS.md               анализ проекта и план улучшений
+  storage-keys.md           инвентарь ключей localStorage
   modules.md                карта модулей: файл → строки оригинала → назначение
 ```
 
