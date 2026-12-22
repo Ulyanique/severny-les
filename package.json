@@ -11,6 +11,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
-    "split": "node scripts/split-original.mjs"
+    "split": "node scripts/split-original.mjs",
+    "smoke": "node scripts/smoke.mjs"
   }
 }

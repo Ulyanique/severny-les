@@ -14,7 +14,8 @@ Cloudflare Worker `minus34-records.minus34-rally.workers.dev`), 9 языков �
 ```bash
 npm run dev     # dev-сервер на http://0.0.0.0:5173 — сборка в памяти + авто-перезагрузка при правках в src/
 npm run build   # собрать самодостаточный single-file dist/index.html
-npm run check   # проверки: сборка == замороженный оригинал v93, синтаксис, id-разметка/JS
+npm run check   # проверки: сборка == замороженный оригинал v93, синтаксис, id-разметка/JS/CSS, файлы-сироты
+npm run smoke   # браузерный smoke-тест (нужен playwright + chromium, см. scripts/smoke.mjs)
 ```
 
 `dist/index.html` — один файл на ~9.4 МБ, как раньше: его можно открыть напрямую,
@@ -55,6 +56,7 @@ scripts/
   build.mjs                 сборка modules → dist/index.html (+ токены ассетов)
   dev.mjs                   dev-сервер с пересборкой и автоперезагрузкой
   check.mjs                 проверки (см. выше)
+  smoke.mjs                 браузерный smoke-тест через playwright (опционально)
   split-original.mjs        одноразовая порезка legacy v93 на эти модули (провенанс)
 legacy/                     замороженные single-file снапшоты v42 / v44 / v93 (не редактировать)
 docs/
@@ -85,5 +87,5 @@ npm run check
 переложить в `.github/workflows/check.yml` (токен, открывающий этот PR, не имеет
 права на workflow-файлы).
 
-Визуальный дымовой тест (страница открывается, `window.isReady`, нет ошибок в консоли)
-автоматикой пока не покрыт — нужен браузер, его стоит добавить следующим шагом.
+Браузерный дымовой тест готов (`scripts/smoke.mjs`, job в `docs/ci/check.yml`),
+но в песочнице без браузера не прогонялся — он заработает на CI-раннере.

@@ -52,7 +52,7 @@
 | `src/game/drive/26-bonnet-optics.js` | 54881–55164 | капот, затвор и оптика камеры |
 | `src/game/drive/27-fx-particles.js` | 55165–55631 | пост-обработка FX и зимние частицы снега |
 | `src/game/drive/28-lantern-words.js` | 55632–56141 | слова-фонари вдоль трассы (3D-текст) |
-| `src/game/drive/28b-lantern-glyphs.js` | 56142–56219 | данные глифов букв для слов-фонарей (маски, base64) |
+| `src/game/drive/28b-lantern-glyphs.js` | 56142–56219 | switch масок слов-фонарей; данные — `src/assets/lantern-glyphs.json`, build генерирует case-строки |
 | `src/game/drive/29-lens-renderer.js` | 56220–56456 | линза, рендерер, render targets и размер кадра |
 | `src/game/drive/30-camera.js` | 56457–56658 | поза камеры водителя и отрисовка кадра |
 | `src/game/drive/31-audio-synth.js` | 56659–57249 | синтез звука: WAV-слои, двигатель «прямая шестёрка» |
@@ -71,7 +71,7 @@
 | `src/game/drive/44-init-state.js` | 60446–60558 | инит: состояние mode/car, трекер ввода |
 | `src/game/drive/45-input-bindings.js` | 60559–60931 | инит: привязки кнопок и клавиатуры |
 | `src/game/drive/46-init-run.js` | 60932–60991 | инит: запуск, первый кадр, закрытие mountDrive |
-| `src/game/pioneer/pioneer-copy.js` | 60992–61058 | переводы плеера Pioneer (9 языков) |
+| `src/game/pioneer/pioneer-copy.js` | 60992–61058 | плеер Pioneer: код; строки переводов — `src/assets/pioneer-copy-rows.txt` (токен) |
 | `src/game/pioneer/pioneer-player.js` | 61059–62237 | плеер Pioneer в Shadow DOM (окно, плейлист) |
 | `src/game/99-boot.js` | 62238–62239 | бутстрап: mountDrive() и закрытие IIFE |
 | `src/assets/radio/texture-chunks.json` | — | текстуры-материалы радио (14 слоёв, JSON), токен `__RADIO_TEXTURE_CHUNKS__` |
@@ -86,6 +86,8 @@
 | Файл | Что |
 |---|---|
 | `src/assets/flags/<CC>.webp` ×249 | флаги стран (flag-icons 7.9.0, 4:3 WebP); build вставляет base64 в объект `countryFlags` по коду страны |
+| `src/assets/lantern-glyphs.json` | маски 36 фраз слов-фонарей (ключ — фраза); build генерирует switch |
+| `src/assets/pioneer-copy-rows.txt` | строки переводов Pioneer (9 языков, `|`-разделители); токен `__PIONEER_ROWS__` |
 | `config/records-api.json` | `apiBaseUrl` воркера рекордов; токен `__RECORDS_API_URL__` в online-board; env `RECORDS_API_URL` переопределяет |
 
 ## Стили по компонентам (шаг 2)

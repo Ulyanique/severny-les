@@ -55,6 +55,30 @@ const missing = [...referenced].filter((id) => !defined.has(id)).sort();
 if (missing.length) fail(`JS запрашивает неопределённые id (${missing.length}): ${missing.join(', ')}`);
 else ok(`все ${referenced.size} запрошенных JS id определены`);
 
+// Файлы-сироты: каждый файл в src/ (кроме россыпи флагов, которую читает генератор)
+// обязан быть упомянут в scripts/build.mjs — иначе правки в файле молча не попадают в сборку.
+const buildText = fs.readFileSync('scripts/build.mjs', 'utf8');
+const srcFiles = fs.readdirSync('src', { recursive: true })
+  .filter((f) => fs.statSync('src/' + f).isFile())
+  .map((f) => 'src/' + f.split('\\').join('/'));
+const orphans = srcFiles.filter((f) => !f.startsWith('src/assets/flags/') && !buildText.includes(f));
+if (orphans.length) fail(`файлы в src/, не подключённые к сборке: ${orphans.join(', ')}`);
+else ok(`все ${srcFiles.length} файлов в src/ подключены к сборке`);
+
+// CSS-селекторы по id должны существовать в разметке/JS (ловит опечатки в стилях).
+const cssText = [...BASE_CSS, ...NORTH_CSS, 'src/styles/pioneer.css']
+  .map((f) => fs.readFileSync(f, 'utf8')).join('\n')
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g, '""');
+const cssIds = new Set();
+for (const m of cssText.matchAll(/(^|[},])\s*([^{}]+)\{/g)) {
+  if (m[2].trim().startsWith('@')) continue;
+  for (const im of m[2].matchAll(/#([A-Za-z_-][\w-]*)/g)) cssIds.add(im[1]);
+}
+const cssMissing = [...cssIds].filter((id) => !defined.has(id)).sort();
+if (cssMissing.length) fail(`CSS ссылается на неопределённые id (${cssMissing.length}): ${cssMissing.join(', ')}`);
+else ok(`все ${cssIds.size} CSS #id-селекторов определены`);
+
 // Инвентарь модулей.
 const inventory = (files) => files.map((f) => [f, fs.statSync(f).size]);
 const all = [

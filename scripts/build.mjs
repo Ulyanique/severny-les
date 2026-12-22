@@ -154,6 +154,22 @@ function countryFlagsEntries() {
   }).join('\n');
 }
 
+// Switch масок слов-фонарей генерируется из JSON: ключ — фраза, значение — [ширина, высота, маска].
+// Формат выхода повторяет оригинал байт-в-байт: case с \uXXXX-эскейпами, return [w, h, "…"].
+function lanternGlyphCases() {
+  const data = JSON.parse(read('src/assets/lantern-glyphs.json'));
+  const jsKey = (key) => '"' + [...key].map((ch) => {
+    const c = ch.codePointAt(0);
+    if (ch === '"') return '\\"';
+    if (ch === '\\') return '\\\\';
+    if (c < 0x80) return ch;
+    if (c > 0xffff) throw new Error('глифы: ключ с астральным символом не поддерживается генератором: ' + key);
+    return '\\u' + c.toString(16).toUpperCase().padStart(4, '0');
+  }).join('') + '"';
+  return Object.entries(data).map(([key, [w, h, mask]]) =>
+    `        case ${jsKey(key)}:\n          return [${w}, ${h}, "${mask}"];`).join('\n');
+}
+
 // Токены внутри chunk'ов главного бандла -> содержимое файлов ассетов.
 const BINARY_TOKENS = {
   __PCM_WAVE__: 'src/assets/audio/wave-pcm.bin',
@@ -162,6 +178,7 @@ const BINARY_TOKENS = {
   __PCM_CABIN_ENTRY__: 'src/assets/audio/cabin-entry-pcm.bin',
 };
 const TEXT_TOKENS = {
+  __PIONEER_ROWS__: { file: 'src/assets/pioneer-copy-rows.txt' },
   __RADIO_TEXTURE_CHUNKS__: { file: 'src/assets/radio/texture-chunks.json' },
   __PIONEER_CSS__: { file: 'src/styles/pioneer.css', stripHeader: 'css' },
 };
@@ -183,6 +200,7 @@ export function assembleMainJs() {
     main = substitute(main, token, value, spec.file);
   }
   main = substitute(main, '__COUNTRY_FLAGS__', countryFlagsEntries(), 'src/assets/flags/');
+  main = substitute(main, '__LANTERN_GLYPHS__', lanternGlyphCases(), 'src/assets/lantern-glyphs.json');
   // URL API рекордов: config/records-api.json, переопределяется env RECORDS_API_URL.
   const recordsApi = process.env.RECORDS_API_URL || JSON.parse(read('config/records-api.json')).apiBaseUrl;
   main = substitute(main, '__RECORDS_API_URL__', recordsApi, 'config/records-api.json');
