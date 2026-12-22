@@ -7,6 +7,10 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Dev-сборка не пишет в боевую таблицу рекордов: API включается на любом https-адресе,
+// то есть и в туннеле/превью. Для работы с таблицей задай RECORDS_API_URL явно.
+process.env.RECORDS_API_URL ||= 'off';
+
 let build = null;
 async function loadBuild() {
   const mod = await import('./build.mjs?dev=' + Date.now());
@@ -57,12 +61,19 @@ const MIME = {
 };
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/__dev/version') {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch {
+    // Битый %-код в URL не должен ронять сервер.
+    res.writeHead(400, { 'content-type': 'text/plain' });
+    return res.end('bad request');
+  }
+  if (pathname === '/__dev/version') {
     res.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' });
     return res.end(String(version));
   }
-  if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/dist/index.html') {
+  if (pathname === '/' || pathname === '/index.html' || pathname === '/dist/index.html') {
     if (buildError) {
       res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end(`Ошибка сборки:\n${buildError.stack}`);
@@ -71,15 +82,15 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
     return res.end(page);
   }
-  if (url.pathname.startsWith('/src/') || url.pathname.startsWith('/config/')) {
-    const file = path.normalize('.' + decodeURIComponent(url.pathname));
+  if (pathname.startsWith('/src/') || pathname.startsWith('/config/')) {
+    const file = path.normalize('.' + pathname);
     if (!(file.startsWith('src' + path.sep) || file.startsWith('config' + path.sep)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404); return res.end('not found');
     }
     res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
     return fs.createReadStream(file).pipe(res);
   }
-  if (url.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
+  if (pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
   res.writeHead(404, { 'content-type': 'text/plain' });
   res.end('not found');
 });
