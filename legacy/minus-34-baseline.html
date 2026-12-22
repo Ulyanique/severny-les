@@ -54110,6 +54110,85 @@ var snow_terrain_module = (() => {
   }
   return __toCommonJS(snow_terrain_exports);
 })();
+var pole_physics_module = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/modules/pole-physics.mjs
+  var pole_physics_exports = {};
+  __export(pole_physics_exports, {
+    createPolePhysics: () => createPolePhysics
+  });
+  function createPolePhysics(deps) {
+    const { min, max, abs, sqrt, sin, cos, PI } = deps.math;
+    const { sat, mix, driveClamp, smoothEdge, roadX, snowHeight } = deps;
+    function computeFall(p, c, speed, side, normal, u2, v) {
+      const direct = sat(normal / max(0.1, speed));
+      const strength = (0.12 + 0.88 * smoothEdge(0, 22, speed)) * (0.4 + 0.6 * direct);
+      const loss = (0.045 + 0.185 * direct) * (0.48 + 0.52 * smoothEdge(0, 18, speed));
+      const vx = (u2 * sin(c.body) + v * cos(c.body)) / speed, vs = (u2 * cos(c.body) - v * sin(c.body)) / speed;
+      const offset = (p.x - c.x) * vs - (p.s - c.s) * vx;
+      const outward = Math.sign(p.x - roadX(p.s));
+      const sign2 = abs(offset) > 0.08 ? Math.sign(offset) : (Math.sign(vs) || 1) * outward;
+      const skew = 0.36 * sign2, norm = 1 / Math.hypot(1, skew);
+      const dx = (vx + skew * vs) * norm, ds = (vs - skew * vx) * norm;
+      const slide = 0.2 + min(2.6, 0.078 * speed) * (0.56 + 0.44 * direct);
+      const eject = sign2 * driveClamp(1.71 - abs(offset), 0.24, 1.71);
+      const sx = slide * vx + eject * vs, ss = slide * vs - eject * vx;
+      const skidTime = driveClamp(5.3 / speed, 0.125, 0.54);
+      const x = p.x + sx, s = p.s + ss;
+      const base = snowHeight(x, s) + 0.11;
+      let grade = -1;
+      for (const ratio of [0.25, 0.5, 0.75, 1]) {
+        const r = p.height * ratio;
+        grade = max(grade, (snowHeight(x + dx * r, s + ds * r) + 0.085 - base) / r);
+      }
+      if (p.bulb) {
+        const reach = p.bulb.position.x;
+        const tx = x + dx * p.height + reach * (1 - dx * dx), ts = s + ds * p.height - reach * dx * ds;
+        grade = max(grade, (snowHeight(tx, ts) + 0.16 - base + reach * dx) / p.height);
+      }
+      const f = { s: p.s, dx, ds, sx, ss, skidTime, angle: PI / 2 - Math.atan(grade), base, age: 0, duration: 1.04 - 0.47 * strength };
+      return { f, direct, loss, strength };
+    }
+    function poseMath(f) {
+      const t = min(1, f.age / f.duration);
+      const swing = t * (0.66 + 0.34 * t);
+      const tau = max(0, f.age - f.duration);
+      const bounce = 0.052 * sin(PI * min(1, tau / 0.186));
+      const shift = 1 - (1 - min(1, f.age / f.skidTime)) ** 2;
+      return { swing, bounce, shift };
+    }
+    function poleSample(p, oldX, oldS, oldBody, c, t, u2, v, speed) {
+      const r = 0.17 + (p.kind === "lamp" ? 0.15 : 0.14);
+      const b = mix(oldBody, c.body, t), co = cos(b), si = sin(b);
+      const dx = p.x - mix(oldX, c.x, t), ds = p.s - mix(oldS, c.s, t);
+      const x = dx * co - ds * si, z = dx * si + ds * co;
+      const bx = driveClamp(x, -0.705, 0.705), bz = driveClamp(z, -2.16, 2.13);
+      const rx = x - bx, rz = z - bz, dd = rx * rx + rz * rz;
+      if (dd > r * r) return null;
+      const closing = dd > 1e-10 ? (v * rx + u2 * rz + (bz * rx - bx * rz) * c.yawRate) / sqrt(dd) : speed;
+      return { closing, side: driveClamp(x / 0.88, -1, 1) };
+    }
+    return { computeFall, poseMath, poleSample };
+  }
+  return __toCommonJS(pole_physics_exports);
+})();
   // <stdin>
   var countryNames = { "AD": "Andorra", "AE": "United Arab Emirates", "AF": "Afghanistan", "AG": "Antigua & Barbuda", "AI": "Anguilla", "AL": "Albania", "AM": "Armenia", "AO": "Angola", "AQ": "Antarctica", "AR": "Argentina", "AS": "Samoa (American)", "AT": "Austria", "AU": "Australia", "AW": "Aruba", "AX": "\xC5land Islands", "AZ": "Azerbaijan", "BA": "Bosnia & Herzegovina", "BB": "Barbados", "BD": "Bangladesh", "BE": "Belgium", "BF": "Burkina Faso", "BG": "Bulgaria", "BH": "Bahrain", "BI": "Burundi", "BJ": "Benin", "BL": "St Barthelemy", "BM": "Bermuda", "BN": "Brunei", "BO": "Bolivia", "BQ": "Caribbean NL", "BR": "Brazil", "BS": "Bahamas", "BT": "Bhutan", "BV": "Bouvet Island", "BW": "Botswana", "BY": "Belarus", "BZ": "Belize", "CA": "Canada", "CC": "Cocos (Keeling) Islands", "CD": "Congo (Dem. Rep.)", "CF": "Central African Rep.", "CG": "Congo (Rep.)", "CH": "Switzerland", "CI": "C\xF4te d\u2019Ivoire", "CK": "Cook Islands", "CL": "Chile", "CM": "Cameroon", "CN": "China", "CO": "Colombia", "CR": "Costa Rica", "CU": "Cuba", "CV": "Cape Verde", "CW": "Cura\xE7ao", "CX": "Christmas Island", "CY": "Cyprus", "CZ": "Czech Republic", "DE": "Germany", "DJ": "Djibouti", "DK": "Denmark", "DM": "Dominica", "DO": "Dominican Republic", "DZ": "Algeria", "EC": "Ecuador", "EE": "Estonia", "EG": "Egypt", "EH": "Western Sahara", "ER": "Eritrea", "ES": "Spain", "ET": "Ethiopia", "FI": "Finland", "FJ": "Fiji", "FK": "Falkland Islands", "FM": "Micronesia", "FO": "Faroe Islands", "FR": "France", "GA": "Gabon", "GB": "Britain (UK)", "GD": "Grenada", "GE": "Georgia", "GF": "French Guiana", "GG": "Guernsey", "GH": "Ghana", "GI": "Gibraltar", "GL": "Greenland", "GM": "Gambia", "GN": "Guinea", "GP": "Guadeloupe", "GQ": "Equatorial Guinea", "GR": "Greece", "GS": "South Georgia & the South Sandwich Islands", "GT": "Guatemala", "GU": "Guam", "GW": "Guinea-Bissau", "GY": "Guyana", "HK": "Hong Kong", "HM": "Heard Island & McDonald Islands", "HN": "Honduras", "HR": "Croatia", "HT": "Haiti", "HU": "Hungary", "ID": "Indonesia", "IE": "Ireland", "IL": "Israel", "IM": "Isle of Man", "IN": "India", "IO": "British Indian Ocean Territory", "IQ": "Iraq", "IR": "Iran", "IS": "Iceland", "IT": "Italy", "JE": "Jersey", "JM": "Jamaica", "JO": "Jordan", "JP": "Japan", "KE": "Kenya", "KG": "Kyrgyzstan", "KH": "Cambodia", "KI": "Kiribati", "KM": "Comoros", "KN": "St Kitts & Nevis", "KP": "Korea (North)", "KR": "Korea (South)", "KW": "Kuwait", "KY": "Cayman Islands", "KZ": "Kazakhstan", "LA": "Laos", "LB": "Lebanon", "LC": "St Lucia", "LI": "Liechtenstein", "LK": "Sri Lanka", "LR": "Liberia", "LS": "Lesotho", "LT": "Lithuania", "LU": "Luxembourg", "LV": "Latvia", "LY": "Libya", "MA": "Morocco", "MC": "Monaco", "MD": "Moldova", "ME": "Montenegro", "MF": "St Martin (French)", "MG": "Madagascar", "MH": "Marshall Islands", "MK": "North Macedonia", "ML": "Mali", "MM": "Myanmar (Burma)", "MN": "Mongolia", "MO": "Macau", "MP": "Northern Mariana Islands", "MQ": "Martinique", "MR": "Mauritania", "MS": "Montserrat", "MT": "Malta", "MU": "Mauritius", "MV": "Maldives", "MW": "Malawi", "MX": "Mexico", "MY": "Malaysia", "MZ": "Mozambique", "NA": "Namibia", "NC": "New Caledonia", "NE": "Niger", "NF": "Norfolk Island", "NG": "Nigeria", "NI": "Nicaragua", "NL": "Netherlands", "NO": "Norway", "NP": "Nepal", "NR": "Nauru", "NU": "Niue", "NZ": "New Zealand", "OM": "Oman", "PA": "Panama", "PE": "Peru", "PF": "French Polynesia", "PG": "Papua New Guinea", "PH": "Philippines", "PK": "Pakistan", "PL": "Poland", "PM": "St Pierre & Miquelon", "PN": "Pitcairn", "PR": "Puerto Rico", "PS": "Palestine", "PT": "Portugal", "PW": "Palau", "PY": "Paraguay", "QA": "Qatar", "RE": "R\xE9union", "RO": "Romania", "RS": "Serbia", "RU": "Russia", "RW": "Rwanda", "SA": "Saudi Arabia", "SB": "Solomon Islands", "SC": "Seychelles", "SD": "Sudan", "SE": "Sweden", "SG": "Singapore", "SH": "St Helena", "SI": "Slovenia", "SJ": "Svalbard & Jan Mayen", "SK": "Slovakia", "SL": "Sierra Leone", "SM": "San Marino", "SN": "Senegal", "SO": "Somalia", "SR": "Suriname", "SS": "South Sudan", "ST": "Sao Tome & Principe", "SV": "El Salvador", "SX": "St Maarten (Dutch)", "SY": "Syria", "SZ": "Eswatini (Swaziland)", "TC": "Turks & Caicos Is", "TD": "Chad", "TF": "French S. Terr.", "TG": "Togo", "TH": "Thailand", "TJ": "Tajikistan", "TK": "Tokelau", "TL": "East Timor", "TM": "Turkmenistan", "TN": "Tunisia", "TO": "Tonga", "TR": "Turkey", "TT": "Trinidad & Tobago", "TV": "Tuvalu", "TW": "Taiwan", "TZ": "Tanzania", "UA": "Ukraine", "UG": "Uganda", "UM": "US minor outlying islands", "US": "United States", "UY": "Uruguay", "UZ": "Uzbekistan", "VA": "Vatican City", "VC": "St Vincent", "VE": "Venezuela", "VG": "Virgin Islands (UK)", "VI": "Virgin Islands (US)", "VN": "Vietnam", "VU": "Vanuatu", "WF": "Wallis & Futuna", "WS": "Samoa (western)", "YE": "Yemen", "YT": "Mayotte", "ZA": "South Africa", "ZM": "Zambia", "ZW": "Zimbabwe" };
   /*!
@@ -59717,6 +59796,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     const poleImpacts = (() => {
       const fallen = /* @__PURE__ */ new Map(), moving = /* @__PURE__ */ new Map(), dirty = /* @__PURE__ */ new Set();
       const snow = (x, s) => roadSurface(s, x - roadX(s)).worldHeight;
+      // Физика падения столбов — ES-модуль src/modules/pole-physics.mjs (golden: scripts/golden-pole.mjs).
+      const polePhysics = pole_physics_module.createPolePhysics({
+        math: { sin, cos, abs, sqrt, PI, min, max },
+        sat, mix, driveClamp, smoothEdge,
+        roadX, snowHeight: snow
+      });
       const axis = V();
       let revision = -1;
       function light(p, on) {
@@ -59732,11 +59817,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         dirty.add(p.s);
       }
       function pose(p, f) {
-        const t = min(1, f.age / f.duration);
-        const swing = t * (0.66 + 0.34 * t);
-        const tau = max(0, f.age - f.duration);
-        const bounce = 0.052 * sin(PI * min(1, tau / 0.186));
-        const shift = 1 - (1 - min(1, f.age / f.skidTime)) ** 2;
+        const { swing, bounce, shift } = polePhysics.poseMath(f);
         p.root.position.set(p.x + f.sx * shift, mix(p.y, f.base, shift) + 0.24 * shift * (1 - shift), -p.s - f.ss * shift);
         p.root.quaternion.setFromAxisAngle(axis.set(-f.ds, 0, -f.dx), f.angle * swing - bounce);
         dirty.add(p.s);
@@ -59767,32 +59848,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         bind(false);
       }
       function knock(p, c, speed, side, normal, u2, v) {
-        const direct = sat(normal / max(0.1, speed));
-        const strength = (0.12 + 0.88 * smoothEdge(0, 22, speed)) * (0.4 + 0.6 * direct);
-        const loss = (0.045 + 0.185 * direct) * (0.48 + 0.52 * smoothEdge(0, 18, speed));
-        const vx = (u2 * sin(c.body) + v * cos(c.body)) / speed, vs = (u2 * cos(c.body) - v * sin(c.body)) / speed;
-        const offset = (p.x - c.x) * vs - (p.s - c.s) * vx;
-        const outward = Math.sign(p.x - roadX(p.s));
-        const sign2 = abs(offset) > 0.08 ? Math.sign(offset) : (Math.sign(vs) || 1) * outward;
-        const skew = 0.36 * sign2, norm = 1 / Math.hypot(1, skew);
-        const dx = (vx + skew * vs) * norm, ds = (vs - skew * vx) * norm;
-        const slide = 0.2 + min(2.6, 0.078 * speed) * (0.56 + 0.44 * direct);
-        const eject = sign2 * driveClamp(1.71 - abs(offset), 0.24, 1.71);
-        const sx = slide * vx + eject * vs, ss = slide * vs - eject * vx;
-        const skidTime = driveClamp(5.3 / speed, 0.125, 0.54);
-        const x = p.x + sx, s = p.s + ss;
-        const base = snow(x, s) + 0.11;
-        let grade = -1;
-        for (const ratio of [0.25, 0.5, 0.75, 1]) {
-          const r = p.height * ratio;
-          grade = max(grade, (snow(x + dx * r, s + ds * r) + 0.085 - base) / r);
-        }
-        if (p.bulb) {
-          const reach = p.bulb.position.x;
-          const tx = x + dx * p.height + reach * (1 - dx * dx), ts = s + ds * p.height - reach * dx * ds;
-          grade = max(grade, (snow(tx, ts) + 0.16 - base + reach * dx) / p.height);
-        }
-        const f = { s: p.s, dx, ds, sx, ss, skidTime, angle: PI / 2 - Math.atan(grade), base, age: 0, duration: 1.04 - 0.47 * strength };
+        const { f, direct, loss, strength } = polePhysics.computeFall(p, c, speed, side, normal, u2, v);
         fallen.set(p.id, f);
         moving.set(p, f);
         light(p, false);
@@ -59827,16 +59883,10 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const samples = max(1, Math.ceil((h2 * speed + 2.55 * abs(c.body - oldBody)) / 0.095));
         for (const p of poleFixtures) {
           if (!p.active || abs(p.s - c.s) > 3.2 || abs(p.x - c.x) > 3.2 || fallen.has(p.id)) continue;
-          const r = 0.17 + (p.kind === "lamp" ? 0.15 : 0.14);
           for (let i = 0; i <= samples; i++) {
-            const t = i / samples, b = mix(oldBody, c.body, t), co = cos(b), si = sin(b);
-            const dx = p.x - mix(oldX, c.x, t), ds = p.s - mix(oldS, c.s, t);
-            const x = dx * co - ds * si, z = dx * si + ds * co;
-            const bx = driveClamp(x, -0.705, 0.705), bz = driveClamp(z, -2.16, 2.13);
-            const rx = x - bx, rz = z - bz, dd = rx * rx + rz * rz;
-            if (dd > r * r) continue;
-            const closing = dd > 1e-10 ? (v * rx + u2 * rz + (bz * rx - bx * rz) * c.yawRate) / sqrt(dd) : speed;
-            knock(p, c, speed, driveClamp(x / 0.88, -1, 1), closing, u2, v);
+            const hit = polePhysics.poleSample(p, oldX, oldS, oldBody, c, i / samples, u2, v, speed);
+            if (!hit) continue;
+            knock(p, c, speed, hit.side, hit.closing, u2, v);
             break;
           }
         }

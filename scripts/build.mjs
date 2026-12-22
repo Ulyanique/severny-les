@@ -292,6 +292,7 @@ function trackedMain() {
   append(moduleBundle('src/modules/audio-dsp.mjs', 'audio_dsp_module'), null);
   append(moduleBundle('src/modules/rally-seed.mjs', 'rally_seed_module'), null);
   append(moduleBundle('src/modules/snow-terrain.mjs', 'snow_terrain_module'), null);
+  append(moduleBundle('src/modules/pole-physics.mjs', 'pole_physics_module'), null);
   for (const file of MAIN_CHUNKS) {
     const raw = read(file);
     const stripped = raw.startsWith('// @module:');

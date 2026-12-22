@@ -15,6 +15,7 @@
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
 | `src/shaders/*.glsl` | — | 90 файлов: статические сегменты шейдеров, подставляются токенами `__GLSL_*__` (check сверяет пары токен↔файл) |
+| `src/modules/pole-physics.mjs` | — | физика падения столбов: knock, поза, сэмплирование столкновений (createPolePhysics); golden `npm test` (scripts/golden-pole.mjs) |
 | `src/modules/snow-terrain.mjs` | — | снежный профиль и генерация порошка; golden `npm test` (scripts/golden-snow.mjs) |
 | `src/modules/rally-seed.mjs` | — | генератор бесконечной трассы по сиду (createRally); golden `npm test` (scripts/golden-rally.mjs) |
 | `src/modules/audio-dsp.mjs` | — | аудио-DSP: PCM-декодеры, слои волна/дворники/удар, makeStraightSix; golden `npm test` (scripts/golden-audio.mjs) |
@@ -45,7 +46,7 @@
 | `src/game/drive/17-route-geometry.js` | 49431–49725 | shim модуля геометрии + `allLamps` (остальное — `src/modules/route-geometry.mjs`) |
 | `src/game/drive/18-car-physics.js` | 49726–50526 | shim модуля `src/modules/car-physics.mjs` + регистрация деревьев (trunkBins) |
 | `src/game/drive/19-lamp-fixtures.js` | 50527–51211 | расстановка фонарей, проводов и указателей |
-| `src/game/drive/20-roadside-stream.js` | 51212–51585 | стриминг дороги/леса вокруг машины, шевроны поворотов |
+| `src/game/drive/20-roadside-stream.js` | 51212–51585 | стриминг дороги/леса вокруг машины, шевроны поворотов; физика падения столбов — `src/modules/pole-physics.mjs` |
 | `src/game/drive/21-cabin-finish.js` | 51586–52266 | отделка салона и зеркала заднего вида |
 | `src/game/drive/22-glass-wipers.js` | 52267–52755 | стекло: снег/слякоть и решатель щёток |
 | `src/game/drive/23-glass-passes.js` | 52756–53365 | проходы стекла: blur щёток, вода, плёнка |
