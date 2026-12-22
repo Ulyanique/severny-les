@@ -11,7 +11,9 @@
 npm run dev        # dev-сервер 0.0.0.0:5173, пересборка по вотчеру, авто-reload, инлайн-sourcemap главного JS
 npm run build      # сборка dist/index.html из src/ (нужны devDeps: three, esbuild)
 npm run check      # проверки: сборка == эталон legacy/, синтаксис, id, CSS-селекторы, файлы-сироты
-npm run smoke      # браузерный smoke-тест (playwright или Sparticuz, см. ниже)
+npm run smoke      # браузерный smoke-тест титула (Sparticuz или playwright, см. ниже)
+npm run smoke:drive    # заезд + потеря/возврат WebGL-контекста (на 2 ядрах ~6 минут)
+npm run smoke:storage  # миграция localStorage
 npm test           # golden-тесты ES-модулей: геометрия ×2 + физика + аудио + ралли + снег + столбы + muxer + киноаудио + лампы + маркеры ×2 + камера + стекло + лес (scripts/golden-*.mjs)
 npm run format     # prettier для CSS в src/styles/ (меняет байты сборки — обновить эталон)
 ```
@@ -51,7 +53,11 @@ const browser = await puppeteer.launch({
   (PCM, радио-текстуры, Pioneer CSS/строки, флаги, глифы, URL API рекордов).
   Новый бинарный контент — всегда файлом в `src/assets/`, не строкой base64 в коде.
 - `config/records-api.json` — URL API рекордов (Cloudflare Worker);
-  env `RECORDS_API_URL` переопределяет при сборке.
+  env `RECORDS_API_URL` переопределяет при сборке. `npm run dev` по умолчанию
+  собирает с `off`: тестовые заезды не должны попадать в боевую таблицу.
+- Потеря WebGL-контекста (`45-input-bindings.js`): пауза + заморозка `animate`.
+  Кто кеширует нарисованное в render target между кадрами, обязан сбрасывать кеш
+  по `webglcontextrestored` (пример — тайлы теней в `02-world-shadows.js`).
 - **Эталон сборки**: `legacy/minus-34-baseline.html` — текущий принятый байт-в-байт
   эталон, `npm run check` требует равенства с ним. Содержательная правка игры
   эталон сдвигает: прогнать smoke + check, затем осознанно обновить эталон
@@ -59,4 +65,5 @@ const browser = await puppeteer.launch({
   Исходный v93: `git show d2c4d1a:minus-34.html`.
 - `legacy/` (v42/v44 снапшоты) и `src/game/vendor/` (генерируется из npm three)
   руками не редактировать.
-- Перед пушем: `npm run check && npm test && npm run smoke` — все зелёные.
+- Перед пушем: `npm run check && npm test && npm run smoke` — все зелёные; если трогали
+  цикл, рендер или ввод — ещё `npm run smoke:drive`, хранилище — `npm run smoke:storage`.

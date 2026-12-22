@@ -16,8 +16,11 @@ Cloudflare Worker `minus34-records.minus34-rally.workers.dev`), 9 языков �
 npm install     # dev-зависимости (один раз)
 npm run dev     # dev-сервер на http://0.0.0.0:5173 — сборка в памяти + авто-перезагрузка при правках в src/
 npm run build   # собрать самодостаточный single-file dist/index.html
-npm run check   # проверки: сборка == замороженный оригинал v93, синтаксис, id-разметка/JS/CSS, файлы-сироты
-npm run smoke   # браузерный smoke-тест (нужен playwright + chromium, см. scripts/smoke.mjs)
+npm run check   # проверки: сборка == принятый эталон legacy/minus-34-baseline.html, синтаксис, id-разметка/JS/CSS, файлы-сироты
+npm test        # golden-тесты ES-модулей (физика, трасса, аудио, снег, …)
+npm run smoke          # титульный экран в headless Chromium: window.isReady, нет ошибок консоли
+npm run smoke:drive    # заезд: спринт едет, потеря WebGL-контекста ставит паузу и переживается
+npm run smoke:storage  # миграция старых ключей localStorage
 ```
 
 `dist/index.html` — один файл на ~9.4 МБ, как раньше: его можно открыть напрямую,
@@ -59,7 +62,8 @@ scripts/
   build.mjs                 сборка modules → dist/index.html (+ токены ассетов)
   dev.mjs                   dev-сервер с пересборкой и автоперезагрузкой
   check.mjs                 проверки (см. выше)
-  smoke.mjs                 браузерный smoke-тест через playwright (опционально)
+  smoke*.mjs                браузерные тесты: титул, заезд, миграция storage
+  golden-*.mjs              golden-тесты модулей из src/modules/
   split-original.mjs        одноразовая порезка legacy v93 на эти модули (провенанс)
 legacy/                     замороженные single-file снапшоты v42 / v44 / v93 (не редактировать)
 docs/
@@ -84,11 +88,13 @@ docs/
 npm run check
 ```
 
-Зелёный check означает: сборка из модулей идентична оригиналу v93, все скрипты
-компилируются, а каждый `id`, который JS ищет в DOM, действительно существует.
-Готовый workflow для GitHub Actions лежит в `docs/ci/check.yml` — его нужно
-переложить в `.github/workflows/check.yml` (токен, открывающий этот PR, не имеет
-права на workflow-файлы).
+Зелёный check означает: сборка из модулей идентична принятому эталону
+`legacy/minus-34-baseline.html`, все скрипты компилируются, а каждый `id`, который
+JS ищет в DOM, действительно существует. После содержательной правки игры прогоните
+smoke-тесты и примите новый эталон отдельным коммитом (см. AGENTS.md).
 
-Браузерный дымовой тест готов (`scripts/smoke.mjs`, job в `docs/ci/check.yml`),
-но в песочнице без браузера не прогонялся — он заработает на CI-раннере.
+Браузерные тесты берут Chromium из npm-пакета `@sparticuz/chromium`, системный Chrome
+не нужен. На программном рендере они идут минуты: `smoke:drive` дольше всех.
+
+`npm run dev` собирает игру без онлайн-таблицы рекордов, чтобы тестовые заезды не
+попадали в боевую. Для работы с таблицей: `RECORDS_API_URL=https://… npm run dev`.
