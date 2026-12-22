@@ -1,251 +1,685 @@
 /* @module: ночная тема: сенсорные сцены, HUD и клавиатура на телефоне (первую строку build.mjs срезает) */
 /* Touch presentation of the same scenes. The game surface, HUD and pedals
    remain independent of menu scrolling and the on-screen keyboard. */
-.handheld body.north{
- --phone-h:var(--phone-visual-height,100dvh);
- --phone-safe:calc(var(--phone-h) - var(--edgeT) - var(--edgeB));
- --phone-margin:max(var(--edgeL),var(--edgeR));
- --phone-w:calc(100vw - var(--edgeL) - var(--edgeR));
+.handheld body.north {
+  --phone-h: var(--phone-visual-height, 100dvh);
+  --phone-safe: calc(var(--phone-h) - var(--edgeT) - var(--edgeB));
+  --phone-margin: max(var(--edgeL), var(--edgeR));
+  --phone-w: calc(100vw - var(--edgeL) - var(--edgeR));
 }
-.handheld .north.home #scalePicker{display:none}
-.handheld .north.home #actions{
- inset:auto var(--edgeR) var(--edgeB) var(--edgeL);
- gap:clamp(5px,1vw,12px);
+.handheld .north.home #scalePicker {
+  display: none;
 }
-.handheld .north.home #actions #options{width:44px}
-.handheld .north.home #actions #options span{display:none}
-.handheld .north.home #actions #movie{width:auto;min-width:44px;padding-inline:5px}
-.handheld .north.home #actions #movie span.btnLabel{display:block;font-size:12px;letter-spacing:0;white-space:normal}
-.handheld .north.home #actions #options svg{width:30px}
-.handheld .north.home #actions #authorProfile{min-height:44px}
-.handheld .north.home #intro #languageButton{height:44px}
-.handheld .north.home #driverDock{
- width:max-content;max-width:var(--phone-w);gap:4px;
- bottom:calc(var(--edgeB) + clamp(46px,10dvh,118px));
+.handheld .north.home #actions {
+  inset: auto var(--edgeR) var(--edgeB) var(--edgeL);
+  gap: clamp(5px, 1vw, 12px);
 }
-.handheld .north.home #driverDock button{
- height:44px;padding-inline:clamp(7px,1.4vw,16px);
- font-size:clamp(13px,1.8vw,15px);gap:7px;
+.handheld .north.home #actions #options {
+  width: 44px;
 }
-.handheld .north.home #driverDock button svg{width:18px;height:18px}
-.handheld .north.home #driverEdit bdi{min-width:0}
-.handheld .north.home #showRecords{flex:none}
-.handheld .north.home:not(.driverPage) #intro{
- --mark-y:46%;
- --pickerY:calc(var(--mark-y) + var(--markHalf) + 1px);
+.handheld .north.home #actions #options span {
+  display: none;
 }
-html.handheld body.north.home:not(.driverPage) #intro h1[dir]{top:var(--mark-y)}
-.handheld .north.home:not(.driverPage) #intro #chooseMode{
- inset:0 var(--phone-margin);align-items:center;
+.handheld .north.home #actions #movie {
+  width: auto;
+  min-width: 44px;
+  padding-inline: 5px;
 }
-.handheld .north.home:not(.driverPage) #intro #chooseMode button{
- height:clamp(104px,40dvh,380px);transform:translateY(-4dvh);
- gap:clamp(10px,3.8dvh,34px);min-width:0;
+.handheld .north.home #actions #movie span.btnLabel {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0;
+  white-space: normal;
 }
-.handheld .north.home:not(.driverPage) #intro #chooseMode svg{width:clamp(60px,10vw,128px)}
-.handheld .north.home:not(.driverPage) #intro #chooseMode span{
- max-width:calc(100% - 70px);font-size:clamp(14px,2.1vw,28px);
- overflow-wrap:anywhere;letter-spacing:.045em;
+.handheld .north.home #actions #options svg {
+  width: 30px;
 }
-.handheld .north.home:not(.driverPage) #intro #chooseMode:before{bottom:calc(100% - var(--mark-y) + var(--markHalf) + 10px)}
-.handheld .north.home:not(.driverPage) #intro #chooseMode:after{top:calc(var(--pickerY) + 46px);bottom:28%}
-.handheld .north.home #chooseMode button:not(:active):hover span:after{opacity:0}
-.handheld .north.home #chooseMode button:not(:active):hover svg{transform:none}
-.handheld .north.home #chooseMode button:active svg{transform:scale(.94)}
-@media(max-height:360px) and (orientation:landscape){
- .handheld .north.home:not(.driverPage) #intro{--mark-y:41%}
- .handheld .north.home:not(.driverPage) #intro #chooseMode button{transform:translateY(-9dvh);height:34dvh}
- .handheld .north.home:not(.driverPage) #intro #chooseMode:after{display:none}
+.handheld .north.home #actions #authorProfile {
+  min-height: 44px;
 }
-@media(orientation:portrait),(max-width:510px) and (min-height:470px){
- .handheld .north.home:not(.driverPage) #intro{--mark-y:clamp(calc(var(--edgeT) + 58px),21dvh,27dvh);--markHalf:22px}
- .handheld .north.home:not(.driverPage) #intro h1[dir]::before{height:clamp(31px,8.5vw,47px)}
- .handheld .north.home:not(.driverPage) #intro #chooseMode button{
-  height:26dvh;transform:none;gap:clamp(15px,3dvh,30px)
- }
- .handheld .north.home:not(.driverPage) #intro #chooseMode svg{width:clamp(58px,18vw,112px)}
- .handheld .north.home:not(.driverPage) #intro #chooseMode span{
-  max-width:94%;min-height:2.55em;font-size:clamp(13px,3.9vw,22px);letter-spacing:.02em
- }
- .handheld .north.home:not(.driverPage) #intro #chooseMode:before{display:none}
- .handheld .north.home:not(.driverPage) #intro #chooseMode:after{
-  top:37%;bottom:37%;background:linear-gradient(transparent,#f7f5ea84,transparent)
- }
- .handheld .north.home #driverDock{bottom:calc(var(--edgeB) + clamp(56px,16dvh,150px))}
+.handheld .north.home #intro #languageButton {
+  height: 44px;
+}
+.handheld .north.home #driverDock {
+  width: max-content;
+  max-width: var(--phone-w);
+  gap: 4px;
+  bottom: calc(var(--edgeB) + clamp(46px, 10dvh, 118px));
+}
+.handheld .north.home #driverDock button {
+  height: 44px;
+  padding-inline: clamp(7px, 1.4vw, 16px);
+  font-size: clamp(13px, 1.8vw, 15px);
+  gap: 7px;
+}
+.handheld .north.home #driverDock button svg {
+  width: 18px;
+  height: 18px;
+}
+.handheld .north.home #driverEdit bdi {
+  min-width: 0;
+}
+.handheld .north.home #showRecords {
+  flex: none;
+}
+.handheld .north.home:not(.driverPage) #intro {
+  --mark-y: 46%;
+  --pickerY: calc(var(--mark-y) + var(--markHalf) + 1px);
+}
+html.handheld body.north.home:not(.driverPage) #intro h1[dir] {
+  top: var(--mark-y);
+}
+.handheld .north.home:not(.driverPage) #intro #chooseMode {
+  inset: 0 var(--phone-margin);
+  align-items: center;
+}
+.handheld .north.home:not(.driverPage) #intro #chooseMode button {
+  height: clamp(104px, 40dvh, 380px);
+  transform: translateY(-4dvh);
+  gap: clamp(10px, 3.8dvh, 34px);
+  min-width: 0;
+}
+.handheld .north.home:not(.driverPage) #intro #chooseMode svg {
+  width: clamp(60px, 10vw, 128px);
+}
+.handheld .north.home:not(.driverPage) #intro #chooseMode span {
+  max-width: calc(100% - 70px);
+  font-size: clamp(14px, 2.1vw, 28px);
+  overflow-wrap: anywhere;
+  letter-spacing: 0.045em;
+}
+.handheld .north.home:not(.driverPage) #intro #chooseMode:before {
+  bottom: calc(100% - var(--mark-y) + var(--markHalf) + 10px);
+}
+.handheld .north.home:not(.driverPage) #intro #chooseMode:after {
+  top: calc(var(--pickerY) + 46px);
+  bottom: 28%;
+}
+.handheld .north.home #chooseMode button:not(:active):hover span:after {
+  opacity: 0;
+}
+.handheld .north.home #chooseMode button:not(:active):hover svg {
+  transform: none;
+}
+.handheld .north.home #chooseMode button:active svg {
+  transform: scale(0.94);
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .handheld .north.home:not(.driverPage) #intro {
+    --mark-y: 41%;
+  }
+  .handheld .north.home:not(.driverPage) #intro #chooseMode button {
+    transform: translateY(-9dvh);
+    height: 34dvh;
+  }
+  .handheld .north.home:not(.driverPage) #intro #chooseMode:after {
+    display: none;
+  }
+}
+@media (orientation: portrait), (max-width: 510px) and (min-height: 470px) {
+  .handheld .north.home:not(.driverPage) #intro {
+    --mark-y: clamp(calc(var(--edgeT) + 58px), 21dvh, 27dvh);
+    --markHalf: 22px;
+  }
+  .handheld .north.home:not(.driverPage) #intro h1[dir]::before {
+    height: clamp(31px, 8.5vw, 47px);
+  }
+  .handheld .north.home:not(.driverPage) #intro #chooseMode button {
+    height: 26dvh;
+    transform: none;
+    gap: clamp(15px, 3dvh, 30px);
+  }
+  .handheld .north.home:not(.driverPage) #intro #chooseMode svg {
+    width: clamp(58px, 18vw, 112px);
+  }
+  .handheld .north.home:not(.driverPage) #intro #chooseMode span {
+    max-width: 94%;
+    min-height: 2.55em;
+    font-size: clamp(13px, 3.9vw, 22px);
+    letter-spacing: 0.02em;
+  }
+  .handheld .north.home:not(.driverPage) #intro #chooseMode:before {
+    display: none;
+  }
+  .handheld .north.home:not(.driverPage) #intro #chooseMode:after {
+    top: 37%;
+    bottom: 37%;
+    background: linear-gradient(transparent, #f7f5ea84, transparent);
+  }
+  .handheld .north.home #driverDock {
+    bottom: calc(var(--edgeB) + clamp(56px, 16dvh, 150px));
+  }
 }
 
 /* The address and keyboard bars can change height independently. Anchor
    the profile sheet to the visual viewport, then let its contents scroll. */
-.handheld .north.home.driverPage #intro{
- inset:var(--phone-visual-top,0px) 0 auto;height:var(--phone-h);
- container:profile / size;overflow:hidden;padding:0;
+.handheld .north.home.driverPage #intro {
+  inset: var(--phone-visual-top, 0px) 0 auto;
+  height: var(--phone-h);
+  container: profile / size;
+  overflow: hidden;
+  padding: 0;
 }
-.handheld .north.home.driverPage #intro #languageButton{top:var(--edgeT);left:var(--edgeL)}
-html.handheld body.north.home.driverPage #intro h1[dir]{
- top:calc(var(--edgeT) + 22px);transform:translate(-50%,-50%);left:50%;
- width:max-content;margin:0;
+.handheld .north.home.driverPage #intro #languageButton {
+  top: var(--edgeT);
+  left: var(--edgeL);
 }
-.handheld .north #intro #driverLayer{
- --head-size:calc(var(--edgeT) + 50px);
- inset:var(--head-size) 0 0;
- padding:6px var(--phone-margin) var(--edgeB);
- display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
- overflow:auto;overscroll-behavior:contain;
+html.handheld body.north.home.driverPage #intro h1[dir] {
+  top: calc(var(--edgeT) + 22px);
+  transform: translate(-50%, -50%);
+  left: 50%;
+  width: max-content;
+  margin: 0;
 }
-.handheld .north #intro #driverLayer :is(form,section){
- width:min(100%,480px);flex:none;margin:auto 0 0;
+.handheld .north #intro #driverLayer {
+  --head-size: calc(var(--edgeT) + 50px);
+  inset: var(--head-size) 0 0;
+  padding: 6px var(--phone-margin) var(--edgeB);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
-.handheld .north #intro #driverLayer #records{width:min(100%,590px)}
-.handheld .north #intro #driverLayer #driverNote{
- position:static;flex:none;margin:8px 0 auto;
- font-size:12px;line-height:1.35;text-wrap:balance;color:#c5cbd1
+.handheld .north #intro #driverLayer :is(form, section) {
+  width: min(100%, 480px);
+  flex: none;
+  margin: auto 0 0;
 }
-.handheld .north #driverLayer :is(#driverName,#countrySearch){font-size:18px;min-height:44px}
-.handheld .north #driverLayer .driverField{margin-top:clamp(15px,4dvh,40px);padding-bottom:7px}
-.handheld .north #driverConfirm{min-height:44px;flex:none}
-.handheld .north #shareBox label{min-height:32px}
-.handheld .north #shareRecords{height:20px;width:20px}
-.handheld .north #shareHint{margin-inline-start:30px}
-.handheld .north #driverLayer .driverLinks{gap:4px;flex-wrap:wrap}
-.handheld .north #driverLayer .driverLinks button,.handheld .north #recordsBack{
- min-height:44px;padding:8px 10px;height:auto;white-space:normal;
+.handheld .north #intro #driverLayer #records {
+  width: min(100%, 590px);
 }
-.handheld .north #driverLayer #countryPage{--row:44px;--list:clamp(88px,calc(var(--phone-safe) - 340px),36dvh)}
-.handheld .north #countryList button{min-height:var(--row)}
-.handheld .north #countryList,.handheld .north #rankingScroll{overscroll-behavior:contain;touch-action:pan-y}
-.handheld .north #driverLayer #rankScope button{min-height:40px;padding:6px 10px;white-space:normal}
-.handheld .north #driverLayer #rankScope #rankRefresh{min-width:40px}
-.handheld .north #driverLayer #recordModes{gap:3%}
-.handheld .north #driverLayer #recordModes button{padding-block:6px;gap:6px}
-.handheld .north #driverLayer #rankingScroll{
- min-height:0;max-height:clamp(110px,calc(var(--phone-safe) - 336px),48dvh);
- margin:6px 0 0;
+.handheld .north #intro #driverLayer #driverNote {
+  position: static;
+  flex: none;
+  margin: 8px 0 auto;
+  font-size: 12px;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: #c5cbd1;
 }
-.handheld .north #rankingScroll :is(td,th){padding:11px 6px}
-.handheld .north #rankingScroll th{padding-block:8px}
-.handheld .north #driverLayer #rankMore{min-height:44px}
-.handheld .north #emptyRecord{margin:10px auto 4px;line-height:1.35}
+.handheld .north #driverLayer :is(#driverName, #countrySearch) {
+  font-size: 18px;
+  min-height: 44px;
+}
+.handheld .north #driverLayer .driverField {
+  margin-top: clamp(15px, 4dvh, 40px);
+  padding-bottom: 7px;
+}
+.handheld .north #driverConfirm {
+  min-height: 44px;
+  flex: none;
+}
+.handheld .north #shareBox label {
+  min-height: 32px;
+}
+.handheld .north #shareRecords {
+  height: 20px;
+  width: 20px;
+}
+.handheld .north #shareHint {
+  margin-inline-start: 30px;
+}
+.handheld .north #driverLayer .driverLinks {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.handheld .north #driverLayer .driverLinks button,
+.handheld .north #recordsBack {
+  min-height: 44px;
+  padding: 8px 10px;
+  height: auto;
+  white-space: normal;
+}
+.handheld .north #driverLayer #countryPage {
+  --row: 44px;
+  --list: clamp(88px, calc(var(--phone-safe) - 340px), 36dvh);
+}
+.handheld .north #countryList button {
+  min-height: var(--row);
+}
+.handheld .north #countryList,
+.handheld .north #rankingScroll {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.handheld .north #driverLayer #rankScope button {
+  min-height: 40px;
+  padding: 6px 10px;
+  white-space: normal;
+}
+.handheld .north #driverLayer #rankScope #rankRefresh {
+  min-width: 40px;
+}
+.handheld .north #driverLayer #recordModes {
+  gap: 3%;
+}
+.handheld .north #driverLayer #recordModes button {
+  padding-block: 6px;
+  gap: 6px;
+}
+.handheld .north #driverLayer #rankingScroll {
+  min-height: 0;
+  max-height: clamp(110px, calc(var(--phone-safe) - 336px), 48dvh);
+  margin: 6px 0 0;
+}
+.handheld .north #rankingScroll :is(td, th) {
+  padding: 11px 6px;
+}
+.handheld .north #rankingScroll th {
+  padding-block: 8px;
+}
+.handheld .north #driverLayer #rankMore {
+  min-height: 44px;
+}
+.handheld .north #emptyRecord {
+  margin: 10px auto 4px;
+  line-height: 1.35;
+}
 
 /* The native visual viewport also shrinks when an input opens the keyboard. */
-@container profile (max-height:610px){
- .handheld .north #intro #driverLayer{padding-top:2px}
- .handheld .north #intro #driverLayer :is(#recordsTitle,#nameTitle,#countryTitle){font-size:22px}
- .handheld .north #intro #driverLayer :is(#nameHint,#countryHint){margin:5px 0;font-size:13px;line-height:1.32}
- .handheld .north #driverLayer .driverField{margin-top:8px;padding-bottom:4px}
- .handheld .north #driverLayer #shareBox{margin-top:6px;font-size:13px}
- .handheld .north #driverLayer #shareHint{margin-top:0}
- .handheld .north #driverLayer :is(.driverLinks,#rankScope,#recordModes){margin-top:3px}
- .handheld .north #intro #driverLayer #driverNote{font-size:11px;margin-top:1px}
- .handheld .north #driverLayer #countryPage{--list:clamp(70px,calc(var(--phone-safe) - 242px),235px)}
- .handheld .north #driverLayer #countryPage .driverLinks{margin:0}
- .handheld .north #driverLayer #rankingScroll{max-height:clamp(90px,calc(var(--phone-safe) - 256px),260px)}
- .handheld .north #rankingScroll td{padding-block:8px}
+@container profile (max-height:610px) {
+  .handheld .north #intro #driverLayer {
+    padding-top: 2px;
+  }
+  .handheld
+    .north
+    #intro
+    #driverLayer
+    :is(#recordsTitle, #nameTitle, #countryTitle) {
+    font-size: 22px;
+  }
+  .handheld .north #intro #driverLayer :is(#nameHint, #countryHint) {
+    margin: 5px 0;
+    font-size: 13px;
+    line-height: 1.32;
+  }
+  .handheld .north #driverLayer .driverField {
+    margin-top: 8px;
+    padding-bottom: 4px;
+  }
+  .handheld .north #driverLayer #shareBox {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .handheld .north #driverLayer #shareHint {
+    margin-top: 0;
+  }
+  .handheld .north #driverLayer :is(.driverLinks, #rankScope, #recordModes) {
+    margin-top: 3px;
+  }
+  .handheld .north #intro #driverLayer #driverNote {
+    font-size: 11px;
+    margin-top: 1px;
+  }
+  .handheld .north #driverLayer #countryPage {
+    --list: clamp(70px, calc(var(--phone-safe) - 242px), 235px);
+  }
+  .handheld .north #driverLayer #countryPage .driverLinks {
+    margin: 0;
+  }
+  .handheld .north #driverLayer #rankingScroll {
+    max-height: clamp(90px, calc(var(--phone-safe) - 256px), 260px);
+  }
+  .handheld .north #rankingScroll td {
+    padding-block: 8px;
+  }
 }
-@container profile (max-height:390px){
- .handheld .north #intro #driverLayer{--head-size:calc(var(--edgeT) + 44px)}
- .handheld .north #driverLayer #recordModes button{font-size:13px;min-height:39px}
- .handheld .north #driverLayer #rankScope button{min-height:35px}
- .handheld .north #driverLayer #rankingScroll{max-height:max(76px,calc(var(--phone-safe) - 232px))}
- .handheld .north #intro #driverLayer .driverLinks button,.handheld .north #recordsBack{min-height:38px}
- .handheld .north #driverLayer #countryPage{--list:max(68px,calc(var(--phone-safe) - 219px))}
+@container profile (max-height:390px) {
+  .handheld .north #intro #driverLayer {
+    --head-size: calc(var(--edgeT) + 44px);
+  }
+  .handheld .north #driverLayer #recordModes button {
+    font-size: 13px;
+    min-height: 39px;
+  }
+  .handheld .north #driverLayer #rankScope button {
+    min-height: 35px;
+  }
+  .handheld .north #driverLayer #rankingScroll {
+    max-height: max(76px, calc(var(--phone-safe) - 232px));
+  }
+  .handheld .north #intro #driverLayer .driverLinks button,
+  .handheld .north #recordsBack {
+    min-height: 38px;
+  }
+  .handheld .north #driverLayer #countryPage {
+    --list: max(68px, calc(var(--phone-safe) - 219px));
+  }
 }
-@container profile (max-height:270px){
- .handheld .north.home.driverPage #intro :is(h1[dir],#languageButton){display:none}
- .handheld .north #intro #driverLayer{--head-size:0px;padding-block:4px}
- .handheld .north #driverLayer #countryPage{--list:max(44px,calc(var(--phone-h) - 106px))}
- .handheld .north #countryPage :is(#countryTitle,#countryHint){display:none}
- .handheld .north #driverLayer #driverWelcome :is(#nameHint,#nameTitle){display:none}
+@container profile (max-height:270px) {
+  .handheld .north.home.driverPage #intro :is(h1[dir], #languageButton) {
+    display: none;
+  }
+  .handheld .north #intro #driverLayer {
+    --head-size: 0px;
+    padding-block: 4px;
+  }
+  .handheld .north #driverLayer #countryPage {
+    --list: max(44px, calc(var(--phone-h) - 106px));
+  }
+  .handheld .north #countryPage :is(#countryTitle, #countryHint) {
+    display: none;
+  }
+  .handheld .north #driverLayer #driverWelcome :is(#nameHint, #nameTitle) {
+    display: none;
+  }
 }
 
 /* Scrolling from a row or button should work as well as dragging a gap. */
-.handheld .north :is(#languageMenu,#driverLayer,#pause,#audioPanel,#seatPanel,#moviePanel,#finish,#crash) button{touch-action:pan-y}
-.handheld .north #languageBackdrop{background:#01030990;display:grid;place-items:center;padding:var(--edgeT) var(--edgeR) var(--edgeB) var(--edgeL)}
-.handheld .north #languageMenu{
- position:static;max-height:var(--phone-safe)!important;
- width:min(290px,100%);touch-action:pan-y;
+.handheld
+  .north
+  :is(
+    #languageMenu,
+    #driverLayer,
+    #pause,
+    #audioPanel,
+    #seatPanel,
+    #moviePanel,
+    #finish,
+    #crash
+  )
+  button {
+  touch-action: pan-y;
 }
-.handheld .north #languageMenu button{height:44px}
-.handheld .north :is(#pause,#audioPanel){padding:var(--edgeT) var(--edgeR) var(--edgeB) var(--edgeL);grid-template-columns:minmax(0,1fr)}
-.handheld .north #pause .menu,.handheld .north #audioPanel .mixBox{
- max-height:var(--phone-safe);padding:14px clamp(14px,3vw,24px);
- overscroll-behavior:contain;touch-action:pan-y
+.handheld .north #languageBackdrop {
+  background: #01030990;
+  display: grid;
+  place-items: center;
+  padding: var(--edgeT) var(--edgeR) var(--edgeB) var(--edgeL);
 }
-.handheld .north :is(#pause,#audioPanel) :is(.dismiss,#closeAudio){width:40px;height:40px;flex:none}
-.handheld .north #pause :is(.menuHead,#menuHeading){min-width:0;overflow-wrap:anywhere}
-.handheld .north #pause #languageButton{height:40px}
-.handheld .north #pause .menuHead,.handheld .north #audioPanel .mixBox header{padding-bottom:10px}
-.handheld .north #pause .menuHead h2,.handheld .north #audioPanel .mixBox h2{font-size:clamp(20px,4vw,25px)}
-.handheld .north #pause #preferences button{min-height:44px;font-size:15px;white-space:normal}
-.handheld .north #pause #quality .limitRow{gap:6px;flex-wrap:wrap}
-.handheld .north #pause #quality .limitRow button{height:35px;min-width:40px}
-.handheld .north #pause #quality .scaleHead{gap:6px}
-.handheld .north #pause #quality .scaleHead :is(#renderPercent,#renderPx){white-space:nowrap}
-.handheld .north #pause :is(#viewOptions,#runActions){gap:5px;margin-top:6px}
-.handheld .north #pause :is(#viewOptions,#runActions,#movieTools) button{
- white-space:normal;height:auto;min-height:42px;padding-block:7px;
+.handheld .north #languageMenu {
+  position: static;
+  max-height: var(--phone-safe) !important;
+  width: min(290px, 100%);
+  touch-action: pan-y;
 }
-.handheld .north #audioPanel .mixBox{display:block}
-.handheld .north #audioPanel #mixControls .mixRange{margin-top:6px;font-size:15px}
-.handheld .north #audioPanel .mixBox button{min-height:40px;white-space:normal}
-.handheld .north #audioPanel #saveMixBox{padding-inline:0;flex-wrap:wrap}
-.handheld .north #audioPanel #saveMixBox>span{min-width:0;flex:1}
-.handheld .north #seatPanel{padding:14px;max-height:var(--phone-safe);right:var(--edgeR);width:min(340px,46vw)}
-.handheld .north #seatPanel button{white-space:normal;height:auto;min-height:38px}
-.handheld .north :is(#audioPanel,#seatPanel,#pause) input[type=range]{height:34px;touch-action:pan-y}
-.handheld .north :is(#audioPanel,#seatPanel,#pause) input[type=range]::-webkit-slider-thumb{height:18px;width:18px;margin-top:-7px}
-.handheld .north :is(#audioPanel,#seatPanel,#pause) input[type=range]::-moz-range-thumb{height:18px;width:18px}
-@media (orientation:portrait) and (max-width:565px){
- .handheld .north #seatPanel{
-  width:min(376px,var(--phone-w));right:50%;bottom:var(--edgeB);
-  max-height:calc(50dvh - var(--edgeB));padding:12px 15px
- }
+.handheld .north #languageMenu button {
+  height: 44px;
 }
-.handheld .north dialog.menu{max-height:var(--phone-safe);max-width:var(--phone-w);overscroll-behavior:contain}
-.handheld .north :is(#finish,#crash){
- padding:var(--edgeT) var(--edgeR) max(var(--edgeB),5dvh) var(--edgeL);
- overflow:auto;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;--accent:var(--paper)
+.handheld .north :is(#pause, #audioPanel) {
+  padding: var(--edgeT) var(--edgeR) var(--edgeB) var(--edgeL);
+  grid-template-columns: minmax(0, 1fr);
 }
-.handheld .north #finish{inset:0;align-items:safe flex-end}
-.handheld .north #crash{justify-content:safe flex-end}
-.handheld .north :is(#finish,#crash) h2{font:330 clamp(30px,min(7.5vw,10dvh),60px)/1.2 var(--ui);letter-spacing:-.025em;margin:8px 0 14px}
-.handheld .north :is(#finish,#crash) .tag:before{width:22px;height:1px;background:currentColor}
-.handheld .north :is(#finish,#crash) .row{gap:8px}
-.handheld .north :is(#finish,#crash) button{height:auto;min-height:44px;white-space:normal}
-.handheld .north :is(#finish,#crash) .primary{color:#14181e;background:var(--paper)}
+.handheld .north #pause .menu,
+.handheld .north #audioPanel .mixBox {
+  max-height: var(--phone-safe);
+  padding: 14px clamp(14px, 3vw, 24px);
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.handheld .north :is(#pause, #audioPanel) :is(.dismiss, #closeAudio) {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.handheld .north #pause :is(.menuHead, #menuHeading) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.handheld .north #pause #languageButton {
+  height: 40px;
+}
+.handheld .north #pause .menuHead,
+.handheld .north #audioPanel .mixBox header {
+  padding-bottom: 10px;
+}
+.handheld .north #pause .menuHead h2,
+.handheld .north #audioPanel .mixBox h2 {
+  font-size: clamp(20px, 4vw, 25px);
+}
+.handheld .north #pause #preferences button {
+  min-height: 44px;
+  font-size: 15px;
+  white-space: normal;
+}
+.handheld .north #pause #quality .limitRow {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.handheld .north #pause #quality .limitRow button {
+  height: 35px;
+  min-width: 40px;
+}
+.handheld .north #pause #quality .scaleHead {
+  gap: 6px;
+}
+.handheld .north #pause #quality .scaleHead :is(#renderPercent, #renderPx) {
+  white-space: nowrap;
+}
+.handheld .north #pause :is(#viewOptions, #runActions) {
+  gap: 5px;
+  margin-top: 6px;
+}
+.handheld .north #pause :is(#viewOptions, #runActions, #movieTools) button {
+  white-space: normal;
+  height: auto;
+  min-height: 42px;
+  padding-block: 7px;
+}
+.handheld .north #audioPanel .mixBox {
+  display: block;
+}
+.handheld .north #audioPanel #mixControls .mixRange {
+  margin-top: 6px;
+  font-size: 15px;
+}
+.handheld .north #audioPanel .mixBox button {
+  min-height: 40px;
+  white-space: normal;
+}
+.handheld .north #audioPanel #saveMixBox {
+  padding-inline: 0;
+  flex-wrap: wrap;
+}
+.handheld .north #audioPanel #saveMixBox > span {
+  min-width: 0;
+  flex: 1;
+}
+.handheld .north #seatPanel {
+  padding: 14px;
+  max-height: var(--phone-safe);
+  right: var(--edgeR);
+  width: min(340px, 46vw);
+}
+.handheld .north #seatPanel button {
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+}
+.handheld .north :is(#audioPanel, #seatPanel, #pause) input[type="range"] {
+  height: 34px;
+  touch-action: pan-y;
+}
+.handheld
+  .north
+  :is(#audioPanel, #seatPanel, #pause)
+  input[type="range"]::-webkit-slider-thumb {
+  height: 18px;
+  width: 18px;
+  margin-top: -7px;
+}
+.handheld
+  .north
+  :is(#audioPanel, #seatPanel, #pause)
+  input[type="range"]::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+}
+@media (orientation: portrait) and (max-width: 565px) {
+  .handheld .north #seatPanel {
+    width: min(376px, var(--phone-w));
+    right: 50%;
+    bottom: var(--edgeB);
+    max-height: calc(50dvh - var(--edgeB));
+    padding: 12px 15px;
+  }
+}
+.handheld .north dialog.menu {
+  max-height: var(--phone-safe);
+  max-width: var(--phone-w);
+  overscroll-behavior: contain;
+}
+.handheld .north :is(#finish, #crash) {
+  padding: var(--edgeT) var(--edgeR) max(var(--edgeB), 5dvh) var(--edgeL);
+  overflow: auto;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  --accent: var(--paper);
+}
+.handheld .north #finish {
+  inset: 0;
+  align-items: safe flex-end;
+}
+.handheld .north #crash {
+  justify-content: safe flex-end;
+}
+.handheld .north :is(#finish, #crash) h2 {
+  font: 330 clamp(30px, min(7.5vw, 10dvh), 60px)/1.2 var(--ui);
+  letter-spacing: -0.025em;
+  margin: 8px 0 14px;
+}
+.handheld .north :is(#finish, #crash) .tag:before {
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+.handheld .north :is(#finish, #crash) .row {
+  gap: 8px;
+}
+.handheld .north :is(#finish, #crash) button {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+}
+.handheld .north :is(#finish, #crash) .primary {
+  color: #14181e;
+  background: var(--paper);
+}
 
 /* In landscape keep the action row visible while editing the quality presets. */
-@media(orientation:landscape) and (min-width:620px) and (max-height:520px){
- .handheld .north #pause .menu{width:min(740px,100%);padding:10px 18px 14px}
- .handheld .north #pauseMain{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:24px;align-items:center}
- .handheld .north #pauseMain .menuHead{grid-column:1/-1;padding-bottom:7px}
- .handheld .north #pauseMain #quality{grid-column:1;grid-row:2;border-bottom:0}
- .handheld .north #pauseMain #preferences{border-top:1px solid var(--line);grid-column:2;align-self:start}
- .handheld .north #pauseMain #viewOptions{grid-row:3;grid-column:2;margin:0}
- .handheld .north #pauseMain #movieTools{grid-row:3;grid-column:1;margin:0}
- .handheld .north #pauseMain #runActions{grid-column:1/-1}
- .handheld .north #pauseMain .limitRow span{font-size:13px}
- .handheld .north #pauseMain #quality .limitRow button{padding-inline:7px}
+@media (orientation: landscape) and (min-width: 620px) and (max-height: 520px) {
+  .handheld .north #pause .menu {
+    width: min(740px, 100%);
+    padding: 10px 18px 14px;
+  }
+  .handheld .north #pauseMain {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: center;
+  }
+  .handheld .north #pauseMain .menuHead {
+    grid-column: 1/-1;
+    padding-bottom: 7px;
+  }
+  .handheld .north #pauseMain #quality {
+    grid-column: 1;
+    grid-row: 2;
+    border-bottom: 0;
+  }
+  .handheld .north #pauseMain #preferences {
+    border-top: 1px solid var(--line);
+    grid-column: 2;
+    align-self: start;
+  }
+  .handheld .north #pauseMain #viewOptions {
+    grid-row: 3;
+    grid-column: 2;
+    margin: 0;
+  }
+  .handheld .north #pauseMain #movieTools {
+    grid-row: 3;
+    grid-column: 1;
+    margin: 0;
+  }
+  .handheld .north #pauseMain #runActions {
+    grid-column: 1/-1;
+  }
+  .handheld .north #pauseMain .limitRow span {
+    font-size: 13px;
+  }
+  .handheld .north #pauseMain #quality .limitRow button {
+    padding-inline: 7px;
+  }
 }
 
-.handheld .north #rankWindow{--rank-h:clamp(156px,calc(var(--phone-safe) - 320px),52.7dvh);--pin-h:54px}
-.handheld .north #records #rankPin{padding:0 7px;gap:10px;grid-template-columns:auto minmax(0,1fr) max-content 14px}
-.handheld .north #rankName{gap:6px}
-.handheld .north #rankScope #rankTop{min-width:40px}
-@container profile (max-height:610px){
- .handheld .north #intro #driverLayer #records{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:2px}
- .handheld .north #intro #driverLayer #records[hidden]{display:none}
- .handheld .north #intro #driverLayer #recordsTitle{text-align:start;font-size:19px}
- .handheld .north #intro #driverLayer #rankScope{margin:0}
- .handheld .north #intro #driverLayer #recordModes,.handheld .north #rankWindow,.handheld .north #recordsBack{grid-column:1/-1;margin:0}
- .handheld .north #intro #driverLayer #records #recordModes button{min-height:38px;padding:4px 0}
- .handheld .north #driverLayer #rankWindow{--rank-h:max(144px,calc(var(--phone-safe) - 192px));--pin-h:52px}
- .handheld .north #intro #driverLayer #recordsBack{min-height:36px;padding:4px 0;justify-self:center}
- .handheld .north #intro #driverLayer #records:not([hidden])~#driverNote:not(.warning){display:none}
- .handheld .north #intro #driverLayer #records{margin-block:auto}
- .handheld .north #rankingScroll td{padding-block:7px}
- .handheld .north #rankingScroll th{padding-block:5px}
+.handheld .north #rankWindow {
+  --rank-h: clamp(156px, calc(var(--phone-safe) - 320px), 52.7dvh);
+  --pin-h: 54px;
 }
-@media(max-width:375px){
- .handheld .north #records #rankPin{gap:6px;font-size:13px;padding:0 4px;grid-template-columns:auto minmax(0,1fr) max-content 12px}
+.handheld .north #records #rankPin {
+  padding: 0 7px;
+  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr) max-content 14px;
 }
-
+.handheld .north #rankName {
+  gap: 6px;
+}
+.handheld .north #rankScope #rankTop {
+  min-width: 40px;
+}
+@container profile (max-height:610px) {
+  .handheld .north #intro #driverLayer #records {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    row-gap: 2px;
+  }
+  .handheld .north #intro #driverLayer #records[hidden] {
+    display: none;
+  }
+  .handheld .north #intro #driverLayer #recordsTitle {
+    text-align: start;
+    font-size: 19px;
+  }
+  .handheld .north #intro #driverLayer #rankScope {
+    margin: 0;
+  }
+  .handheld .north #intro #driverLayer #recordModes,
+  .handheld .north #rankWindow,
+  .handheld .north #recordsBack {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .handheld .north #intro #driverLayer #records #recordModes button {
+    min-height: 38px;
+    padding: 4px 0;
+  }
+  .handheld .north #driverLayer #rankWindow {
+    --rank-h: max(144px, calc(var(--phone-safe) - 192px));
+    --pin-h: 52px;
+  }
+  .handheld .north #intro #driverLayer #recordsBack {
+    min-height: 36px;
+    padding: 4px 0;
+    justify-self: center;
+  }
+  .handheld
+    .north
+    #intro
+    #driverLayer
+    #records:not([hidden])
+    ~ #driverNote:not(.warning) {
+    display: none;
+  }
+  .handheld .north #intro #driverLayer #records {
+    margin-block: auto;
+  }
+  .handheld .north #rankingScroll td {
+    padding-block: 7px;
+  }
+  .handheld .north #rankingScroll th {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 375px) {
+  .handheld .north #records #rankPin {
+    gap: 6px;
+    font-size: 13px;
+    padding: 0 4px;
+    grid-template-columns: auto minmax(0, 1fr) max-content 12px;
+  }
+}

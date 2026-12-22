@@ -1,114 +1,650 @@
 /* @module: ночная тема: токены, титульный экран, домашние действия (первую строку build.mjs срезает) */
 
 /* Night drive. All overrides are scoped to the mouse/keyboard presentation. */
-body.north {--paper:#f9f8f2;--line:#e4ebf325;--ember:#ff6656;--text:#e9eaed;--quiet:#adb2bd;--sheet:linear-gradient(150deg,#191e24ee,#101318f5 58%,#0d0f12f5);--ui: -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-.north #stage{width:100vw;height:100dvh;overflow:hidden}
-.north.titleScene #stage canvas{cursor:default}
-.north #intro{position:fixed;inset:0;display:block;padding:0;background:linear-gradient(180deg,#03060a75,transparent 31%,#03060a32 60%,#03060a86),radial-gradient(ellipse at 50% 45%,#0508101c 0%,#03060b3a 59%,#0203089e 100%);color:var(--paper)}
-.north #intro h1{position:absolute;z-index:1;top:8%;width:100%;margin:0;text-align:center;text-transform:uppercase;font:500 clamp(11px,1vw,17px)/1.4 var(--ui);letter-spacing:.54em;text-indent:.54em;text-shadow:0 2px 9px #000b}
-.north #chooseMode{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:0;border:0}
-.north #chooseMode:after{content:"";position:absolute;top:34%;bottom:34%;left:50%;width:1px;background:linear-gradient(transparent,#fff8,transparent)}
-.north #chooseMode button{flex-direction:column;position:relative;white-space:normal;text-align:center;gap:clamp(16px,3.8vh,44px);border:0;outline-offset:-6px;padding:0;color:var(--paper);font:300 clamp(14px,2.38vw,54px)/1.22 var(--ui);letter-spacing:.08em;text-indent:.08em;text-transform:uppercase;text-shadow:0 2px 14px #000c;transition:background .28s,color .3s}
-.north #chooseMode button:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#ffe7c112,transparent 68%);opacity:0;transition:opacity .55s}
-.north #chooseMode button:is(:hover,:focus-visible):before{opacity:1}
-.north #chooseMode button:is(:hover,:focus-visible){color:#fff}
-.north #chooseMode svg{display:block;width:clamp(75px,9vw,175px);height:auto;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 1px 5px #0006);transition:transform .42s,cubic-bezier(.2,.8,.2,1) .38s color,filter .42s}
-.north #chooseMode span{position:relative;font-stretch:condensed;transition:transform .4s}
-.north #chooseMode span:after{content:"";position:absolute;top:calc(100% + clamp(13px,3vh,35px));width:54px;height:2px;left:calc(50% - 27px);opacity:0;background:#ff6556;box-shadow:0 0 15px #ff392f91;transform:scaleX(.15);transition:transform .37s,opacity .37s}
-.north #chooseMode button:is(:hover,:focus-visible) span:after{opacity:1;transform:scaleX(1)}
-.north #chooseMode button:is(:hover,:focus-visible) svg{transform:translateY(-3px) scale(1.055);filter:drop-shadow(0 0 12px #fff3)}
-.north.home #actions{inset:auto var(--gutter) clamp(10px,4.7vh,65px);justify-content:space-between;pointer-events:none}
-.north.home #actions :is(#motor,kbd){display:none}
-.north.home #actions button:is(#movie,#options){pointer-events:auto;background:none;border:0;text-shadow:0 1px 5px #000b;padding:0;height:44px;backdrop-filter:none;gap:12px;opacity:.88;transition:opacity .26s}
-.north.home #actions #options{order:-1}
-.north.home #actions button:is(#movie,#options):is(:hover,:focus-visible){opacity:1}
-.north.home #actions .btnLabel:not(kbd){display:inline-block;font:450 clamp(12px,.97vw,17px) var(--ui);letter-spacing:.045em}
-.north.home #actions #options span{opacity:0;transform:translateX(-8px);transition:opacity .28s,transform .28s}
-.north.home #actions #options:is(:hover,:focus-visible) span{opacity:1;transform:none}
-.north.home #actions #options svg{width:36px;height:36px;stroke-width:1.15}
-.north.home #actions #movie i{background:var(--ember);width:8px;height:8px;border:0;box-shadow:0 0 10px #ff55488f}
-.north.home #actions #movie[aria-pressed=true] i{box-shadow:0 0 0 3px #090a0d,0 0 0 4px var(--ember)}
-.north.home #toast{bottom:15%}
-.north :is(#pause,#audioPanel){padding:12px;background:#03060a69;backdrop-filter:blur(16px) saturate(.8);color:var(--text);--accent:var(--paper)}
-.north #pause .menu,.north #audioPanel .mixBox,.north :is(#seatPanel,#mirrorPanel),.north dialog.menu{border:1px solid #eef5ff22;background:var(--sheet);border-radius:16px;box-shadow:0 25px 100px #0007;color:var(--text);--accent:var(--paper);scrollbar-width:thin;scrollbar-color:#fff3 transparent}
-.north #pause .menu,.north #audioPanel .mixBox{width:min(490px,100%);padding:clamp(18px,3.4vh,30px) clamp(18px,3vw,34px);max-height:calc(100dvh - 26px);font-size:15px;overflow:auto}
-.north #pause :is(.menuHead),.north #audioPanel .mixBox header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 clamp(14px,2.5vh,24px);margin:0;border:0;background:none}
-.north #pause .menuHead h2,.north #audioPanel .mixBox h2{color:var(--paper);text-shadow:none;font:350 clamp(26px,3.8vh,34px)/1.22 var(--ui);letter-spacing:-.025em;margin:0}
-.north :is(#pause,#seatPanel,#mirrorPanel,#audioPanel) button{font-weight:450;border-radius:7px;transition:background .14s,color .14s}
-.north :is(#pause,#audioPanel) :is(.dismiss,#closeAudio){width:34px;height:34px;border:0;border-radius:50%;padding:0;background:#ffffff0b;color:#d9dce1}
-.north :is(#pause,#audioPanel) :is(.dismiss,#closeAudio):hover{background:#ffffff24}
-.north :is(#pause,#audioPanel) :is(.dismiss,#closeAudio) svg{width:18px;height:18px;stroke-width:1.5}
-.north #quality{border-block:1px solid var(--line);padding:clamp(9px,1.9vh,18px) 0}
-.north .scaleHead,.north .limitRow{display:flex;align-items:center;gap:10px}
-.north .scaleHead label,.north .limitRow span{margin-right:auto}
-.north #renderPx{font-size:12px;letter-spacing:.04em;color:var(--quiet);font-variant-numeric:tabular-nums}
-.north #renderPercent{font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
-.north #renderScale,.north :is(#audioPanel,#seatPanel,#mirrorPanel) input[type=range]{display:block;width:100%;padding:0;height:26px;margin:3px 0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;accent-color:var(--paper)}
-.north :is(#audioPanel,#seatPanel,#mirrorPanel,#pause) input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#eef0f4 var(--level,0%),#ffffff30 var(--level,0%))}
-.north :is(#audioPanel,#seatPanel,#mirrorPanel,#pause) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-5px;height:13px;width:13px;border:0;border-radius:50%;background:#fbfaf7;box-shadow:0 1px 6px #0006}
-.north :is(#audioPanel,#seatPanel,#mirrorPanel,#pause) input[type=range]::-moz-range-track{height:3px;background:#ffffff30}
-.north :is(#audioPanel,#seatPanel,#mirrorPanel,#pause) input[type=range]::-moz-range-thumb{width:13px;height:13px;background:#fbfaf7;border:0}
-.north #quality .limitRow{justify-content:space-between;margin-top:8px}
-.north .limitRow div{display:flex;gap:2px;padding:3px;background:#05060977;border-radius:8px}
-.north .limitRow button{height:28px;padding:0 11px;font-size:13px;min-width:44px;background:transparent;border:0;color:#aab1bb}
-.north .limitRow button:hover{color:white}
-.north .limitRow button[aria-pressed=true]{background:#e8eef526;color:#fff}
-.north .limitRow button[disabled]{opacity:.35;cursor:not-allowed}
-.north #preferences button{display:flex;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:15px;color:#eef0f4;background:none;margin:0;padding:0 2px;width:100%;height:clamp(39px,6.45vh,54px);font:400 16px var(--ui)}
-.north #preferences button:hover{background:#ffffff0a}
-.north #preferences svg:first-child{width:20px;height:20px;stroke-width:1.5;color:#b5bac2}
-.north #preferences svg:last-child{width:16px;height:16px;stroke-width:1.5;color:#a8adb8;transition:transform .2s}
-.north #preferences button:is(:hover,:focus-visible) svg:last-child{transform:translateX(3px);color:white}
-.north #preferences span{flex:1;text-align:left}
-.north #viewOptions,.north #runActions{display:flex;gap:10px;margin-top:clamp(12px,2.5vh,22px)}
-.north #viewOptions{justify-content:space-between;margin-top:9px}
-.north #viewOptions button{font-size:13px;padding:6px 0;color:#cfd3da;background:none;border:none}
-.north #viewOptions button:hover{color:white}
-.north #hidehud:before{content:"";width:20px;height:12px;border-radius:10px;background:radial-gradient(circle at 6px center,#ddd 4px,#595e62 4.5px)}
-.north #hidehud[aria-pressed=true]:before{background:radial-gradient(circle at 14px center,#fff 4px,#bd4f43 4.5px)}
-.north #enterScreen:after{content:"⛶";font-size:16px}
-.north #runActions button{flex:1;height:42px;font-size:15px}
-.north :is(#pause,#mirrorPanel,#seatPanel,#moviePanel) .primary{color:#14181e;background:#eeefed}
-.north :is(#pause,#mirrorPanel,#seatPanel,#moviePanel) .primary:hover{background:#fff}
-.north #movieTools{margin:8px 0 0}
-.north #movieTools button{min-height:32px;font-size:13px;padding:5px 8px}
-.north #keySheet dl{display:grid;grid-template-columns:1fr auto;margin:0;align-items:center;font-size:14px}
-.north #keySheet :is(dt,dd){display:flex;align-items:center;margin:0;border-top:1px solid var(--line);height:clamp(31px,5vh,42px)}
-.north #keySheet dd{justify-content:flex-end;color:#c6cbd3;white-space:pre}
-.north #audioPanel .mixBox header{border-bottom:1px solid var(--line)}
-.north #audioPanel #mixControls{padding:10px 0 0;margin:0;overflow:visible}
-.north #audioPanel #mixMix{display:block;margin:0}
-.north #audioPanel #mixControls .mixRange{display:grid;grid-template-columns:auto 1fr;gap:0;align-items:center;min-height:0;margin:16px 0 0;font:400 16px var(--ui)}
-.north #audioPanel .mixRange output{color:var(--paper);font:400 15px var(--ui);font-variant-numeric:tabular-nums}
-.north #audioPanel .mixRange input{grid-column:1/-1;grid-row:2}
-.north :is(#mirrorPanel,#seatPanel){width:min(320px,44vw);padding:19px;backdrop-filter:blur(20px)}
-.north :is(#mirrorPanel,#seatPanel) strong{font:450 19px var(--ui);letter-spacing:-.01em}
-.north :is(#mirrorPanel,#seatPanel) .views [aria-pressed=true]{color:#fff;background:#fff2;border-color:#fff2}
-.north :is(#mirrorPanel,#seatPanel) .cameraScale output{color:var(--paper)}
-.north :is(#mirrorPanel,#seatPanel) .primary kbd{color:#222;background:#0001}
-@media(max-width:680px){
- .north #chooseMode button{font-size:clamp(14px,3.35vw,22px)}
- .north #chooseMode span{max-width:92%}
- .north #audioPanel .mixBox,.north #pause .menu{font-size:14px}
- .north .limitRow button{padding:0 6px;min-width:33px;font-size:12px}
- .north #renderPx{font-size:10px}
- .north #viewOptions button{font-size:12px}
- .north :is(#mirrorPanel,#seatPanel){width:min(340px,96vw)}
+body.north {
+  --paper: #f9f8f2;
+  --line: #e4ebf325;
+  --ember: #ff6656;
+  --text: #e9eaed;
+  --quiet: #adb2bd;
+  --sheet: linear-gradient(150deg, #191e24ee, #101318f5 58%, #0d0f12f5);
+  --ui: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
-@media(max-height:700px){
- .north #pause .menu{padding-block:14px}
- .north #pause .menuHead{padding-bottom:10px}
- .north #quality{padding:8px 0}
- .north #runActions{margin-top:10px}
- .north #runActions button{height:36px}
- .north #preferences button{height:38px;font-size:15px}
+.north #stage {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
 }
-@media(prefers-reduced-motion:reduce){.north #intro *{transition:none!important}}
+.north.titleScene #stage canvas {
+  cursor: default;
+}
+.north #intro {
+  position: fixed;
+  inset: 0;
+  display: block;
+  padding: 0;
+  background:
+    linear-gradient(
+      180deg,
+      #03060a75,
+      transparent 31%,
+      #03060a32 60%,
+      #03060a86
+    ),
+    radial-gradient(
+      ellipse at 50% 45%,
+      #0508101c 0%,
+      #03060b3a 59%,
+      #0203089e 100%
+    );
+  color: var(--paper);
+}
+.north #intro h1 {
+  position: absolute;
+  z-index: 1;
+  top: 8%;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  text-transform: uppercase;
+  font: 500 clamp(11px, 1vw, 17px)/1.4 var(--ui);
+  letter-spacing: 0.54em;
+  text-indent: 0.54em;
+  text-shadow: 0 2px 9px #000b;
+}
+.north #chooseMode {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0;
+  border: 0;
+}
+.north #chooseMode:after {
+  content: "";
+  position: absolute;
+  top: 34%;
+  bottom: 34%;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(transparent, #fff8, transparent);
+}
+.north #chooseMode button {
+  flex-direction: column;
+  position: relative;
+  white-space: normal;
+  text-align: center;
+  gap: clamp(16px, 3.8vh, 44px);
+  border: 0;
+  outline-offset: -6px;
+  padding: 0;
+  color: var(--paper);
+  font: 300 clamp(14px, 2.38vw, 54px)/1.22 var(--ui);
+  letter-spacing: 0.08em;
+  text-indent: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 14px #000c;
+  transition:
+    background 0.28s,
+    color 0.3s;
+}
+.north #chooseMode button:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #ffe7c112, transparent 68%);
+  opacity: 0;
+  transition: opacity 0.55s;
+}
+.north #chooseMode button:is(:hover, :focus-visible):before {
+  opacity: 1;
+}
+.north #chooseMode button:is(:hover, :focus-visible) {
+  color: #fff;
+}
+.north #chooseMode svg {
+  display: block;
+  width: clamp(75px, 9vw, 175px);
+  height: auto;
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 5px #0006);
+  transition:
+    transform 0.42s,
+    cubic-bezier(0.2, 0.8, 0.2, 1) 0.38s color,
+    filter 0.42s;
+}
+.north #chooseMode span {
+  position: relative;
+  font-stretch: condensed;
+  transition: transform 0.4s;
+}
+.north #chooseMode span:after {
+  content: "";
+  position: absolute;
+  top: calc(100% + clamp(13px, 3vh, 35px));
+  width: 54px;
+  height: 2px;
+  left: calc(50% - 27px);
+  opacity: 0;
+  background: #ff6556;
+  box-shadow: 0 0 15px #ff392f91;
+  transform: scaleX(0.15);
+  transition:
+    transform 0.37s,
+    opacity 0.37s;
+}
+.north #chooseMode button:is(:hover, :focus-visible) span:after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.north #chooseMode button:is(:hover, :focus-visible) svg {
+  transform: translateY(-3px) scale(1.055);
+  filter: drop-shadow(0 0 12px #fff3);
+}
+.north.home #actions {
+  inset: auto var(--gutter) clamp(10px, 4.7vh, 65px);
+  justify-content: space-between;
+  pointer-events: none;
+}
+.north.home #actions :is(#motor, kbd) {
+  display: none;
+}
+.north.home #actions button:is(#movie, #options) {
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  text-shadow: 0 1px 5px #000b;
+  padding: 0;
+  height: 44px;
+  backdrop-filter: none;
+  gap: 12px;
+  opacity: 0.88;
+  transition: opacity 0.26s;
+}
+.north.home #actions #options {
+  order: -1;
+}
+.north.home #actions button:is(#movie, #options):is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.north.home #actions .btnLabel:not(kbd) {
+  display: inline-block;
+  font: 450 clamp(12px, 0.97vw, 17px) var(--ui);
+  letter-spacing: 0.045em;
+}
+.north.home #actions #options span {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.28s,
+    transform 0.28s;
+}
+.north.home #actions #options:is(:hover, :focus-visible) span {
+  opacity: 1;
+  transform: none;
+}
+.north.home #actions #options svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1.15;
+}
+.north.home #actions #movie i {
+  background: var(--ember);
+  width: 8px;
+  height: 8px;
+  border: 0;
+  box-shadow: 0 0 10px #ff55488f;
+}
+.north.home #actions #movie[aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 3px #090a0d,
+    0 0 0 4px var(--ember);
+}
+.north.home #toast {
+  bottom: 15%;
+}
+.north :is(#pause, #audioPanel) {
+  padding: 12px;
+  background: #03060a69;
+  backdrop-filter: blur(16px) saturate(0.8);
+  color: var(--text);
+  --accent: var(--paper);
+}
+.north #pause .menu,
+.north #audioPanel .mixBox,
+.north :is(#seatPanel, #mirrorPanel),
+.north dialog.menu {
+  border: 1px solid #eef5ff22;
+  background: var(--sheet);
+  border-radius: 16px;
+  box-shadow: 0 25px 100px #0007;
+  color: var(--text);
+  --accent: var(--paper);
+  scrollbar-width: thin;
+  scrollbar-color: #fff3 transparent;
+}
+.north #pause .menu,
+.north #audioPanel .mixBox {
+  width: min(490px, 100%);
+  padding: clamp(18px, 3.4vh, 30px) clamp(18px, 3vw, 34px);
+  max-height: calc(100dvh - 26px);
+  font-size: 15px;
+  overflow: auto;
+}
+.north #pause :is(.menuHead),
+.north #audioPanel .mixBox header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0 clamp(14px, 2.5vh, 24px);
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.north #pause .menuHead h2,
+.north #audioPanel .mixBox h2 {
+  color: var(--paper);
+  text-shadow: none;
+  font: 350 clamp(26px, 3.8vh, 34px)/1.22 var(--ui);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.north :is(#pause, #seatPanel, #mirrorPanel, #audioPanel) button {
+  font-weight: 450;
+  border-radius: 7px;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.north :is(#pause, #audioPanel) :is(.dismiss, #closeAudio) {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: #ffffff0b;
+  color: #d9dce1;
+}
+.north :is(#pause, #audioPanel) :is(.dismiss, #closeAudio):hover {
+  background: #ffffff24;
+}
+.north :is(#pause, #audioPanel) :is(.dismiss, #closeAudio) svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+.north #quality {
+  border-block: 1px solid var(--line);
+  padding: clamp(9px, 1.9vh, 18px) 0;
+}
+.north .scaleHead,
+.north .limitRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.north .scaleHead label,
+.north .limitRow span {
+  margin-right: auto;
+}
+.north #renderPx {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.north #renderPercent {
+  font-variant-numeric: tabular-nums;
+  min-width: 42px;
+  text-align: right;
+}
+.north #renderScale,
+.north :is(#audioPanel, #seatPanel, #mirrorPanel) input[type="range"] {
+  display: block;
+  width: 100%;
+  padding: 0;
+  height: 26px;
+  margin: 3px 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--paper);
+}
+.north
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
+  input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #eef0f4 var(--level, 0%),
+    #ffffff30 var(--level, 0%)
+  );
+}
+.north
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
+  input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  height: 13px;
+  width: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: #fbfaf7;
+  box-shadow: 0 1px 6px #0006;
+}
+.north
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
+  input[type="range"]::-moz-range-track {
+  height: 3px;
+  background: #ffffff30;
+}
+.north
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
+  input[type="range"]::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  background: #fbfaf7;
+  border: 0;
+}
+.north #quality .limitRow {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.north .limitRow div {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #05060977;
+  border-radius: 8px;
+}
+.north .limitRow button {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 13px;
+  min-width: 44px;
+  background: transparent;
+  border: 0;
+  color: #aab1bb;
+}
+.north .limitRow button:hover {
+  color: white;
+}
+.north .limitRow button[aria-pressed="true"] {
+  background: #e8eef526;
+  color: #fff;
+}
+.north .limitRow button[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.north #preferences button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  gap: 15px;
+  color: #eef0f4;
+  background: none;
+  margin: 0;
+  padding: 0 2px;
+  width: 100%;
+  height: clamp(39px, 6.45vh, 54px);
+  font: 400 16px var(--ui);
+}
+.north #preferences button:hover {
+  background: #ffffff0a;
+}
+.north #preferences svg:first-child {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5;
+  color: #b5bac2;
+}
+.north #preferences svg:last-child {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.5;
+  color: #a8adb8;
+  transition: transform 0.2s;
+}
+.north #preferences button:is(:hover, :focus-visible) svg:last-child {
+  transform: translateX(3px);
+  color: white;
+}
+.north #preferences span {
+  flex: 1;
+  text-align: left;
+}
+.north #viewOptions,
+.north #runActions {
+  display: flex;
+  gap: 10px;
+  margin-top: clamp(12px, 2.5vh, 22px);
+}
+.north #viewOptions {
+  justify-content: space-between;
+  margin-top: 9px;
+}
+.north #viewOptions button {
+  font-size: 13px;
+  padding: 6px 0;
+  color: #cfd3da;
+  background: none;
+  border: none;
+}
+.north #viewOptions button:hover {
+  color: white;
+}
+.north #hidehud:before {
+  content: "";
+  width: 20px;
+  height: 12px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 6px center, #ddd 4px, #595e62 4.5px);
+}
+.north #hidehud[aria-pressed="true"]:before {
+  background: radial-gradient(circle at 14px center, #fff 4px, #bd4f43 4.5px);
+}
+.north #enterScreen:after {
+  content: "⛶";
+  font-size: 16px;
+}
+.north #runActions button {
+  flex: 1;
+  height: 42px;
+  font-size: 15px;
+}
+.north :is(#pause, #mirrorPanel, #seatPanel, #moviePanel) .primary {
+  color: #14181e;
+  background: #eeefed;
+}
+.north :is(#pause, #mirrorPanel, #seatPanel, #moviePanel) .primary:hover {
+  background: #fff;
+}
+.north #movieTools {
+  margin: 8px 0 0;
+}
+.north #movieTools button {
+  min-height: 32px;
+  font-size: 13px;
+  padding: 5px 8px;
+}
+.north #keySheet dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0;
+  align-items: center;
+  font-size: 14px;
+}
+.north #keySheet :is(dt, dd) {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  height: clamp(31px, 5vh, 42px);
+}
+.north #keySheet dd {
+  justify-content: flex-end;
+  color: #c6cbd3;
+  white-space: pre;
+}
+.north #audioPanel .mixBox header {
+  border-bottom: 1px solid var(--line);
+}
+.north #audioPanel #mixControls {
+  padding: 10px 0 0;
+  margin: 0;
+  overflow: visible;
+}
+.north #audioPanel #mixMix {
+  display: block;
+  margin: 0;
+}
+.north #audioPanel #mixControls .mixRange {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0;
+  align-items: center;
+  min-height: 0;
+  margin: 16px 0 0;
+  font: 400 16px var(--ui);
+}
+.north #audioPanel .mixRange output {
+  color: var(--paper);
+  font: 400 15px var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.north #audioPanel .mixRange input {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+.north :is(#mirrorPanel, #seatPanel) {
+  width: min(320px, 44vw);
+  padding: 19px;
+  backdrop-filter: blur(20px);
+}
+.north :is(#mirrorPanel, #seatPanel) strong {
+  font: 450 19px var(--ui);
+  letter-spacing: -0.01em;
+}
+.north :is(#mirrorPanel, #seatPanel) .views [aria-pressed="true"] {
+  color: #fff;
+  background: #fff2;
+  border-color: #fff2;
+}
+.north :is(#mirrorPanel, #seatPanel) .cameraScale output {
+  color: var(--paper);
+}
+.north :is(#mirrorPanel, #seatPanel) .primary kbd {
+  color: #222;
+  background: #0001;
+}
+@media (max-width: 680px) {
+  .north #chooseMode button {
+    font-size: clamp(14px, 3.35vw, 22px);
+  }
+  .north #chooseMode span {
+    max-width: 92%;
+  }
+  .north #audioPanel .mixBox,
+  .north #pause .menu {
+    font-size: 14px;
+  }
+  .north .limitRow button {
+    padding: 0 6px;
+    min-width: 33px;
+    font-size: 12px;
+  }
+  .north #renderPx {
+    font-size: 10px;
+  }
+  .north #viewOptions button {
+    font-size: 12px;
+  }
+  .north :is(#mirrorPanel, #seatPanel) {
+    width: min(340px, 96vw);
+  }
+}
+@media (max-height: 700px) {
+  .north #pause .menu {
+    padding-block: 14px;
+  }
+  .north #pause .menuHead {
+    padding-bottom: 10px;
+  }
+  .north #quality {
+    padding: 8px 0;
+  }
+  .north #runActions {
+    margin-top: 10px;
+  }
+  .north #runActions button {
+    height: 36px;
+  }
+  .north #preferences button {
+    height: 38px;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .north #intro * {
+    transition: none !important;
+  }
+}
 
-.north #actions #full span{display:none}
-.north.home #actions #full{display:flex;position:fixed;top:clamp(16px,4.2vh,46px);right:var(--gutter);width:auto;height:44px;padding:0 17px;gap:11px;pointer-events:auto;font:500 14px var(--ui);letter-spacing:.012em;color:#ffffff;background:#0b0f14a6;border:1px solid #ffffff72;box-shadow:0 3px 14px #0003;border-radius:9px;backdrop-filter:blur(16px);transition:color .18s,background .18s}
-.north.home #actions #full span{display:block}
-.north.home #actions #full svg{width:21px;height:21px;stroke-width:1.75}
-.north.home #actions #full:is(:hover,:focus-visible){color:#11161b;background:#faf9f6}
-@media(max-width:680px),(max-height:430px){.north.home #actions #full{height:39px;width:42px;padding:0;top:12px}.north.home #actions #full span{display:none}}
-
+.north #actions #full span {
+  display: none;
+}
+.north.home #actions #full {
+  display: flex;
+  position: fixed;
+  top: clamp(16px, 4.2vh, 46px);
+  right: var(--gutter);
+  width: auto;
+  height: 44px;
+  padding: 0 17px;
+  gap: 11px;
+  pointer-events: auto;
+  font: 500 14px var(--ui);
+  letter-spacing: 0.012em;
+  color: #ffffff;
+  background: #0b0f14a6;
+  border: 1px solid #ffffff72;
+  box-shadow: 0 3px 14px #0003;
+  border-radius: 9px;
+  backdrop-filter: blur(16px);
+  transition:
+    color 0.18s,
+    background 0.18s;
+}
+.north.home #actions #full span {
+  display: block;
+}
+.north.home #actions #full svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.75;
+}
+.north.home #actions #full:is(:hover, :focus-visible) {
+  color: #11161b;
+  background: #faf9f6;
+}
+@media (max-width: 680px), (max-height: 430px) {
+  .north.home #actions #full {
+    height: 39px;
+    width: 42px;
+    padding: 0;
+    top: 12px;
+  }
+  .north.home #actions #full span {
+    display: none;
+  }
+}

@@ -1,82 +1,441 @@
 /* @module: ночная тема: выбор страны водителя (первую строку build.mjs срезает) */
 /* Country selection lives on the same windshield as the name prompt. */
-.north #driverLayer #countryPage{width:min(90vw,clamp(456px,35vw,640px));--row:clamp(40px,5vh,54px);--list:clamp(140px,30vh,324px)}
-.north #countryPage #countryTitle{font-size:clamp(29px,2.52vw,46px)}
-.north #countryHint{margin:clamp(8px,1.45vh,20px) auto clamp(16px,3vh,38px);text-wrap:balance;font:400 clamp(14px,1.08vw,19px)/1.52 var(--ui);color:#e1e4e9}
-.north .countryBox{position:relative;text-align:start}
-.north .countryBox label{display:flex;align-items:center;gap:14px;height:var(--row);position:relative;padding-inline:12px;border-bottom:1px solid #fff5}
-.north .countryBox label:after{content:"";position:absolute;inset-inline-start:0;bottom:-1px;width:50px;height:2px;background:#ff7863;box-shadow:0 0 10px #ff604c94;opacity:.5}
-.north .countryBox label:focus-within:after{opacity:1}
-.north .countryBox label svg{width:21px;height:21px;stroke-width:1.55;flex:none}
-.north #countrySearch{flex:1;background:none;color:white;text-shadow:0 2px 6px #000b;border:0;outline:none;min-width:0;font:400 clamp(17px,1.35vw,24px)/1.4 var(--ui);caret-color:#ff8b76;user-select:text;-webkit-user-select:text;color-scheme:dark;appearance:none;-webkit-appearance:none;text-align:inherit}
-.north #countrySearch::placeholder{color:#e5e9efae}
-.north #countryList{height:var(--list);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#dbe4f777 transparent;margin-top:8px;mask-image:linear-gradient(black calc(100% - 6px),transparent);padding-bottom:6px}
-.north #countryList button{width:100%;border:0;border-bottom:1px solid #f1f3f41c;border-radius:0;padding:7px 12px;min-height:var(--row);justify-content:flex-start;background:none;gap:15px;text-align:start;white-space:normal;font:400 clamp(15px,1.1vw,20px)/1.22 var(--ui);text-shadow:0 2px 8px #000b;outline-offset:-2px}
-.north #countryList small{margin-inline-start:auto;font:450 11px var(--ui);letter-spacing:.11em;color:#d1d6dc}
-.north #countryList button:is(:hover,:focus-visible),.north #countryList[data-query] button:first-child{background:#edf5ff13}
-.north #countryList button[aria-pressed=true] small{color:#ff998b}
-.north #countryList button[aria-pressed=true] small:before{content:'✓';margin-right:8px}
-.north #noCountry{position:absolute;top:calc(var(--row) + 2.5vh);width:100%;text-align:center;color:#e3e7ed}
-.north #driverLayer #countryPage .driverLinks{margin:clamp(8px,1.9vh,22px) 0 0}
-.north .driverCountry{display:inline-flex;flex:none;width:24px;height:18px;vertical-align:middle;align-items:center;justify-content:center;overflow:hidden;font:500 11px var(--ui);border-radius:2px;box-shadow:0 0 0 1px #ffffff24,0 1px 5px #0003}
-.north .driverCountry img{display:block;width:100%;height:100%;object-fit:contain}
-.north #driverDock .driverCountry,.north #recordRows .driverCountry{width:20px;height:15px}
-.north #driverDock .driverCountry+svg{display:none}
-.north #recordRows .driverCountry{margin-inline-end:9px;vertical-align:-1px}
-@media(max-height:700px){
- .north #driverLayer #countryPage{--list:27vh;--row:36px}
- .north #countryPage #countryTitle{font-size:26px}
- .north #countryHint{margin:6px auto 12px;font-size:13px;line-height:1.3}
- .north #driverLayer #countryPage .driverLinks{margin:4px 0}
+.north #driverLayer #countryPage {
+  width: min(90vw, clamp(456px, 35vw, 640px));
+  --row: clamp(40px, 5vh, 54px);
+  --list: clamp(140px, 30vh, 324px);
 }
-@media(max-height:480px){
- .north #driverLayer #countryPage{--list:clamp(65px,24vh,110px);--row:32px}
- .north #countryPage #countryTitle{font-size:21px}
- .north #countryHint{font-size:12px;margin:4px auto 6px}
- .north #countryList button{font-size:13px;min-height:32px;padding:5px 10px}
- .north #countryPage .driverLinks button{height:31px}
- .north #driverLayer:has(#countryPage:not([hidden])){padding:56px 4vw 8px}
+.north #countryPage #countryTitle {
+  font-size: clamp(29px, 2.52vw, 46px);
 }
-@media(max-width:450px){
- .north #countryList button{gap:10px;font-size:14px}
- .north #countryList small{font-size:10px}
+.north #countryHint {
+  margin: clamp(8px, 1.45vh, 20px) auto clamp(16px, 3vh, 38px);
+  text-wrap: balance;
+  font: 400 clamp(14px, 1.08vw, 19px)/1.52 var(--ui);
+  color: #e1e4e9;
+}
+.north .countryBox {
+  position: relative;
+  text-align: start;
+}
+.north .countryBox label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--row);
+  position: relative;
+  padding-inline: 12px;
+  border-bottom: 1px solid #fff5;
+}
+.north .countryBox label:after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -1px;
+  width: 50px;
+  height: 2px;
+  background: #ff7863;
+  box-shadow: 0 0 10px #ff604c94;
+  opacity: 0.5;
+}
+.north .countryBox label:focus-within:after {
+  opacity: 1;
+}
+.north .countryBox label svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.55;
+  flex: none;
+}
+.north #countrySearch {
+  flex: 1;
+  background: none;
+  color: white;
+  text-shadow: 0 2px 6px #000b;
+  border: 0;
+  outline: none;
+  min-width: 0;
+  font: 400 clamp(17px, 1.35vw, 24px)/1.4 var(--ui);
+  caret-color: #ff8b76;
+  user-select: text;
+  -webkit-user-select: text;
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: inherit;
+}
+.north #countrySearch::placeholder {
+  color: #e5e9efae;
+}
+.north #countryList {
+  height: var(--list);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #dbe4f777 transparent;
+  margin-top: 8px;
+  mask-image: linear-gradient(black calc(100% - 6px), transparent);
+  padding-bottom: 6px;
+}
+.north #countryList button {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #f1f3f41c;
+  border-radius: 0;
+  padding: 7px 12px;
+  min-height: var(--row);
+  justify-content: flex-start;
+  background: none;
+  gap: 15px;
+  text-align: start;
+  white-space: normal;
+  font: 400 clamp(15px, 1.1vw, 20px)/1.22 var(--ui);
+  text-shadow: 0 2px 8px #000b;
+  outline-offset: -2px;
+}
+.north #countryList small {
+  margin-inline-start: auto;
+  font: 450 11px var(--ui);
+  letter-spacing: 0.11em;
+  color: #d1d6dc;
+}
+.north #countryList button:is(:hover, :focus-visible),
+.north #countryList[data-query] button:first-child {
+  background: #edf5ff13;
+}
+.north #countryList button[aria-pressed="true"] small {
+  color: #ff998b;
+}
+.north #countryList button[aria-pressed="true"] small:before {
+  content: "✓";
+  margin-right: 8px;
+}
+.north #noCountry {
+  position: absolute;
+  top: calc(var(--row) + 2.5vh);
+  width: 100%;
+  text-align: center;
+  color: #e3e7ed;
+}
+.north #driverLayer #countryPage .driverLinks {
+  margin: clamp(8px, 1.9vh, 22px) 0 0;
+}
+.north .driverCountry {
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 18px;
+  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font: 500 11px var(--ui);
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px #ffffff24,
+    0 1px 5px #0003;
+}
+.north .driverCountry img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.north #driverDock .driverCountry,
+.north #recordRows .driverCountry {
+  width: 20px;
+  height: 15px;
+}
+.north #driverDock .driverCountry + svg {
+  display: none;
+}
+.north #recordRows .driverCountry {
+  margin-inline-end: 9px;
+  vertical-align: -1px;
+}
+@media (max-height: 700px) {
+  .north #driverLayer #countryPage {
+    --list: 27vh;
+    --row: 36px;
+  }
+  .north #countryPage #countryTitle {
+    font-size: 26px;
+  }
+  .north #countryHint {
+    margin: 6px auto 12px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .north #driverLayer #countryPage .driverLinks {
+    margin: 4px 0;
+  }
+}
+@media (max-height: 480px) {
+  .north #driverLayer #countryPage {
+    --list: clamp(65px, 24vh, 110px);
+    --row: 32px;
+  }
+  .north #countryPage #countryTitle {
+    font-size: 21px;
+  }
+  .north #countryHint {
+    font-size: 12px;
+    margin: 4px auto 6px;
+  }
+  .north #countryList button {
+    font-size: 13px;
+    min-height: 32px;
+    padding: 5px 10px;
+  }
+  .north #countryPage .driverLinks button {
+    height: 31px;
+  }
+  .north #driverLayer:has(#countryPage:not([hidden])) {
+    padding: 56px 4vw 8px;
+  }
+}
+@media (max-width: 450px) {
+  .north #countryList button {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .north #countryList small {
+    font-size: 10px;
+  }
 }
 
-.north #padOptions{font:400 14px/1.35 var(--ui);color:var(--text);margin:0 0 12px;letter-spacing:0}
-.north #padOptions .padHeading,.north #padDeviceRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
-.north #padConnection{font-size:12px;color:#b1bac8;display:flex;align-items:center;gap:6px}
-.north #padConnection:before{content:'';border-radius:50%;width:6px;height:6px;background:#a0a9b8}
-.north #padConnection.connected:before{background:#97e2bd;box-shadow:0 0 7px #78e2b94d}
-.north #padMethods{display:flex;background:#03061066;gap:3px;padding:3px;border-radius:9px;margin:10px 0 12px;flex-wrap:wrap}
-.north #padMethods button,.north #padReset,.north #padButtons button{border:0;box-shadow:none;background:none;min-height:32px;height:auto;color:#bac2ce;padding:6px 9px;font:450 13px/1.25 var(--ui);letter-spacing:0;text-transform:none;text-shadow:none}
-.north #padMethods button{flex:1 0 auto}
-.north #padMethods button[aria-pressed=true],.north #padButtons button[aria-pressed=true]{color:white;background:#e8eef526}
-.north #padOptions button:not(:disabled):hover{color:white;background:#e8eef51c}
-.north #padHelp,.north #padAction{font:400 13px/1.4 var(--ui);margin:6px 0 10px;color:#bdc9d7}
-.north #padAction{text-align:center;color:#fff4db}
-.north #padDevice{max-width:68%;min-height:32px;min-width:0;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px;border:1px solid var(--line);font:400 13px var(--ui);background:#12171f;color:#e5e9ef;color-scheme:dark}
-.north #padTest{display:grid;grid-template-columns:1.26fr 1fr 1fr;gap:16px;margin:15px 0 10px;padding:14px 0 18px;border-block:1px solid var(--line)}
-.north #padTest>div{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:13px;color:#afb9c7}
-.north #padTest strong{font:500 15px/1.35 var(--ui);color:var(--paper)}
-.north #padTest i{height:4px;border-radius:3px;margin-top:5px;background:#ffffff25;position:relative}
-.north #padTest b{display:block;position:absolute;inset:0 auto 0 0;border-radius:3px;background:#eceded}
-.north #padTest>div:first-child i:after{content:'';position:absolute;left:50%;height:8px;width:2px;top:-2px;background:#d7e5ef}
-.north #padRanges{padding:0 0 10px;border-bottom:1px solid var(--line);margin:0 0 12px}
-.north #padRanges label{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(75px,1fr) 44px;gap:12px;min-height:42px;align-items:center;font:400 14px/1.25 var(--ui);overflow-wrap:anywhere}
-.north #padRanges output{text-align:end;font:400 13px/1.1 var(--ui);color:#e1e7ef;font-variant-numeric:tabular-nums}
-.north #padRanges input{width:100%;min-width:0;cursor:pointer;height:24px;padding:0;margin:0;appearance:none;-webkit-appearance:none;background:transparent;accent-color:white}
-.north #padReset{padding-inline:6px;color:#c0ccda;font-size:12px}
-.north #padButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
-.north #padButtons button{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#ffffff09;min-height:42px;color:var(--text);text-align:start;overflow-wrap:anywhere}
-.north #padButtons bdi{font:550 12px/1.25 var(--ui);color:#f1f5fb;border-radius:6px;padding:4px 7px;min-width:29px;text-align:center;border:1px solid #dfeeff4a;background:#b4c6de0d}
-.north #padButtons button.pressed bdi{color:#12151a;background:#def6eb}
-.north #padButtons button:disabled{opacity:.68}
-.north #keySheet dl{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
-.north #keySheet :is(dt,dd){height:auto;min-height:clamp(31px,5vh,42px);align-self:stretch;white-space:pre-wrap;overflow-wrap:anywhere}
-.north #keySheet dd{text-align:end}
-@media (max-width:460px){
- .north #padButtons{grid-template-columns:1fr}
- .north #padRanges label{font-size:13px;gap:6px}
- .north #padMethods button{font-size:12px;padding:6px}
+.north #padOptions {
+  font: 400 14px/1.35 var(--ui);
+  color: var(--text);
+  margin: 0 0 12px;
+  letter-spacing: 0;
 }
-
+.north #padOptions .padHeading,
+.north #padDeviceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.north #padConnection {
+  font-size: 12px;
+  color: #b1bac8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.north #padConnection:before {
+  content: "";
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  background: #a0a9b8;
+}
+.north #padConnection.connected:before {
+  background: #97e2bd;
+  box-shadow: 0 0 7px #78e2b94d;
+}
+.north #padMethods {
+  display: flex;
+  background: #03061066;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  margin: 10px 0 12px;
+  flex-wrap: wrap;
+}
+.north #padMethods button,
+.north #padReset,
+.north #padButtons button {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  min-height: 32px;
+  height: auto;
+  color: #bac2ce;
+  padding: 6px 9px;
+  font: 450 13px/1.25 var(--ui);
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: none;
+}
+.north #padMethods button {
+  flex: 1 0 auto;
+}
+.north #padMethods button[aria-pressed="true"],
+.north #padButtons button[aria-pressed="true"] {
+  color: white;
+  background: #e8eef526;
+}
+.north #padOptions button:not(:disabled):hover {
+  color: white;
+  background: #e8eef51c;
+}
+.north #padHelp,
+.north #padAction {
+  font: 400 13px/1.4 var(--ui);
+  margin: 6px 0 10px;
+  color: #bdc9d7;
+}
+.north #padAction {
+  text-align: center;
+  color: #fff4db;
+}
+.north #padDevice {
+  max-width: 68%;
+  min-height: 32px;
+  min-width: 0;
+  padding: 5px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font: 400 13px var(--ui);
+  background: #12171f;
+  color: #e5e9ef;
+  color-scheme: dark;
+}
+.north #padTest {
+  display: grid;
+  grid-template-columns: 1.26fr 1fr 1fr;
+  gap: 16px;
+  margin: 15px 0 10px;
+  padding: 14px 0 18px;
+  border-block: 1px solid var(--line);
+}
+.north #padTest > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  color: #afb9c7;
+}
+.north #padTest strong {
+  font: 500 15px/1.35 var(--ui);
+  color: var(--paper);
+}
+.north #padTest i {
+  height: 4px;
+  border-radius: 3px;
+  margin-top: 5px;
+  background: #ffffff25;
+  position: relative;
+}
+.north #padTest b {
+  display: block;
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: #eceded;
+}
+.north #padTest > div:first-child i:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 8px;
+  width: 2px;
+  top: -2px;
+  background: #d7e5ef;
+}
+.north #padRanges {
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 12px;
+}
+.north #padRanges label {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(75px, 1fr) 44px;
+  gap: 12px;
+  min-height: 42px;
+  align-items: center;
+  font: 400 14px/1.25 var(--ui);
+  overflow-wrap: anywhere;
+}
+.north #padRanges output {
+  text-align: end;
+  font: 400 13px/1.1 var(--ui);
+  color: #e1e7ef;
+  font-variant-numeric: tabular-nums;
+}
+.north #padRanges input {
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  accent-color: white;
+}
+.north #padReset {
+  padding-inline: 6px;
+  color: #c0ccda;
+  font-size: 12px;
+}
+.north #padButtons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+.north #padButtons button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff09;
+  min-height: 42px;
+  color: var(--text);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.north #padButtons bdi {
+  font: 550 12px/1.25 var(--ui);
+  color: #f1f5fb;
+  border-radius: 6px;
+  padding: 4px 7px;
+  min-width: 29px;
+  text-align: center;
+  border: 1px solid #dfeeff4a;
+  background: #b4c6de0d;
+}
+.north #padButtons button.pressed bdi {
+  color: #12151a;
+  background: #def6eb;
+}
+.north #padButtons button:disabled {
+  opacity: 0.68;
+}
+.north #keySheet dl {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.north #keySheet :is(dt, dd) {
+  height: auto;
+  min-height: clamp(31px, 5vh, 42px);
+  align-self: stretch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.north #keySheet dd {
+  text-align: end;
+}
+@media (max-width: 460px) {
+  .north #padButtons {
+    grid-template-columns: 1fr;
+  }
+  .north #padRanges label {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .north #padMethods button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}

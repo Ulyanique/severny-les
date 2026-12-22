@@ -1,91 +1,351 @@
 /* @module: ночная тема: переключатель языка и текстовые блоки (первую строку build.mjs срезает) */
 /* Language control. Keep the two course targets unobstructed. */
-.north #languageButton{
- display:inline-flex;align-items:center;justify-content:center;direction:ltr;gap:10px;
- font:500 13px/1.2 var(--ui);color:#f4f4f2;letter-spacing:.08em;
- padding:0 12px;height:38px;min-width:88px;border-radius:8px;
- border:1px solid #eef4fa45;background:#0b0f1461;backdrop-filter:blur(15px);
- transition:color .18s,background .18s,border-color .18s
+.north #languageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  direction: ltr;
+  gap: 10px;
+  font: 500 13px/1.2 var(--ui);
+  color: #f4f4f2;
+  letter-spacing: 0.08em;
+  padding: 0 12px;
+  height: 38px;
+  min-width: 88px;
+  border-radius: 8px;
+  border: 1px solid #eef4fa45;
+  background: #0b0f1461;
+  backdrop-filter: blur(15px);
+  transition:
+    color 0.18s,
+    background 0.18s,
+    border-color 0.18s;
 }
-.north #intro #languageButton{
- position:absolute;z-index:3;top:clamp(16px,4.2vh,46px);left:var(--gutter);height:44px;
+.north #intro #languageButton {
+  position: absolute;
+  z-index: 3;
+  top: clamp(16px, 4.2vh, 46px);
+  left: var(--gutter);
+  height: 44px;
 }
-.north #languageButton>svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.north #languageButton>svg:last-child{width:13px;height:13px;opacity:.82}
-.north #languageButton[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
-.north #languageButton:is(:hover,:focus-visible,[aria-expanded=true]){background:#e5f1ff1f;color:white;border-color:#fff9}
-.north #pause #languageButton{height:34px;margin-inline-start:auto;min-width:0;padding:0 9px;gap:7px;letter-spacing:.04em}
-.north #pause #languageButton>svg:first-child{width:16px;height:16px}
-.north #languageBackdrop{position:fixed;inset:0;z-index:200;background:#02050a21;direction:ltr}
-.north #languageMenu{
- position:absolute;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
- padding:6px;border-radius:13px;border:1px solid #f1f7ff38;
- background:linear-gradient(140deg,#1c2128ef,#101319f5 65%);backdrop-filter:blur(22px);
- box-shadow:0 12px 50px #0007;width:min(254px,calc(100vw - 16px));color:#fcfcfc
+.north #languageButton > svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.north #languageMenu button{
- display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:0;
- width:100%;height:clamp(32px,5.2vh,43px);padding:0 12px 0 8px;white-space:normal;
- text-align:start;font:430 14px/1.26 var(--ui);background:none;border:0;color:#e3e7ed;border-radius:7px
+.north #languageButton > svg:last-child {
+  width: 13px;
+  height: 13px;
+  opacity: 0.82;
 }
-.north #languageMenu button:first-child{margin-bottom:5px;border-bottom:1px solid #ffffff18;}
-.north #languageMenu button::before{content:'';width:5px;height:5px;border-radius:50%;flex:none}
-.north #languageMenu button[aria-selected=true]::before{background:#ff7564;box-shadow:0 0 9px #ff604c94}
-.north #languageMenu button[aria-selected=true]{color:white}
-.north #languageMenu button:is(:hover,:focus-visible){background:#d9e3f313;outline-offset:-2px}
-.north #languageMenu small{margin-left:auto;font:500 10px var(--ui);letter-spacing:.1em;color:#a1aaba}
-.north #languageMenu span:lang(ar){font-size:17px}
-.north #intro #chooseMode span{max-width:95%;text-wrap:balance}
-.north #movieControls,.north #movieTools,.north #viewOptions,.north #runActions{flex-wrap:wrap}
-.north #keySheet dd{max-width:100%;white-space:normal}
-.north #quality .limitRow div{flex-shrink:0}
-.north #quality .limitRow button{white-space:nowrap;min-width:40px}
-.north #seatPanel .cameraScale{gap:6px}
-.north :is(#seatPanel,#audioPanel) output{white-space:nowrap}
-.north #qualityHint span{text-wrap:pretty}
-.north #moviePanel .tag{line-height:1.4}
+.north #languageButton[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.north #languageButton:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: #e5f1ff1f;
+  color: white;
+  border-color: #fff9;
+}
+.north #pause #languageButton {
+  height: 34px;
+  margin-inline-start: auto;
+  min-width: 0;
+  padding: 0 9px;
+  gap: 7px;
+  letter-spacing: 0.04em;
+}
+.north #pause #languageButton > svg:first-child {
+  width: 16px;
+  height: 16px;
+}
+.north #languageBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #02050a21;
+  direction: ltr;
+}
+.north #languageMenu {
+  position: absolute;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 6px;
+  border-radius: 13px;
+  border: 1px solid #f1f7ff38;
+  background: linear-gradient(140deg, #1c2128ef, #101319f5 65%);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 12px 50px #0007;
+  width: min(254px, calc(100vw - 16px));
+  color: #fcfcfc;
+}
+.north #languageMenu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  margin: 0;
+  width: 100%;
+  height: clamp(32px, 5.2vh, 43px);
+  padding: 0 12px 0 8px;
+  white-space: normal;
+  text-align: start;
+  font: 430 14px/1.26 var(--ui);
+  background: none;
+  border: 0;
+  color: #e3e7ed;
+  border-radius: 7px;
+}
+.north #languageMenu button:first-child {
+  margin-bottom: 5px;
+  border-bottom: 1px solid #ffffff18;
+}
+.north #languageMenu button::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: none;
+}
+.north #languageMenu button[aria-selected="true"]::before {
+  background: #ff7564;
+  box-shadow: 0 0 9px #ff604c94;
+}
+.north #languageMenu button[aria-selected="true"] {
+  color: white;
+}
+.north #languageMenu button:is(:hover, :focus-visible) {
+  background: #d9e3f313;
+  outline-offset: -2px;
+}
+.north #languageMenu small {
+  margin-left: auto;
+  font: 500 10px var(--ui);
+  letter-spacing: 0.1em;
+  color: #a1aaba;
+}
+.north #languageMenu span:lang(ar) {
+  font-size: 17px;
+}
+.north #intro #chooseMode span {
+  max-width: 95%;
+  text-wrap: balance;
+}
+.north #movieControls,
+.north #movieTools,
+.north #viewOptions,
+.north #runActions {
+  flex-wrap: wrap;
+}
+.north #keySheet dd {
+  max-width: 100%;
+  white-space: normal;
+}
+.north #quality .limitRow div {
+  flex-shrink: 0;
+}
+.north #quality .limitRow button {
+  white-space: nowrap;
+  min-width: 40px;
+}
+.north #seatPanel .cameraScale {
+  gap: 6px;
+}
+.north :is(#seatPanel, #audioPanel) output {
+  white-space: nowrap;
+}
+.north #qualityHint span {
+  text-wrap: pretty;
+}
+.north #moviePanel .tag {
+  line-height: 1.4;
+}
 /* Text follows the reader. Camera, key codes, signed values, timeline
    and steering arrows always use their physical direction. */
-:lang(ar) .north :is(#chooseMode span,#actions .btnLabel,#actions #qualityHint span,#pause,#seatPanel,#audioPanel,#finish,#crash,#moviePanel,#toast,#hudHint,#musicHint,#note>div,#rallyBest,#status,#load){direction:rtl}
-:lang(ar) .north :is(#languageButton span,#chooseMode span,#hudHint,#musicHint,#actions .btnLabel,#qualityHint span,#pause *,#audioPanel *,#seatPanel *,#moviePanel *,#rallyBest,#noteDistance,#noteSpeed,#status *,#speedo small,#meters,#finish *,#crash *){letter-spacing:normal;text-indent:0}
-:lang(ar) .north :is(#elapsed,#meters,#kmh,kbd,#renderPx,#renderPercent,#keySheet dd,#fpsLimits,#cabinAA,output,input[type=range],#movieTrack,#total){direction:ltr;unicode-bidi:isolate}
-:lang(ar) .north #preferences span,:lang(ar) .north #qualityHint span,:lang(ar) .north #seatPanel .cameraScale,:lang(ar) .north #audioPanel label{text-align:right}
-:lang(ar) .north #preferences svg:last-child{scale:-1 1}
-:lang(ar) .north #quality :is(.scaleHead label,.limitRow span){margin-right:0;margin-left:auto}
-:lang(ar) .north #keySheet dd{text-align:left}
-:lang(ar) .north #rallyBest{text-align:left;font-size:clamp(13px,1vw,17px)}
-:lang(ar) .north #intro h1{font-size:clamp(16px,1.3vw,22px)}
-:lang(ar) .north #languageButton span{font-size:15px}
-:lang(ar) .north #chooseMode span{font-weight:400}
-:lang(ar) .north #note>div{text-align:right}
-:lang(ar) .north :is(#seatPanel,#audioPanel) .cameraScale output{margin-inline-start:auto}
-:lang(ar) .north #qualityHint{direction:ltr}
-:lang(ar) .north #intro h1,:lang(ar) .north #chooseMode span,:lang(ar) .north #musicHint{line-height:1.6}
-@media(max-width:680px),(max-height:430px){
- .north #intro #languageButton{height:39px;min-width:auto;gap:6px;padding:0 9px;top:12px}
- .north #intro h1{top:clamp(65px,12vh,90px)}
- .north #intro #chooseMode span{font-size:clamp(12px,2.4vw,16px);letter-spacing:.035em}
- .north #quality .limitRow button{padding:0 7px;min-width:32px}
- .north #quality .limitRow span{font-size:13px}
- .north #pause .menuHead h2{font-size:23px}
- .north #pause #languageButton>svg:first-child{display:none}
+:lang(ar)
+  .north
+  :is(
+    #chooseMode span,
+    #actions .btnLabel,
+    #actions #qualityHint span,
+    #pause,
+    #seatPanel,
+    #audioPanel,
+    #finish,
+    #crash,
+    #moviePanel,
+    #toast,
+    #hudHint,
+    #musicHint,
+    #note > div,
+    #rallyBest,
+    #status,
+    #load
+  ) {
+  direction: rtl;
 }
-@media(max-width:490px){
- .north #pause .menuHead{gap:6px}
- .north #pause #languageButton{padding:0 5px}
- .north #intro #chooseMode span{max-width:86%}
- .north #pause .menuHead h2{font-size:20px}
- .north #intro #languageButton span{font-size:12px}
- .north #quality .limitRow{flex-wrap:wrap}
- .north #intro h1{letter-spacing:.3em}
+:lang(ar)
+  .north
+  :is(
+    #languageButton span,
+    #chooseMode span,
+    #hudHint,
+    #musicHint,
+    #actions .btnLabel,
+    #qualityHint span,
+    #pause *,
+    #audioPanel *,
+    #seatPanel *,
+    #moviePanel *,
+    #rallyBest,
+    #noteDistance,
+    #noteSpeed,
+    #status *,
+    #speedo small,
+    #meters,
+    #finish *,
+    #crash *
+  ) {
+  letter-spacing: normal;
+  text-indent: 0;
 }
-@media(max-height:365px){.north #intro h1{top:14px;max-width:44vw;left:28vw;letter-spacing:.14em}}
-
+:lang(ar)
+  .north
+  :is(
+    #elapsed,
+    #meters,
+    #kmh,
+    kbd,
+    #renderPx,
+    #renderPercent,
+    #keySheet dd,
+    #fpsLimits,
+    #cabinAA,
+    output,
+    input[type="range"],
+    #movieTrack,
+    #total
+  ) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:lang(ar) .north #preferences span,
+:lang(ar) .north #qualityHint span,
+:lang(ar) .north #seatPanel .cameraScale,
+:lang(ar) .north #audioPanel label {
+  text-align: right;
+}
+:lang(ar) .north #preferences svg:last-child {
+  scale: -1 1;
+}
+:lang(ar) .north #quality :is(.scaleHead label, .limitRow span) {
+  margin-right: 0;
+  margin-left: auto;
+}
+:lang(ar) .north #keySheet dd {
+  text-align: left;
+}
+:lang(ar) .north #rallyBest {
+  text-align: left;
+  font-size: clamp(13px, 1vw, 17px);
+}
+:lang(ar) .north #intro h1 {
+  font-size: clamp(16px, 1.3vw, 22px);
+}
+:lang(ar) .north #languageButton span {
+  font-size: 15px;
+}
+:lang(ar) .north #chooseMode span {
+  font-weight: 400;
+}
+:lang(ar) .north #note > div {
+  text-align: right;
+}
+:lang(ar) .north :is(#seatPanel, #audioPanel) .cameraScale output {
+  margin-inline-start: auto;
+}
+:lang(ar) .north #qualityHint {
+  direction: ltr;
+}
+:lang(ar) .north #intro h1,
+:lang(ar) .north #chooseMode span,
+:lang(ar) .north #musicHint {
+  line-height: 1.6;
+}
+@media (max-width: 680px), (max-height: 430px) {
+  .north #intro #languageButton {
+    height: 39px;
+    min-width: auto;
+    gap: 6px;
+    padding: 0 9px;
+    top: 12px;
+  }
+  .north #intro h1 {
+    top: clamp(65px, 12vh, 90px);
+  }
+  .north #intro #chooseMode span {
+    font-size: clamp(12px, 2.4vw, 16px);
+    letter-spacing: 0.035em;
+  }
+  .north #quality .limitRow button {
+    padding: 0 7px;
+    min-width: 32px;
+  }
+  .north #quality .limitRow span {
+    font-size: 13px;
+  }
+  .north #pause .menuHead h2 {
+    font-size: 23px;
+  }
+  .north #pause #languageButton > svg:first-child {
+    display: none;
+  }
+}
+@media (max-width: 490px) {
+  .north #pause .menuHead {
+    gap: 6px;
+  }
+  .north #pause #languageButton {
+    padding: 0 5px;
+  }
+  .north #intro #chooseMode span {
+    max-width: 86%;
+  }
+  .north #pause .menuHead h2 {
+    font-size: 20px;
+  }
+  .north #intro #languageButton span {
+    font-size: 12px;
+  }
+  .north #quality .limitRow {
+    flex-wrap: wrap;
+  }
+  .north #intro h1 {
+    letter-spacing: 0.3em;
+  }
+}
+@media (max-height: 365px) {
+  .north #intro h1 {
+    top: 14px;
+    max-width: 44vw;
+    left: 28vw;
+    letter-spacing: 0.14em;
+  }
+}
 
 /* The temperature is one mark in every script, including RTL menus. */
-html:lang(ar) .north #intro h1[dir],.north #intro h1[dir]{
- direction:ltr;unicode-bidi:isolate;font:350 clamp(26px,2.5vw,46px)/1.08 var(--ui);
- letter-spacing:.075em;text-indent:.075em;font-variant-numeric:lining-nums;
- color:rgba(248,250,255,.92);text-shadow:0 2px 14px #000b;
+html:lang(ar) .north #intro h1[dir],
+.north #intro h1[dir] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font: 350 clamp(26px, 2.5vw, 46px)/1.08 var(--ui);
+  letter-spacing: 0.075em;
+  text-indent: 0.075em;
+  font-variant-numeric: lining-nums;
+  color: rgba(248, 250, 255, 0.92);
+  text-shadow: 0 2px 14px #000b;
 }
-

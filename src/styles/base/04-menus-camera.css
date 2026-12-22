@@ -1,50 +1,337 @@
 /* @module: база: пауза, меню, камера, панели посадки и зеркал (первую строку build.mjs срезает) */
-#pause{position:fixed;inset:0;background:#030508a8;display:grid;place-items:center;backdrop-filter:blur(6px);z-index:4;padding:14px}
-.menu{width:min(500px,100%);background:linear-gradient(130deg,#1b1e22f7,#0b0d11fa);border:1px solid #ffffff25;border-radius:18px;padding:25px;box-shadow:0 20px 60px #0007;max-height:calc(100dvh - 28px);overflow:auto;touch-action:pan-y}
-.menu h2{font-size:31px;margin:9px 0 20px}.menu .row{gap:9px;flex-wrap:nowrap}
-.menu .row button{flex:1;font-size:14px}
-.helpRow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid #ffffff14;padding:8px 0;color:#ccc;font-size:13px}
-.helpRow b{font-weight:570;color:#faf8f6}
-.helpRow span:last-child{margin-left:auto;text-align:right}
-.options{gap:6px;flex-wrap:wrap;margin:17px 0}
-.options button{padding:7px 10px;font-size:13px}
-.options button[aria-pressed=true]{color:var(--accent);border-color:#ffb57456}
-#cameraSettings{border-block:1px solid #ffffff1c;padding:10px 0 6px;margin-bottom:4px;font-size:13px}
-#cameraSettings header,.cameraScale{display:flex;align-items:center;justify-content:space-between;gap:6px}
-#cameraSettings header{margin-bottom:7px;font-size:15px}
-#cameraSettings strong{font-weight:620;letter-spacing:-.02em}
-#resetCamera{padding:5px 9px;border-radius:7px;font-size:12px;color:#dddfe3}
-.cameraRanges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:23px}
-.cameraScale label{cursor:pointer}
-.cameraScale output{color:#ffc489;font-variant-numeric:tabular-nums}
-.cameraRanges input{display:block;width:100%;height:30px;margin:0;cursor:pointer;appearance:none;touch-action:pan-y;background:linear-gradient(#ffedd989,#ffedd989) var(--home,50%) center / 1px 9px no-repeat,linear-gradient(90deg,var(--accent) var(--level,50%),#ffffff36 var(--level,50%)) center / 100% 3px no-repeat}
-.cameraRanges input::-webkit-slider-thumb{appearance:none;box-shadow:0 1px 4px #0007;width:14px;height:14px;border-radius:50%;background:#ffedd9}
-.cameraRanges input::-moz-range-thumb{box-shadow:0 1px 4px #0007;width:14px;height:14px;border-radius:50%;background:#ffedd9;border:none}
-@media(max-width:440px){.cameraRanges{grid-template-columns:minmax(0,1fr);row-gap:4px}}
-@media(pointer:coarse){.cameraRanges input{height:40px}#resetCamera{min-height:36px;padding-inline:12px}}
-:is(#openSeat,#openMirrors){width:100%;margin:2px 0 6px;min-height:37px;justify-content:space-between;padding:7px 11px;font-weight:550}
-:is(#openSeat,#openMirrors) svg{color:var(--accent);width:16px}
-:is(#seatPanel,#mirrorPanel){position:fixed;right:max(12px,2.4vw,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:7;width:clamp(250px,27vw,316px);max-height:calc(100dvh - 24px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain;color:#f8f6f1;background:linear-gradient(120deg,#1d2025ef,#0c1016ee);backdrop-filter:blur(16px);border:1px solid #fff2;border-radius:17px;box-shadow:0 10px 38px #0006;padding:15px 17px;font-size:13px}
-:is(#seatPanel,#mirrorPanel) strong{display:block;font-size:16px;letter-spacing:-.02em;margin-bottom:12px}
-:is(#seatPanel,#mirrorPanel) small{display:block;color:#b9bdc4;font-size:11px;margin:2px 0}
-:is(#seatPanel,#mirrorPanel) .cameraRanges{display:block}
-:is(#seatPanel,#mirrorPanel) .cameraScale{margin-top:5px}
-:is(#seatPanel,#mirrorPanel) .cameraScale output{white-space:nowrap}
-:is(#seatPanel,#mirrorPanel) .row{justify-content:space-between;gap:8px;margin-top:6px;border-top:1px solid #ffffff20;padding-top:12px}
-:is(#seatPanel,#mirrorPanel) button{padding:7px 10px;font-size:13px;height:36px}
-:is(#seatPanel,#mirrorPanel) :is(#closeSeat,#closeMirrors){gap:7px}
-@media(max-width:565px) and (orientation:portrait){
- body:has(:is(#seatPanel,#mirrorPanel):not([hidden])) #stage{transform:translateY(max(calc(28.125vw - 50dvh),-25dvh))}
+#pause {
+  position: fixed;
+  inset: 0;
+  background: #030508a8;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(6px);
+  z-index: 4;
+  padding: 14px;
 }
-@media(max-height:460px){:is(#seatPanel,#mirrorPanel){padding:10px 14px}:is(#seatPanel,#mirrorPanel) strong{margin-bottom:6px}:is(#seatPanel,#mirrorPanel) .cameraScale{margin-top:0}:is(#seatPanel,#mirrorPanel) input{height:26px}:is(#seatPanel,#mirrorPanel) .row{padding-top:7px;margin-top:2px}}
-@media(max-width:565px) and (orientation:landscape){:is(#seatPanel,#mirrorPanel){right:7px;width:calc(50vw - 14px);padding:10px;font-size:12px}:is(#seatPanel,#mirrorPanel) strong{font-size:14px}:is(#seatPanel,#mirrorPanel) kbd{display:none}:is(#seatPanel,#mirrorPanel) button{padding-inline:7px;font-size:12px}}
-@media(max-width:565px) and (orientation:portrait){:is(#seatPanel,#mirrorPanel){width:min(360px,calc(100vw - 24px));top:auto;bottom:max(10px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);max-height:calc(50dvh - 12px - env(safe-area-inset-bottom));padding:12px 15px}:is(#seatPanel,#mirrorPanel) input{height:32px}:is(#seatPanel,#mirrorPanel) .cameraScale{margin-top:0}}
-.viewSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-@media(max-width:465px){.viewSettings{grid-template-columns:1fr;gap:0}}
-:is(#seatPanel,#mirrorPanel) .views{display:flex;gap:3px;padding:3px;margin:6px 0 12px;border:1px solid #fff2;border-radius:10px;background:#07080b77}
-:is(#seatPanel,#mirrorPanel) .views button{flex:1;padding:3px;height:29px;font-size:12px;border:1px solid transparent;border-radius:7px;background:transparent;color:#c5c6cb}
-:is(#seatPanel,#mirrorPanel) .views button:hover{background:#ffffff14}
-:is(#seatPanel,#mirrorPanel) .views [aria-pressed=true]{color:#ffcb98;border-color:#ffc48945;background:#ffb5741a}
-#mirrorPanel .cameraRanges small{line-height:1.35;margin:0 0 10px}
-@media(max-width:600px), (max-height:405px){#mirrorPanel small,#mirrorPanel kbd{display:none}:is(#seatPanel,#mirrorPanel) .views{margin:4px 0 7px}}
-@media(max-width:565px) and (orientation:landscape){:is(#seatPanel,#mirrorPanel) .views button{font-size:11px;padding:0 1px}}
+.menu {
+  width: min(500px, 100%);
+  background: linear-gradient(130deg, #1b1e22f7, #0b0d11fa);
+  border: 1px solid #ffffff25;
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 20px 60px #0007;
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  touch-action: pan-y;
+}
+.menu h2 {
+  font-size: 31px;
+  margin: 9px 0 20px;
+}
+.menu .row {
+  gap: 9px;
+  flex-wrap: nowrap;
+}
+.menu .row button {
+  flex: 1;
+  font-size: 14px;
+}
+.helpRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #ffffff14;
+  padding: 8px 0;
+  color: #ccc;
+  font-size: 13px;
+}
+.helpRow b {
+  font-weight: 570;
+  color: #faf8f6;
+}
+.helpRow span:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+.options {
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 17px 0;
+}
+.options button {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.options button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: #ffb57456;
+}
+#cameraSettings {
+  border-block: 1px solid #ffffff1c;
+  padding: 10px 0 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+#cameraSettings header,
+.cameraScale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#cameraSettings header {
+  margin-bottom: 7px;
+  font-size: 15px;
+}
+#cameraSettings strong {
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+#resetCamera {
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: #dddfe3;
+}
+.cameraRanges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 23px;
+}
+.cameraScale label {
+  cursor: pointer;
+}
+.cameraScale output {
+  color: #ffc489;
+  font-variant-numeric: tabular-nums;
+}
+.cameraRanges input {
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  touch-action: pan-y;
+  background:
+    linear-gradient(#ffedd989, #ffedd989) var(--home, 50%) center / 1px 9px
+      no-repeat,
+    linear-gradient(
+        90deg,
+        var(--accent) var(--level, 50%),
+        #ffffff36 var(--level, 50%)
+      )
+      center / 100% 3px no-repeat;
+}
+.cameraRanges input::-webkit-slider-thumb {
+  appearance: none;
+  box-shadow: 0 1px 4px #0007;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffedd9;
+}
+.cameraRanges input::-moz-range-thumb {
+  box-shadow: 0 1px 4px #0007;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffedd9;
+  border: none;
+}
+@media (max-width: 440px) {
+  .cameraRanges {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+}
+@media (pointer: coarse) {
+  .cameraRanges input {
+    height: 40px;
+  }
+  #resetCamera {
+    min-height: 36px;
+    padding-inline: 12px;
+  }
+}
+:is(#openSeat, #openMirrors) {
+  width: 100%;
+  margin: 2px 0 6px;
+  min-height: 37px;
+  justify-content: space-between;
+  padding: 7px 11px;
+  font-weight: 550;
+}
+:is(#openSeat, #openMirrors) svg {
+  color: var(--accent);
+  width: 16px;
+}
+:is(#seatPanel, #mirrorPanel) {
+  position: fixed;
+  right: max(12px, 2.4vw, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 7;
+  width: clamp(250px, 27vw, 316px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  color: #f8f6f1;
+  background: linear-gradient(120deg, #1d2025ef, #0c1016ee);
+  backdrop-filter: blur(16px);
+  border: 1px solid #fff2;
+  border-radius: 17px;
+  box-shadow: 0 10px 38px #0006;
+  padding: 15px 17px;
+  font-size: 13px;
+}
+:is(#seatPanel, #mirrorPanel) strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+:is(#seatPanel, #mirrorPanel) small {
+  display: block;
+  color: #b9bdc4;
+  font-size: 11px;
+  margin: 2px 0;
+}
+:is(#seatPanel, #mirrorPanel) .cameraRanges {
+  display: block;
+}
+:is(#seatPanel, #mirrorPanel) .cameraScale {
+  margin-top: 5px;
+}
+:is(#seatPanel, #mirrorPanel) .cameraScale output {
+  white-space: nowrap;
+}
+:is(#seatPanel, #mirrorPanel) .row {
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  border-top: 1px solid #ffffff20;
+  padding-top: 12px;
+}
+:is(#seatPanel, #mirrorPanel) button {
+  padding: 7px 10px;
+  font-size: 13px;
+  height: 36px;
+}
+:is(#seatPanel, #mirrorPanel) :is(#closeSeat, #closeMirrors) {
+  gap: 7px;
+}
+@media (max-width: 565px) and (orientation: portrait) {
+  body:has(:is(#seatPanel, #mirrorPanel):not([hidden])) #stage {
+    transform: translateY(max(calc(28.125vw - 50dvh), -25dvh));
+  }
+}
+@media (max-height: 460px) {
+  :is(#seatPanel, #mirrorPanel) {
+    padding: 10px 14px;
+  }
+  :is(#seatPanel, #mirrorPanel) strong {
+    margin-bottom: 6px;
+  }
+  :is(#seatPanel, #mirrorPanel) .cameraScale {
+    margin-top: 0;
+  }
+  :is(#seatPanel, #mirrorPanel) input {
+    height: 26px;
+  }
+  :is(#seatPanel, #mirrorPanel) .row {
+    padding-top: 7px;
+    margin-top: 2px;
+  }
+}
+@media (max-width: 565px) and (orientation: landscape) {
+  :is(#seatPanel, #mirrorPanel) {
+    right: 7px;
+    width: calc(50vw - 14px);
+    padding: 10px;
+    font-size: 12px;
+  }
+  :is(#seatPanel, #mirrorPanel) strong {
+    font-size: 14px;
+  }
+  :is(#seatPanel, #mirrorPanel) kbd {
+    display: none;
+  }
+  :is(#seatPanel, #mirrorPanel) button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 565px) and (orientation: portrait) {
+  :is(#seatPanel, #mirrorPanel) {
+    width: min(360px, calc(100vw - 24px));
+    top: auto;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    right: 50%;
+    transform: translateX(50%);
+    max-height: calc(50dvh - 12px - env(safe-area-inset-bottom));
+    padding: 12px 15px;
+  }
+  :is(#seatPanel, #mirrorPanel) input {
+    height: 32px;
+  }
+  :is(#seatPanel, #mirrorPanel) .cameraScale {
+    margin-top: 0;
+  }
+}
+.viewSettings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 465px) {
+  .viewSettings {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+:is(#seatPanel, #mirrorPanel) .views {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  margin: 6px 0 12px;
+  border: 1px solid #fff2;
+  border-radius: 10px;
+  background: #07080b77;
+}
+:is(#seatPanel, #mirrorPanel) .views button {
+  flex: 1;
+  padding: 3px;
+  height: 29px;
+  font-size: 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #c5c6cb;
+}
+:is(#seatPanel, #mirrorPanel) .views button:hover {
+  background: #ffffff14;
+}
+:is(#seatPanel, #mirrorPanel) .views [aria-pressed="true"] {
+  color: #ffcb98;
+  border-color: #ffc48945;
+  background: #ffb5741a;
+}
+#mirrorPanel .cameraRanges small {
+  line-height: 1.35;
+  margin: 0 0 10px;
+}
+@media (max-width: 600px), (max-height: 405px) {
+  #mirrorPanel small,
+  #mirrorPanel kbd {
+    display: none;
+  }
+  :is(#seatPanel, #mirrorPanel) .views {
+    margin: 4px 0 7px;
+  }
+}
+@media (max-width: 565px) and (orientation: landscape) {
+  :is(#seatPanel, #mirrorPanel) .views button {
+    font-size: 11px;
+    padding: 0 1px;
+  }
+}

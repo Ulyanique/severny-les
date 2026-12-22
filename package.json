@@ -13,11 +13,13 @@
     "check": "node scripts/check.mjs",
     "split": "node scripts/split-original.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "test": "node scripts/golden-route.mjs && node scripts/golden-physics.mjs && node scripts/golden-audio.mjs"
+    "test": "node scripts/golden-route.mjs && node scripts/golden-physics.mjs && node scripts/golden-audio.mjs",
+    "format": "prettier --write \"src/styles/**/*.css\""
   },
   "devDependencies": {
     "@sparticuz/chromium": "^158.0.1",
     "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
     "puppeteer-core": "^26.3.0",
     "three": "^0.187.0"
   }

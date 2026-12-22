@@ -1,8 +1,58 @@
 /* @module: база: сохранение миксов звука (первую строку build.mjs срезает) */
-#saveMixBox{display:flex;align-items:center;justify-content:space-between;flex:none;gap:8px;padding:12px 22px 15px;border-top:1px solid #ffffff1c;background:#0d1016}
-#mixCaption,#mixHint{display:block;font:600 13px/1.45 var(--sans,system-ui)}
-#mixHint{font:12px/1.4 system-ui;color:#b5bac2}
-#saveMix{background:#ffb5741a;border-color:#ffc48966;color:#ffd2aa;flex:none;padding:9px 11px}
-@media(max-height:500px),(max-width:500px){#saveMixBox{padding:7px 14px}#saveMix{padding:7px 8px}#mixCaption,#mixHint{font-size:11px}}
-@media(max-width:425px){#saveMixBox{flex-wrap:wrap}#saveMix{width:100%}}
-@media(max-height:380px){#saveMixBox{padding:4px 12px}#mixHint{display:none}#saveMix{padding:5px}}
+#saveMixBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 8px;
+  padding: 12px 22px 15px;
+  border-top: 1px solid #ffffff1c;
+  background: #0d1016;
+}
+#mixCaption,
+#mixHint {
+  display: block;
+  font: 600 13px/1.45 var(--sans, system-ui);
+}
+#mixHint {
+  font: 12px/1.4 system-ui;
+  color: #b5bac2;
+}
+#saveMix {
+  background: #ffb5741a;
+  border-color: #ffc48966;
+  color: #ffd2aa;
+  flex: none;
+  padding: 9px 11px;
+}
+@media (max-height: 500px), (max-width: 500px) {
+  #saveMixBox {
+    padding: 7px 14px;
+  }
+  #saveMix {
+    padding: 7px 8px;
+  }
+  #mixCaption,
+  #mixHint {
+    font-size: 11px;
+  }
+}
+@media (max-width: 425px) {
+  #saveMixBox {
+    flex-wrap: wrap;
+  }
+  #saveMix {
+    width: 100%;
+  }
+}
+@media (max-height: 380px) {
+  #saveMixBox {
+    padding: 4px 12px;
+  }
+  #mixHint {
+    display: none;
+  }
+  #saveMix {
+    padding: 5px;
+  }
+}

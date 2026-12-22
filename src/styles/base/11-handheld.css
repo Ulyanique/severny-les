@@ -1,57 +1,195 @@
 /* @module: база: компоновка для телефона (.handheld) (первую строку build.mjs срезает) */
-.handheld{
- --edgeL:max(14px,3vw,calc(env(safe-area-inset-left,0px) + 6px));
- --edgeR:max(14px,3vw,calc(env(safe-area-inset-right,0px) + 6px));
- --edgeT:max(9px,calc(env(safe-area-inset-top,0px) + 4px));
- --edgeB:max(14px,calc(env(safe-area-inset-bottom,0px) + 7px));
- -webkit-text-size-adjust:100%;overscroll-behavior:none;
+.handheld {
+  --edgeL: max(14px, 3vw, calc(env(safe-area-inset-left, 0px) + 6px));
+  --edgeR: max(14px, 3vw, calc(env(safe-area-inset-right, 0px) + 6px));
+  --edgeT: max(9px, calc(env(safe-area-inset-top, 0px) + 4px));
+  --edgeB: max(14px, calc(env(safe-area-inset-bottom, 0px) + 7px));
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
 }
-.handheld body{height:100dvh;overscroll-behavior:none;-webkit-touch-callout:none}
-.handheld #stage{width:100%;height:100vh;height:100dvh;overflow:hidden}
-.handheld #stage canvas{position:absolute;left:50%;top:50%;width:max(100vw,177.7777778vh);height:max(56.25vw,100vh);width:max(100vw,177.7777778dvh);height:max(56.25vw,100dvh);transform:translate(-50%,calc(-50% + var(--framing-offset,0%)))}
-.handheld #stage canvas.screenRows{inset:0;width:100%;height:100%;transform:none}
-.handheld #stage canvas,.handheld #touch,.handheld #touch *{touch-action:none}
-.handheld #scalePicker,.handheld #distance{top:var(--edgeT);left:var(--edgeL)}
-.handheld #actions{top:var(--edgeT);right:var(--edgeR);gap:5px}
-.handheld #actions button:is(#movie,#motor,#options,#full){width:44px;height:44px;padding:0}
-.handheld #scalePicker{height:44px}
-.handheld #resolution{font-size:16px}
-.handheld #intro,.handheld #finish{padding-left:var(--edgeL);padding-right:var(--edgeR);padding-bottom:var(--edgeB)}
-.handheld #touch{padding:0 var(--edgeR) var(--edgeB) var(--edgeL)}
-.handheld #touch div{gap:clamp(5px,1.3vw,11px)}
-.handheld #touch button{width:clamp(51px,10vw,90px);height:clamp(49px,14dvh,85px)}
-.handheld #touch button[data-key=KeyW]{height:clamp(62px,18dvh,114px)}
-.handheld #touch button:not(.down):hover{background:#0b0c11bd}
-.handheld #speedo{left:var(--edgeL)}
-.handheld #status{right:var(--edgeR)}
-.handheld body.drive :is(#speedo,#status){bottom:calc(var(--edgeB) + clamp(62px,18dvh,114px) + 8px)}
-.handheld #pause{padding:var(--edgeT) var(--edgeR) var(--edgeB) var(--edgeL)}
-.handheld #pause .menu{max-height:calc(100dvh - var(--edgeT) - var(--edgeB));overscroll-behavior:contain}
-.handheld .helpRow,.handheld kbd,.handheld #intro .keyBar,.handheld #actions .btnLabel{display:none}
-.handheld :is(#lensPanel,#seatPanel,#mirrorPanel){overscroll-behavior:contain;touch-action:pan-y}
-.handheld.standalone #full,.handheld body.drive #actions :is(#full,#motor),.handheld body.drive #actions #movie:not([aria-pressed=true]){display:none}
-.handheld body.clean.drive #actions{display:flex}
-.handheld body.clean.drive #options{opacity:.55}
-#screenHelp{color:#f7f6f2;width:min(410px,calc(100vw - 32px));margin:auto;line-height:1.45}
-#screenHelp::backdrop{background:#020305aa;backdrop-filter:blur(5px)}
-#screenHelp h2{font-size:23px;margin:0 0 12px}
-#screenHelp p{margin:0 0 12px;font-size:15px;color:#ddd}
-#screenHelp button{width:100%}
-#frameReport{margin:12px 0 0;padding:9px 0;border-block:1px solid #ffffff20;line-height:1.55;font-size:12px;color:#b8bbc0;font-variant-numeric:tabular-nums}
-#frameValues{display:block;color:#ffbe87;font-weight:600;font-size:13px}
-.handheld #actions button{backdrop-filter:none}
-@media(orientation:landscape){
- .handheld :is(#lensPanel,#seatPanel,#mirrorPanel){right:var(--edgeR)}
- .handheld #note{top:var(--edgeT)}
+.handheld body {
+  height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
 }
-@media(max-width:375px){
- .handheld #actions{gap:2px}
- .handheld #touch button{font-size:12px}
- .handheld #scalePicker .scaleIcon{display:none}
- .handheld #miniBest{flex-basis:100%}
+.handheld #stage {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
-@media(max-height:315px) and (orientation:landscape){
- .handheld #intro h1{font-size:24px;margin:6px 0 8px}
- .handheld #routeInfo{margin-top:5px}
- .handheld #rallyBest{display:none}
+.handheld #stage canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.7777778vh);
+  height: max(56.25vw, 100vh);
+  width: max(100vw, 177.7777778dvh);
+  height: max(56.25vw, 100dvh);
+  transform: translate(-50%, calc(-50% + var(--framing-offset, 0%)));
+}
+.handheld #stage canvas.screenRows {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+.handheld #stage canvas,
+.handheld #touch,
+.handheld #touch * {
+  touch-action: none;
+}
+.handheld #scalePicker,
+.handheld #distance {
+  top: var(--edgeT);
+  left: var(--edgeL);
+}
+.handheld #actions {
+  top: var(--edgeT);
+  right: var(--edgeR);
+  gap: 5px;
+}
+.handheld #actions button:is(#movie, #motor, #options, #full) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.handheld #scalePicker {
+  height: 44px;
+}
+.handheld #resolution {
+  font-size: 16px;
+}
+.handheld #intro,
+.handheld #finish {
+  padding-left: var(--edgeL);
+  padding-right: var(--edgeR);
+  padding-bottom: var(--edgeB);
+}
+.handheld #touch {
+  padding: 0 var(--edgeR) var(--edgeB) var(--edgeL);
+}
+.handheld #touch div {
+  gap: clamp(5px, 1.3vw, 11px);
+}
+.handheld #touch button {
+  width: clamp(51px, 10vw, 90px);
+  height: clamp(49px, 14dvh, 85px);
+}
+.handheld #touch button[data-key="KeyW"] {
+  height: clamp(62px, 18dvh, 114px);
+}
+.handheld #touch button:not(.down):hover {
+  background: #0b0c11bd;
+}
+.handheld #speedo {
+  left: var(--edgeL);
+}
+.handheld #status {
+  right: var(--edgeR);
+}
+.handheld body.drive :is(#speedo, #status) {
+  bottom: calc(var(--edgeB) + clamp(62px, 18dvh, 114px) + 8px);
+}
+.handheld #pause {
+  padding: var(--edgeT) var(--edgeR) var(--edgeB) var(--edgeL);
+}
+.handheld #pause .menu {
+  max-height: calc(100dvh - var(--edgeT) - var(--edgeB));
+  overscroll-behavior: contain;
+}
+.handheld .helpRow,
+.handheld kbd,
+.handheld #intro .keyBar,
+.handheld #actions .btnLabel {
+  display: none;
+}
+.handheld :is(#lensPanel, #seatPanel, #mirrorPanel) {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.handheld.standalone #full,
+.handheld body.drive #actions :is(#full, #motor),
+.handheld body.drive #actions #movie:not([aria-pressed="true"]) {
+  display: none;
+}
+.handheld body.clean.drive #actions {
+  display: flex;
+}
+.handheld body.clean.drive #options {
+  opacity: 0.55;
+}
+#screenHelp {
+  color: #f7f6f2;
+  width: min(410px, calc(100vw - 32px));
+  margin: auto;
+  line-height: 1.45;
+}
+#screenHelp::backdrop {
+  background: #020305aa;
+  backdrop-filter: blur(5px);
+}
+#screenHelp h2 {
+  font-size: 23px;
+  margin: 0 0 12px;
+}
+#screenHelp p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #ddd;
+}
+#screenHelp button {
+  width: 100%;
+}
+#frameReport {
+  margin: 12px 0 0;
+  padding: 9px 0;
+  border-block: 1px solid #ffffff20;
+  line-height: 1.55;
+  font-size: 12px;
+  color: #b8bbc0;
+  font-variant-numeric: tabular-nums;
+}
+#frameValues {
+  display: block;
+  color: #ffbe87;
+  font-weight: 600;
+  font-size: 13px;
+}
+.handheld #actions button {
+  backdrop-filter: none;
+}
+@media (orientation: landscape) {
+  .handheld :is(#lensPanel, #seatPanel, #mirrorPanel) {
+    right: var(--edgeR);
+  }
+  .handheld #note {
+    top: var(--edgeT);
+  }
+}
+@media (max-width: 375px) {
+  .handheld #actions {
+    gap: 2px;
+  }
+  .handheld #touch button {
+    font-size: 12px;
+  }
+  .handheld #scalePicker .scaleIcon {
+    display: none;
+  }
+  .handheld #miniBest {
+    flex-basis: 100%;
+  }
+}
+@media (max-height: 315px) and (orientation: landscape) {
+  .handheld #intro h1 {
+    font-size: 24px;
+    margin: 6px 0 8px;
+  }
+  .handheld #routeInfo {
+    margin-top: 5px;
+  }
+  .handheld #rallyBest {
+    display: none;
+  }
 }

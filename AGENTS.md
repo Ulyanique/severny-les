@@ -13,6 +13,7 @@ npm run build      # сборка dist/index.html из src/ (нужны devDeps:
 npm run check      # проверки: сборка == эталон legacy/, синтаксис, id, CSS-селекторы, файлы-сироты
 npm run smoke      # браузерный smoke-тест (playwright или Sparticuz, см. ниже)
 npm test           # golden-тесты ES-модулей: геометрия + физика + аудио-DSP (scripts/golden-*.mjs)
+npm run format     # prettier для CSS в src/styles/ (меняет байты сборки — обновить эталон)
 ```
 
 ## Headless-браузер: Chromium от Sparticuz
