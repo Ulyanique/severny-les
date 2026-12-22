@@ -1,6 +1,6 @@
 # Карта модулей
 
-Сгенерирована `scripts/split-original.mjs` из `legacy/minus-34-v93-original.html`.
+Сгенерирована `scripts/split-original.mjs` из исходного v93 (`git show d2c4d1a:minus-34.html`).
 Диапазоны — строки внутри соответствующего <script> оригинала.
 Порядок сборки — в `scripts/build.mjs`.
 

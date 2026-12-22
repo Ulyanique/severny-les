@@ -1,4 +1,7 @@
-// Одноразовая порезка legacy/minus-34-v93-original.html (9.4 МБ, v93) на модули в src/.
+// Одноразовая порезка исходного v93 (9.4 МБ) на модули в src/.
+// Исходник: git show d2c4d1a:minus-34.html > legacy/minus-34-v93-original.html
+// (текущий эталон сборки — legacy/minus-34-baseline.html, таблицы строк ниже
+// относятся именно к v93 и упадут на assert'ах на любом другом файле).
 //
 // Границы заданы по номерам строк внутри <script> бандла и скрипта локализации;
 // каждая граница проверяется assert'ом по содержимому первой строки чанка,
@@ -13,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ORIGINAL = 'legacy/minus-34-v93-original.html';
+const ORIGINAL = 'legacy/minus-34-v93-original.html'; // воссоздать из git, см. шапку
 const text = fs.readFileSync(ORIGINAL, 'utf8');
 
 function fail(msg) { throw new Error(msg); }
@@ -229,6 +232,6 @@ const rows = [
   ...mainChunks.map((c) => `| \`${c.file}\` | ${c.from}–${c.to} | ${c.desc} |`),
 ];
 const assetRows = PCM_BLOBS.map((b) => `| \`${b.file}\` | — | PCM-поток для \`atob("${b.token}")\`, build кодирует в base64 |`).join('\n');
-fs.writeFileSync('docs/modules.md', `# Карта модулей\n\nСгенерирована \`scripts/split-original.mjs\` из \`legacy/minus-34-v93-original.html\`.\nДиапазоны — строки внутри соответствующего <script> оригинала.\nПорядок сборки — в \`scripts/build.mjs\`.\n\n| Файл | Строки оригинала | Что это |\n|---|---|---|\n${rows.join('\n')}\n| \`src/assets/radio/texture-chunks.json\` | — | текстуры-материалы радио (14 слоёв, JSON), токен \`__RADIO_TEXTURE_CHUNKS__\` |\n| \`src/assets/sound-loop.mp4\` | — | зацикленный звук салона (data-URI в разметке) |\n${assetRows}\n`);
+fs.writeFileSync('docs/modules.md', `# Карта модулей\n\nСгенерирована \`scripts/split-original.mjs\` из \`legacy/minus-34-baseline.html\`.\nДиапазоны — строки внутри соответствующего <script> оригинала.\nПорядок сборки — в \`scripts/build.mjs\`.\n\n| Файл | Строки оригинала | Что это |\n|---|---|---|\n${rows.join('\n')}\n| \`src/assets/radio/texture-chunks.json\` | — | текстуры-материалы радио (14 слоёв, JSON), токен \`__RADIO_TEXTURE_CHUNKS__\` |\n| \`src/assets/sound-loop.mp4\` | — | зацикленный звук салона (data-URI в разметке) |\n${assetRows}\n`);
 console.log('docs/modules.md');
 console.log('OK');

@@ -68,7 +68,7 @@
         if (e.target === get("audioPanel")) pause();
       };
       const speedStart = get("speedStart"), speedEnd = get("speedEnd"), speedFocal = get("speedFocal"), speedPreview = get("speedPreview");
-      const speedFields = [speedStart, speedEnd, speedFocal], speedStore = "sever2500.camera.";
+      const speedFields = [speedStart, speedEnd, speedFocal], speedStore = "minus34.v1.camera.";
       const mmText = (n) => unitText(Number(n.toFixed(1)), "\u043C\u043C");
       try {
         speedLens.enabled = localStorage.getItem(speedStore + "speedEnabled") !== "0";

@@ -2122,7 +2122,7 @@ const phoneText={
   fr:['Français','FR','fr'],es:['Español','ES','es'],pt:['Português (Brasil)','PT','pt-BR'],
   ar:['العربية','عربي','ar'],ja:['日本語','日本語','ja'],zh:['简体中文','中文','zh-Hans']
  };
- const key='sever.desktop.language';
+ const key='minus34.v1.language', legacyKey='sever.desktop.language';
  const root=document.documentElement;
  function detect(){
    const list=[...(navigator.languages||[]),navigator.language];
@@ -2134,7 +2134,7 @@ const phoneText={
  }
  let manual='',active='',decimal='.',words=Object.create(null);
  try{
-   const stored=localStorage.getItem(key);
+   const stored=localStorage.getItem(key) ?? localStorage.getItem(legacyKey);
    if(order.includes(stored))manual=stored;
  }catch{}
  function tr(key,...values){
@@ -2158,7 +2158,7 @@ const phoneText={
  }
  function select(code){
    manual=order.includes(code)?code:'';
-   try{if(manual)localStorage.setItem(key,manual);else localStorage.removeItem(key)}catch{}
+   try{if(manual)localStorage.setItem(key,manual);else localStorage.removeItem(key);localStorage.removeItem(legacyKey)}catch{}
    apply();
  }
  apply();
@@ -58720,7 +58720,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     renderer.setClearColor(0, 0);
-    const graphicsKey = "sever.graphics.mode";
+    const graphicsKey = "minus34.v1.graphics.mode";
     const handheld = document.documentElement.classList.contains("handheld");
     const displayModes = {
       native: { label: "Full HD", width: 1920 },
@@ -58734,10 +58734,10 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
       else if (saved === "auto") localStorage.setItem(graphicsKey, displayMode);
     } catch {
     }
-    const prefs = handheld ? "sever.mobile." : "sever.desktop.";
+    const prefs = handheld ? "minus34.v1.mobile." : "minus34.v1.desktop.", legacyPrefs = handheld ? "sever.mobile." : "sever.desktop.";
     const readPref = (name, fallback) => {
       try {
-        return localStorage.getItem(prefs + name) ?? fallback;
+        return localStorage.getItem(prefs + name) ?? localStorage.getItem(legacyPrefs + name) ?? fallback;
       } catch {
         return fallback;
       }
@@ -59643,7 +59643,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
     function inCarAudio(read, notify) {
       const studioMixer = false;
       const byId = (id) => document.getElementById(id);
-      const key = "sever2500.audio.";
+      const key = "minus34.v1.audio.";
       const saved = (k, d) => {
         try {
           return localStorage.getItem(key + k) ?? d;
@@ -61248,7 +61248,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         goCourse("#rally=" + crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0").toUpperCase());
       }, cameraRange = function(id, field, unit = "%", target = driverCamera) {
         const mirrors = target !== driverCamera;
-        const slider = get(id), value = get(id + "Value"), key = (mirrors ? "sever2500.mirrors." : "sever600.camera.") + field;
+        const slider = get(id), value = get(id + "Value"), key = (mirrors ? "minus34.v1.mirrors." : "minus34.v1.camera.") + field;
         const lo = +slider.min, hi = +slider.max, step = +slider.step, seat = !mirrors && unit !== "%";
         const percent = (n) => 100 * (n - lo) / (hi - lo) + "%";
         slider.value = slider.defaultValue;
@@ -62891,7 +62891,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const audioDrive = inCarAudio(() => ({ mode, car }), flash);
       let enteringRace = false;
       const raceLabel = () => unitText(routeLength / 1e3, "\u043A\u043C");
-      const recordKey = (distance = endless) => (distance ? "sever.rally.distance." : "sever" + routeLength + ".time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted);
+      const recordKey = (distance = endless) => (distance ? "minus34.v1.records.distance." : "minus34.v1.records.time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted);
       const stages = endless ? [] : [...bendNotes, [routeLength, routeLength, 0, 0, bendNotes.at(-1)[4]]];
       const tracker = [{}, {}, {}, {}], current = {}, older = {};
       const motionKeys = ["roadY", "roadPitch", "roadRoll", "poleAge", "polePower", "poleSide", "crashAge", "wakeAge", "crashSpeed", "crashSide", "x", "s", "body", "t", "ht", "headX", "headZ", "seatBack", "headLean", "strikeSide", "strikeUp", "strikeRoll", "strikePitch", "hitHeading", "rough", "distance", "speed", "bodyPitch", "bodyRoll", "roll", "look", "impact", "angle", "gripMotion", "hbReach", "hbLift", "leftGrip", "leftHold", "u", "v", "rpm", "sprayL", "sprayR", "beta", "yawRate", "ax", "az"];
@@ -63018,7 +63018,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (e.target === get("audioPanel")) pause();
       };
       const speedStart = get("speedStart"), speedEnd = get("speedEnd"), speedFocal = get("speedFocal"), speedPreview = get("speedPreview");
-      const speedFields = [speedStart, speedEnd, speedFocal], speedStore = "sever2500.camera.";
+      const speedFields = [speedStart, speedEnd, speedFocal], speedStore = "minus34.v1.camera.";
       const mmText = (n) => unitText(Number(n.toFixed(1)), "\u043C\u043C");
       try {
         speedLens.enabled = localStorage.getItem(speedStore + "speedEnabled") !== "0";
@@ -63713,14 +63713,14 @@ dialog.wide{width:min(948px,96vw)}
     };
     const read = (k, d) => {
       try {
-        return localStorage.getItem("mvh." + k) ?? d;
+        return localStorage.getItem("minus34.v1.mvh." + k) ?? d;
       } catch {
         return d;
       }
     };
     const save = (k, v) => {
       try {
-        localStorage.setItem("mvh." + k, v);
+        localStorage.setItem("minus34.v1.mvh." + k, v);
       } catch {
       }
     };
@@ -63979,7 +63979,7 @@ dialog.wide{width:min(948px,96vw)}
         if (lights[i].className !== c) lights[i].className = c;
       }
     }
-    const slots = [], presetKey = "mvh.sound.driver.v1";
+    const slots = [], presetKey = "minus34.v1.mvh.sound.driver.v1";
     let saved = null;
     function slider(id, title2, lower, upper, step2, format, vertical, help) {
       const row = document.createElement("label"), name = document.createElement("span"), range = document.createElement("input"), out = document.createElement("output");
@@ -64038,7 +64038,7 @@ dialog.wide{width:min(948px,96vw)}
       hint.textContent = message || t(unprocessed ? "original" : mine ? "active" : !saved && base ? "live" : "keep");
     }
     try {
-      const candidate = JSON.parse(localStorage.getItem(presetKey));
+      const candidate = JSON.parse(localStorage.getItem(presetKey) ?? localStorage.getItem("mvh.sound.driver.v1"));
       if (candidate) for (const id of ["sub", "rattle", "threshold"]) candidate[id] ??= factory[id];
       if (candidate && slots.every(({ id, lower, upper }) => Number.isFinite(candidate[id]) && candidate[id] >= lower && candidate[id] <= upper)) {
         saved = { ...candidate };
@@ -64628,6 +64628,33 @@ dialog.wide{width:min(948px,96vw)}
       }
     };
   })();
+  // Миграция storage на единый неймспейс minus34.v1.* (см. docs/storage-keys.md).
+  // Копирует отсутствующие новые ключи; старые остаются резервом. Порядок префиксов
+  // важен: sever2500.camera.* пишется раньше sever600.camera.* в общий minus34.v1.camera.*.
+  try {
+    const exact = { "sever.desktop.language": "minus34.v1.language", "sever.graphics.mode": "minus34.v1.graphics.mode" };
+    const prefixes = [
+      ["sever2500.audio.", "minus34.v1.audio."],
+      ["sever2500.camera.", "minus34.v1.camera."],
+      ["sever600.camera.", "minus34.v1.camera."],
+      ["sever2500.mirrors.", "minus34.v1.mirrors."],
+      ["sever2500.time.", "minus34.v1.records.time."],
+      ["sever.rally.distance.", "minus34.v1.records.distance."],
+      ["sever.desktop.", "minus34.v1.desktop."],
+      ["sever.mobile.", "minus34.v1.mobile."],
+      ["mvh.", "minus34.v1.mvh."]
+    ];
+    const names = [];
+    for (let i = 0; i < localStorage.length; i++) names.push(localStorage.key(i));
+    for (const key of names) {
+      let to = exact[key];
+      if (!to) {
+        const found = prefixes.find(([from]) => key.startsWith(from));
+        if (found) to = found[1] + key.slice(found[0].length);
+      }
+      if (to && localStorage.getItem(to) === null) localStorage.setItem(to, localStorage.getItem(key));
+    }
+  } catch { }
   mountDrive();
 })();
 </script></body></html>

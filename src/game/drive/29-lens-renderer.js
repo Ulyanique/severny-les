@@ -109,7 +109,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     renderer.setClearColor(0, 0);
-    const graphicsKey = "sever.graphics.mode";
+    const graphicsKey = "minus34.v1.graphics.mode";
     const handheld = document.documentElement.classList.contains("handheld");
     const displayModes = {
       native: { label: "Full HD", width: 1920 },
@@ -123,10 +123,10 @@
       else if (saved === "auto") localStorage.setItem(graphicsKey, displayMode);
     } catch {
     }
-    const prefs = handheld ? "sever.mobile." : "sever.desktop.";
+    const prefs = handheld ? "minus34.v1.mobile." : "minus34.v1.desktop.", legacyPrefs = handheld ? "sever.mobile." : "sever.desktop.";
     const readPref = (name, fallback) => {
       try {
-        return localStorage.getItem(prefs + name) ?? fallback;
+        return localStorage.getItem(prefs + name) ?? localStorage.getItem(legacyPrefs + name) ?? fallback;
       } catch {
         return fallback;
       }

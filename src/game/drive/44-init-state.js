@@ -54,7 +54,7 @@
       const audioDrive = inCarAudio(() => ({ mode, car }), flash);
       let enteringRace = false;
       const raceLabel = () => unitText(routeLength / 1e3, "\u043A\u043C");
-      const recordKey = (distance = endless) => (distance ? "sever.rally.distance." : "sever" + routeLength + ".time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted);
+      const recordKey = (distance = endless) => (distance ? "minus34.v1.records.distance." : "minus34.v1.records.time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted);
       const stages = endless ? [] : [...bendNotes, [routeLength, routeLength, 0, 0, bendNotes.at(-1)[4]]];
       const tracker = [{}, {}, {}, {}], current = {}, older = {};
       const motionKeys = ["roadY", "roadPitch", "roadRoll", "poleAge", "polePower", "poleSide", "crashAge", "wakeAge", "crashSpeed", "crashSide", "x", "s", "body", "t", "ht", "headX", "headZ", "seatBack", "headLean", "strikeSide", "strikeUp", "strikeRoll", "strikePitch", "hitHeading", "rough", "distance", "speed", "bodyPitch", "bodyRoll", "roll", "look", "impact", "angle", "gripMotion", "hbReach", "hbLift", "leftGrip", "leftHold", "u", "v", "rpm", "sprayL", "sprayR", "beta", "yawRate", "ax", "az"];

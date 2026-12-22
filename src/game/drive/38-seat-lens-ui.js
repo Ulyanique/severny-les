@@ -1,7 +1,7 @@
 // @module: UI посадки/линзы/зеркал (первую строку build.mjs срезает; исходник — legacy v93)
       }, cameraRange = function(id, field, unit = "%", target = driverCamera) {
         const mirrors = target !== driverCamera;
-        const slider = get(id), value = get(id + "Value"), key = (mirrors ? "sever2500.mirrors." : "sever600.camera.") + field;
+        const slider = get(id), value = get(id + "Value"), key = (mirrors ? "minus34.v1.mirrors." : "minus34.v1.camera.") + field;
         const lo = +slider.min, hi = +slider.max, step = +slider.step, seat = !mirrors && unit !== "%";
         const percent = (n) => 100 * (n - lo) / (hi - lo) + "%";
         slider.value = slider.defaultValue;

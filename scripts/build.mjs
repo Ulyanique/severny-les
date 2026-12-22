@@ -7,7 +7,7 @@
 //   порядок в списках ниже — часть контракта. См. docs/ANALYSIS.md.
 // - Бинарные ассеты (PCM, радио-текстуры, Pioneer CSS) подставляются по токенам
 //   __...__ внутри chunk'ов; звук салона — по токену %%SOUND_DATA_URI%% в шаблоне.
-// Итог на неизменённых модулях байт-в-байт равен legacy/minus-34-v93-original.html
+// Итог на неизменённых модулях байт-в-байт равен legacy/minus-34-baseline.html
 // (проверка: npm run check).
 import fs from 'node:fs';
 import path from 'node:path';

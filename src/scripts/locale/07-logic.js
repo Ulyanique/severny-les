@@ -7,7 +7,7 @@
   fr:['Français','FR','fr'],es:['Español','ES','es'],pt:['Português (Brasil)','PT','pt-BR'],
   ar:['العربية','عربي','ar'],ja:['日本語','日本語','ja'],zh:['简体中文','中文','zh-Hans']
  };
- const key='sever.desktop.language';
+ const key='minus34.v1.language', legacyKey='sever.desktop.language';
  const root=document.documentElement;
  function detect(){
    const list=[...(navigator.languages||[]),navigator.language];
@@ -19,7 +19,7 @@
  }
  let manual='',active='',decimal='.',words=Object.create(null);
  try{
-   const stored=localStorage.getItem(key);
+   const stored=localStorage.getItem(key) ?? localStorage.getItem(legacyKey);
    if(order.includes(stored))manual=stored;
  }catch{}
  function tr(key,...values){
@@ -43,7 +43,7 @@
  }
  function select(code){
    manual=order.includes(code)?code:'';
-   try{if(manual)localStorage.setItem(key,manual);else localStorage.removeItem(key)}catch{}
+   try{if(manual)localStorage.setItem(key,manual);else localStorage.removeItem(key);localStorage.removeItem(legacyKey)}catch{}
    apply();
  }
  apply();

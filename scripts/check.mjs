@@ -1,5 +1,5 @@
 // Проверки проекта (npm run check), без зависимостей:
-// 1) Сборка из модулей байт-в-байт равна замороженному оригиналу legacy/minus-34-v93-original.html.
+// 1) Сборка из модулей байт-в-байт равна замороженному оригиналу legacy/minus-34-baseline.html.
 //    Это главное доказательство, что порезка на модули не изменила поведение игры.
 // 2) Все скрипты сборки компилируются (node vm.Script) — синтаксис цел.
 // 3) В статичной разметке шаблона нет дублирующихся id.
@@ -16,9 +16,9 @@ const fail = (msg) => { failures++; console.error('FAIL', msg); };
 const ok = (msg) => console.log('ok  ', msg);
 
 const html = build();
-const original = fs.readFileSync('legacy/minus-34-v93-original.html', 'utf8');
+const original = fs.readFileSync('legacy/minus-34-baseline.html', 'utf8');
 if (html === original) {
-  ok(`сборка == legacy/minus-34-v93-original.html (${html.length} chars)`);
+  ok(`сборка == legacy/minus-34-baseline.html (${html.length} chars)`);
 } else {
   let i = 0;
   while (i < Math.min(html.length, original.length) && html[i] === original[i]) i++;

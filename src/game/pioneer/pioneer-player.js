@@ -189,14 +189,14 @@
     };
     const read = (k, d) => {
       try {
-        return localStorage.getItem("mvh." + k) ?? d;
+        return localStorage.getItem("minus34.v1.mvh." + k) ?? d;
       } catch {
         return d;
       }
     };
     const save = (k, v) => {
       try {
-        localStorage.setItem("mvh." + k, v);
+        localStorage.setItem("minus34.v1.mvh." + k, v);
       } catch {
       }
     };
@@ -455,7 +455,7 @@
         if (lights[i].className !== c) lights[i].className = c;
       }
     }
-    const slots = [], presetKey = "mvh.sound.driver.v1";
+    const slots = [], presetKey = "minus34.v1.mvh.sound.driver.v1";
     let saved = null;
     function slider(id, title2, lower, upper, step2, format, vertical, help) {
       const row = document.createElement("label"), name = document.createElement("span"), range = document.createElement("input"), out = document.createElement("output");
@@ -514,7 +514,7 @@
       hint.textContent = message || t(unprocessed ? "original" : mine ? "active" : !saved && base ? "live" : "keep");
     }
     try {
-      const candidate = JSON.parse(localStorage.getItem(presetKey));
+      const candidate = JSON.parse(localStorage.getItem(presetKey) ?? localStorage.getItem("mvh.sound.driver.v1"));
       if (candidate) for (const id of ["sub", "rattle", "threshold"]) candidate[id] ??= factory[id];
       if (candidate && slots.every(({ id, lower, upper }) => Number.isFinite(candidate[id]) && candidate[id] >= lower && candidate[id] <= upper)) {
         saved = { ...candidate };
