@@ -46662,6 +46662,181 @@ three/build/three.module.js:
    *)
 */
 const {ACESFilmicToneMapping,AddEquation,AddOperation,AdditiveBlending,AgXToneMapping,AlphaFormat,AlwaysCompare,AlwaysDepth,ArrayCamera,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,ByteType,CineonToneMapping,ClampToEdgeWrapping,Color,ColorManagement,ConstantAlphaFactor,ConstantColorFactor,CubeCamera,CubeDepthTexture,CubeReflectionMapping,CubeRefractionMapping,CubeTexture,CullFaceBack,CullFaceFront,CullFaceNone,CustomBlending,CustomToneMapping,Data3DTexture,DataArrayTexture,DataTexture,DepthFormat,DepthStencilFormat,DepthTexture,DoubleSide,DstAlphaFactor,DstColorFactor,EqualCompare,EqualDepth,EquirectangularReflectionMapping,EquirectangularRefractionMapping,EventDispatcher,ExternalTexture,Float32BufferAttribute,FloatType,FrontSide,Frustum,FrustumArray,GLSL3,GreaterCompare,GreaterDepth,GreaterEqualCompare,GreaterEqualDepth,HalfFloatType,IntType,Layers,LessCompare,LessDepth,LessEqualCompare,LessEqualDepth,LinearFilter,LinearMipmapLinearFilter,LinearMipmapNearestFilter,LinearSRGBColorSpace,LinearToneMapping,LinearTransfer,Matrix3,Matrix4,MaxEquation,Mesh,MeshDepthMaterial,MeshDistanceMaterial,MinEquation,MirroredRepeatWrapping,MixOperation,MultiplyBlending,MultiplyOperation,NearestFilter,NearestMipmapLinearFilter,NearestMipmapNearestFilter,NeutralToneMapping,NeverCompare,NeverDepth,NoBlending,NoColorSpace,NoToneMapping,NormalBlending,NotEqualCompare,NotEqualDepth,ObjectSpaceNormalMap,OneFactor,OneMinusConstantAlphaFactor,OneMinusConstantColorFactor,OneMinusDstAlphaFactor,OneMinusDstColorFactor,OneMinusSrcAlphaFactor,OneMinusSrcColorFactor,OrthographicCamera,PCFShadowMap,PCFSoftShadowMap,PMREMGenerator,PerspectiveCamera,Plane,PlaneGeometry,R11_EAC_Format,RED_GREEN_RGTC2_Format,RED_RGTC1_Format,REVISION,RG11_EAC_Format,RGBAFormat,RGBAIntegerFormat,RGBA_ASTC_10x10_Format,RGBA_ASTC_10x5_Format,RGBA_ASTC_10x6_Format,RGBA_ASTC_10x8_Format,RGBA_ASTC_12x10_Format,RGBA_ASTC_12x12_Format,RGBA_ASTC_4x4_Format,RGBA_ASTC_5x4_Format,RGBA_ASTC_5x5_Format,RGBA_ASTC_6x5_Format,RGBA_ASTC_6x6_Format,RGBA_ASTC_8x5_Format,RGBA_ASTC_8x6_Format,RGBA_ASTC_8x8_Format,RGBA_BPTC_Format,RGBA_ETC2_EAC_Format,RGBA_PVRTC_2BPPV1_Format,RGBA_PVRTC_4BPPV1_Format,RGBA_S3TC_DXT1_Format,RGBA_S3TC_DXT3_Format,RGBA_S3TC_DXT5_Format,RGBFormat,RGB_BPTC_SIGNED_Format,RGB_BPTC_UNSIGNED_Format,RGB_ETC1_Format,RGB_ETC2_Format,RGB_PVRTC_2BPPV1_Format,RGB_PVRTC_4BPPV1_Format,RGB_S3TC_DXT1_Format,RGFormat,RGIntegerFormat,RawShaderMaterial,RedFormat,RedIntegerFormat,ReinhardToneMapping,RepeatWrapping,ReverseSubtractEquation,SIGNED_R11_EAC_Format,SIGNED_RED_GREEN_RGTC2_Format,SIGNED_RED_RGTC1_Format,SIGNED_RG11_EAC_Format,SRGBColorSpace,SRGBTransfer,ShaderChunk,ShaderLib,ShaderMaterial,ShortType,SrcAlphaFactor,SrcAlphaSaturateFactor,SrcColorFactor,SubtractEquation,SubtractiveBlending,TangentSpaceNormalMap,Texture,Uint16BufferAttribute,Uint32BufferAttribute,UniformsLib,UniformsUtils,UnsignedByteType,UnsignedInt101111Type,UnsignedInt248Type,UnsignedInt5999Type,UnsignedIntType,UnsignedShort4444Type,UnsignedShort5551Type,UnsignedShortType,VSMShadowMap,Vector2,Vector3,Vector4,WebGLCoordinateSystem,WebGLCubeRenderTarget,WebGLRenderTarget,WebGLRenderer,WebGLUtils,WebXRController,ZeroFactor,createCanvasElement,error,log,warn,warnOnce,RoundedBoxGeometry} = three_module_exports;
+var route_geometry_module = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/modules/route-geometry.mjs
+  var route_geometry_exports = {};
+  __export(route_geometry_exports, {
+    BEND_SPEEDS: () => BEND_SPEEDS,
+    HIGH_POINTS: () => HIGH_POINTS,
+    ROUTE_BENDS: () => ROUTE_BENDS,
+    createRouteGeometry: () => createRouteGeometry
+  });
+  var ROUTE_BENDS = [
+    [34, 108, 0.3],
+    [120, 232, -0.31],
+    [252, 322, 0.315],
+    [343, 410, -0.335],
+    [438, 532, 0.038],
+    [544, 588, 0],
+    [634, 752, -0.255],
+    [795, 892, 0.334],
+    [903, 973, -0.267],
+    [987, 1059, 0.346],
+    [1127, 1244, -0.17],
+    [1260, 1328, -0.33],
+    [1346, 1447, 0.266],
+    [1512, 1614, -0.345],
+    [1631, 1690, 0.216],
+    [1710, 1778, -0.19],
+    [1804, 1920, 0.356],
+    [1929, 2028, -0.28],
+    [2052, 2118, 0.32],
+    [2152, 2246, -0.39],
+    [2272, 2360, 0]
+  ];
+  var BEND_SPEEDS = [80, 72, 58, 55, 77, 92, 95, 70, 58, 58, 80, 87, 68, 70, 55, 68, 76, 65, 56, 60, 78];
+  var HIGH_POINTS = [
+    [100, 0],
+    [268, 8.2],
+    [459, -2.1],
+    [736, 13.3],
+    [998, -1.7],
+    [1232, 11],
+    [1511, -5.7],
+    [1749, 8.2],
+    [1965, -3.6],
+    [2227, 12.4],
+    [2445, 1.3]
+  ];
+  function createRouteGeometry(deps) {
+    const { sin, cos, tan, abs, sqrt, PI, min, max, mix } = deps.math;
+    const rally = deps.rally;
+    const isEndless = deps.isEndless;
+    const routeLength = deps.routeLength ?? 2500;
+    function roadSlope(s) {
+      if (isEndless()) return rally().x(s, true);
+      let prev = 0;
+      for (const [a, b, k] of ROUTE_BENDS) {
+        if (s <= a) return prev;
+        if (s < b) return prev + (k - prev) * (0.5 - 0.5 * cos(PI * (s - a) / (b - a)));
+        prev = k;
+      }
+      return prev;
+    }
+    function roadX(s) {
+      if (isEndless()) return rally().x(s);
+      let x = -6, prev = 0;
+      for (const [a, b, k] of ROUTE_BENDS) {
+        if (s <= a) break;
+        const length = b - a, u2 = min(1, (s - a) / length);
+        x += (k - prev) * (0.5 * length * (u2 - sin(PI * u2) / PI) + max(0, s - b));
+        prev = k;
+      }
+      return x;
+    }
+    function contour(t) {
+      return t * t * t * (10 + t * (6 * t - 15));
+    }
+    function profileAt(s, grade) {
+      if (isEndless()) return rally().profile(s, grade);
+      let [a, y] = HIGH_POINTS[0];
+      if (s <= a) return grade ? 0 : y;
+      for (let i = 1; i < HIGH_POINTS.length; i++) {
+        const [b, z] = HIGH_POINTS[i];
+        if (s < b) {
+          const t = (s - a) / (b - a);
+          return grade ? (z - y) * 30 * t * t * (1 - t) * (1 - t) / (b - a) : mix(y, z, contour(t));
+        }
+        a = b;
+        y = z;
+      }
+      return grade ? 0 : y;
+    }
+    function roadElevation(s) {
+      return profileAt(s, false);
+    }
+    const bankedTurns = [[3, 4.6], [4, 3.2], [8, 5.2], [10, 5.7], [11, 4.1], [15, 5.4], [18, 3.5], [19, 5.6], [20, 4]].map(([n, deg]) => {
+      const [a, b, k] = ROUTE_BENDS[n - 1], prev = ROUTE_BENDS[n - 2]?.[2] || 0;
+      return [a - (n === 4 ? 6 : 11), b + (n === 3 ? 6 : 10), -Math.sign(k - prev) * tan(deg * PI / 180)];
+    });
+    function roadTilt(s) {
+      const k = roadSlope(s), d = 1 + k * k;
+      let tilt2 = profileAt(s, true) * k / d;
+      if (isEndless()) return tilt2 + rally().bank(s) / sqrt(d);
+      for (const [a, b, slope] of bankedTurns) {
+        if (s <= a) break;
+        if (s < b) {
+          const t = (s - a) / (b - a);
+          tilt2 += slope * contour(min(1, t / 0.48, (1 - t) / 0.41)) / sqrt(d);
+          break;
+        }
+      }
+      return tilt2;
+    }
+    function bankReach(off) {
+      const x = abs(off);
+      return x <= 8 ? off : Math.sign(off) * (8 + 4 * Math.tanh((x - 8) / 4));
+    }
+    function roadLevel(s, off = 0) {
+      return roadElevation(s) + bankReach(off) * roadTilt(s);
+    }
+    function roadAt(s, x) {
+      return roadLevel(s, x - roadX(s));
+    }
+    const stationLimit = routeLength + 192;
+    let routeTable = null;
+    function ensureTable() {
+      if (routeTable || isEndless()) return routeTable;
+      routeTable = new Float64Array(stationLimit * 4 + 1);
+      for (let i = 1; i < routeTable.length; i++) routeTable[i] = routeTable[i - 1] + Math.hypot(0.25, roadX(i * 0.25) - roadX((i - 1) * 0.25), roadElevation(i * 0.25) - roadElevation((i - 1) * 0.25));
+      return routeTable;
+    }
+    function trackDistance(s) {
+      if (isEndless()) return rally().dist(s);
+      if (s <= 0) return s;
+      ensureTable();
+      let i = Math.floor(s * 4);
+      if (i >= routeTable.length - 1) return routeTable[routeTable.length - 1] + s - stationLimit;
+      return mix(routeTable[i], routeTable[i + 1], 4 * s - i);
+    }
+    return {
+      roadSlope,
+      roadX,
+      contour,
+      profileAt,
+      roadElevation,
+      roadTilt,
+      bankReach,
+      roadLevel,
+      roadAt,
+      trackDistance,
+      routeBends: ROUTE_BENDS,
+      bendSpeeds: BEND_SPEEDS,
+      highPoints: HIGH_POINTS,
+      bankedTurns,
+      stationLimit
+    };
+  }
+  return __toCommonJS(route_geometry_exports);
+})();
   // <stdin>
   var countryNames = { "AD": "Andorra", "AE": "United Arab Emirates", "AF": "Afghanistan", "AG": "Antigua & Barbuda", "AI": "Anguilla", "AL": "Albania", "AM": "Armenia", "AO": "Angola", "AQ": "Antarctica", "AR": "Argentina", "AS": "Samoa (American)", "AT": "Austria", "AU": "Australia", "AW": "Aruba", "AX": "\xC5land Islands", "AZ": "Azerbaijan", "BA": "Bosnia & Herzegovina", "BB": "Barbados", "BD": "Bangladesh", "BE": "Belgium", "BF": "Burkina Faso", "BG": "Bulgaria", "BH": "Bahrain", "BI": "Burundi", "BJ": "Benin", "BL": "St Barthelemy", "BM": "Bermuda", "BN": "Brunei", "BO": "Bolivia", "BQ": "Caribbean NL", "BR": "Brazil", "BS": "Bahamas", "BT": "Bhutan", "BV": "Bouvet Island", "BW": "Botswana", "BY": "Belarus", "BZ": "Belize", "CA": "Canada", "CC": "Cocos (Keeling) Islands", "CD": "Congo (Dem. Rep.)", "CF": "Central African Rep.", "CG": "Congo (Rep.)", "CH": "Switzerland", "CI": "C\xF4te d\u2019Ivoire", "CK": "Cook Islands", "CL": "Chile", "CM": "Cameroon", "CN": "China", "CO": "Colombia", "CR": "Costa Rica", "CU": "Cuba", "CV": "Cape Verde", "CW": "Cura\xE7ao", "CX": "Christmas Island", "CY": "Cyprus", "CZ": "Czech Republic", "DE": "Germany", "DJ": "Djibouti", "DK": "Denmark", "DM": "Dominica", "DO": "Dominican Republic", "DZ": "Algeria", "EC": "Ecuador", "EE": "Estonia", "EG": "Egypt", "EH": "Western Sahara", "ER": "Eritrea", "ES": "Spain", "ET": "Ethiopia", "FI": "Finland", "FJ": "Fiji", "FK": "Falkland Islands", "FM": "Micronesia", "FO": "Faroe Islands", "FR": "France", "GA": "Gabon", "GB": "Britain (UK)", "GD": "Grenada", "GE": "Georgia", "GF": "French Guiana", "GG": "Guernsey", "GH": "Ghana", "GI": "Gibraltar", "GL": "Greenland", "GM": "Gambia", "GN": "Guinea", "GP": "Guadeloupe", "GQ": "Equatorial Guinea", "GR": "Greece", "GS": "South Georgia & the South Sandwich Islands", "GT": "Guatemala", "GU": "Guam", "GW": "Guinea-Bissau", "GY": "Guyana", "HK": "Hong Kong", "HM": "Heard Island & McDonald Islands", "HN": "Honduras", "HR": "Croatia", "HT": "Haiti", "HU": "Hungary", "ID": "Indonesia", "IE": "Ireland", "IL": "Israel", "IM": "Isle of Man", "IN": "India", "IO": "British Indian Ocean Territory", "IQ": "Iraq", "IR": "Iran", "IS": "Iceland", "IT": "Italy", "JE": "Jersey", "JM": "Jamaica", "JO": "Jordan", "JP": "Japan", "KE": "Kenya", "KG": "Kyrgyzstan", "KH": "Cambodia", "KI": "Kiribati", "KM": "Comoros", "KN": "St Kitts & Nevis", "KP": "Korea (North)", "KR": "Korea (South)", "KW": "Kuwait", "KY": "Cayman Islands", "KZ": "Kazakhstan", "LA": "Laos", "LB": "Lebanon", "LC": "St Lucia", "LI": "Liechtenstein", "LK": "Sri Lanka", "LR": "Liberia", "LS": "Lesotho", "LT": "Lithuania", "LU": "Luxembourg", "LV": "Latvia", "LY": "Libya", "MA": "Morocco", "MC": "Monaco", "MD": "Moldova", "ME": "Montenegro", "MF": "St Martin (French)", "MG": "Madagascar", "MH": "Marshall Islands", "MK": "North Macedonia", "ML": "Mali", "MM": "Myanmar (Burma)", "MN": "Mongolia", "MO": "Macau", "MP": "Northern Mariana Islands", "MQ": "Martinique", "MR": "Mauritania", "MS": "Montserrat", "MT": "Malta", "MU": "Mauritius", "MV": "Maldives", "MW": "Malawi", "MX": "Mexico", "MY": "Malaysia", "MZ": "Mozambique", "NA": "Namibia", "NC": "New Caledonia", "NE": "Niger", "NF": "Norfolk Island", "NG": "Nigeria", "NI": "Nicaragua", "NL": "Netherlands", "NO": "Norway", "NP": "Nepal", "NR": "Nauru", "NU": "Niue", "NZ": "New Zealand", "OM": "Oman", "PA": "Panama", "PE": "Peru", "PF": "French Polynesia", "PG": "Papua New Guinea", "PH": "Philippines", "PK": "Pakistan", "PL": "Poland", "PM": "St Pierre & Miquelon", "PN": "Pitcairn", "PR": "Puerto Rico", "PS": "Palestine", "PT": "Portugal", "PW": "Palau", "PY": "Paraguay", "QA": "Qatar", "RE": "R\xE9union", "RO": "Romania", "RS": "Serbia", "RU": "Russia", "RW": "Rwanda", "SA": "Saudi Arabia", "SB": "Solomon Islands", "SC": "Seychelles", "SD": "Sudan", "SE": "Sweden", "SG": "Singapore", "SH": "St Helena", "SI": "Slovenia", "SJ": "Svalbard & Jan Mayen", "SK": "Slovakia", "SL": "Sierra Leone", "SM": "San Marino", "SN": "Senegal", "SO": "Somalia", "SR": "Suriname", "SS": "South Sudan", "ST": "Sao Tome & Principe", "SV": "El Salvador", "SX": "St Maarten (Dutch)", "SY": "Syria", "SZ": "Eswatini (Swaziland)", "TC": "Turks & Caicos Is", "TD": "Chad", "TF": "French S. Terr.", "TG": "Togo", "TH": "Thailand", "TJ": "Tajikistan", "TK": "Tokelau", "TL": "East Timor", "TM": "Turkmenistan", "TN": "Tunisia", "TO": "Tonga", "TR": "Turkey", "TT": "Trinidad & Tobago", "TV": "Tuvalu", "TW": "Taiwan", "TZ": "Tanzania", "UA": "Ukraine", "UG": "Uganda", "UM": "US minor outlying islands", "US": "United States", "UY": "Uruguay", "UZ": "Uzbekistan", "VA": "Vatican City", "VC": "St Vincent", "VE": "Venezuela", "VG": "Virgin Islands (UK)", "VI": "Virgin Islands (US)", "VN": "Vietnam", "VU": "Vanuatu", "WF": "Wallis & Futuna", "WS": "Samoa (western)", "YE": "Yemen", "YT": "Mayotte", "ZA": "South Africa", "ZM": "Zambia", "ZW": "Zimbabwe" };
   /*!
@@ -51833,123 +52008,13 @@ vec3 winterFog(vec3 c,vec3 p) {
 varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*winterLight(P,normalize(N)),P),1.);}` });
     let allLamps = [];
     const routeLength = 2500;
-    const routeBends = [
-      [34, 108, 0.3],
-      [120, 232, -0.31],
-      [252, 322, 0.315],
-      [343, 410, -0.335],
-      [438, 532, 0.038],
-      [544, 588, 0],
-      [634, 752, -0.255],
-      [795, 892, 0.334],
-      [903, 973, -0.267],
-      [987, 1059, 0.346],
-      [1127, 1244, -0.17],
-      [1260, 1328, -0.33],
-      [1346, 1447, 0.266],
-      [1512, 1614, -0.345],
-      [1631, 1690, 0.216],
-      [1710, 1778, -0.19],
-      [1804, 1920, 0.356],
-      [1929, 2028, -0.28],
-      [2052, 2118, 0.32],
-      [2152, 2246, -0.39],
-      [2272, 2360, 0]
-    ];
-    const bendSpeeds = [80, 72, 58, 55, 77, 92, 95, 70, 58, 58, 80, 87, 68, 70, 55, 68, 76, 65, 56, 60, 78];
-    function roadSlope(s) {
-      if (endless) return rally.x(s, true);
-      let prev = 0;
-      for (const [a, b, k] of routeBends) {
-        if (s <= a) return prev;
-        if (s < b) return prev + (k - prev) * (0.5 - 0.5 * cos(PI * (s - a) / (b - a)));
-        prev = k;
-      }
-      return prev;
-    }
-    function roadX(s) {
-      if (endless) return rally.x(s);
-      let x = -6, prev = 0;
-      for (const [a, b, k] of routeBends) {
-        if (s <= a) break;
-        const length = b - a, u2 = min(1, (s - a) / length);
-        x += (k - prev) * (0.5 * length * (u2 - sin(PI * u2) / PI) + max(0, s - b));
-        prev = k;
-      }
-      return x;
-    }
-    const highPoints = [
-      [100, 0],
-      [268, 8.2],
-      [459, -2.1],
-      [736, 13.3],
-      [998, -1.7],
-      [1232, 11],
-      [1511, -5.7],
-      [1749, 8.2],
-      [1965, -3.6],
-      [2227, 12.4],
-      [2445, 1.3]
-    ];
-    function contour(t) {
-      return t * t * t * (10 + t * (6 * t - 15));
-    }
-    function profileAt(s, grade) {
-      if (endless) return rally.profile(s, grade);
-      let [a, y] = highPoints[0];
-      if (s <= a) return grade ? 0 : y;
-      for (let i = 1; i < highPoints.length; i++) {
-        const [b, z] = highPoints[i];
-        if (s < b) {
-          const t = (s - a) / (b - a);
-          return grade ? (z - y) * 30 * t * t * (1 - t) * (1 - t) / (b - a) : mix(y, z, contour(t));
-        }
-        a = b;
-        y = z;
-      }
-      return grade ? 0 : y;
-    }
-    function roadElevation(s) {
-      return profileAt(s, false);
-    }
-    const bankedTurns = [[3, 4.6], [4, 3.2], [8, 5.2], [10, 5.7], [11, 4.1], [15, 5.4], [18, 3.5], [19, 5.6], [20, 4]].map(([n, deg]) => {
-      const [a, b, k] = routeBends[n - 1], prev = routeBends[n - 2]?.[2] || 0;
-      return [a - (n === 4 ? 6 : 11), b + (n === 3 ? 6 : 10), -Math.sign(k - prev) * Math.tan(deg * PI / 180)];
+    // Чистая геометрия трассы — ES-модуль src/modules/route-geometry.mjs (golden: scripts/golden-route.mjs).
+    const { roadSlope, roadX, contour, profileAt, roadElevation, roadTilt, bankReach, roadLevel, roadAt, trackDistance, routeBends, bendSpeeds, highPoints, bankedTurns, stationLimit } = route_geometry_module.createRouteGeometry({
+      math: { sin, cos, tan: Math.tan, abs, sqrt, PI, min, max, mix },
+      rally: () => rally,
+      isEndless: () => endless,
+      routeLength
     });
-    function roadTilt(s) {
-      const k = roadSlope(s), d = 1 + k * k;
-      let tilt2 = profileAt(s, true) * k / d;
-      if (endless) return tilt2 + rally.bank(s) / sqrt(d);
-      for (const [a, b, slope] of bankedTurns) {
-        if (s <= a) break;
-        if (s < b) {
-          const t = (s - a) / (b - a);
-          tilt2 += slope * contour(min(1, t / 0.48, (1 - t) / 0.41)) / sqrt(d);
-          break;
-        }
-      }
-      return tilt2;
-    }
-    function bankReach(off) {
-      const x = abs(off);
-      return x <= 8 ? off : Math.sign(off) * (8 + 4 * Math.tanh((x - 8) / 4));
-    }
-    function roadLevel(s, off = 0) {
-      return roadElevation(s) + bankReach(off) * roadTilt(s);
-    }
-    function roadAt(s, x) {
-      return roadLevel(s, x - roadX(s));
-    }
-    const stationLimit = routeLength + 192;
-    const routeTable = endless ? null : new Float64Array(stationLimit * 4 + 1);
-    if (!endless) for (let i = 1; i < routeTable.length; i++) routeTable[i] = routeTable[i - 1] + Math.hypot(0.25, roadX(i * 0.25) - roadX((i - 1) * 0.25), roadElevation(i * 0.25) - roadElevation((i - 1) * 0.25));
-    function trackDistance(s) {
-      if (endless) return rally.dist(s);
-      if (s <= 0) return s;
-      let i = Math.floor(s * 4);
-      if (i >= routeTable.length - 1) return routeTable[routeTable.length - 1] + s - stationLimit;
-      return mix(routeTable[i], routeTable[i + 1], 4 * s - i);
-    }
     const verges = endless ? [] : routeBends.map(([a, b, k], i) => {
       const prev = routeBends[i - 1]?.[2] ?? 0, mid = (k + prev) * 0.5;
       const radius = 2 * (b - a) * (1 + mid * mid) ** 1.5 / (PI * abs(k - prev));

@@ -12,7 +12,8 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
     "split": "node scripts/split-original.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test": "node scripts/golden-route.mjs"
   },
   "devDependencies": {
     "@sparticuz/chromium": "^158.0.1",

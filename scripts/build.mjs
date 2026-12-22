@@ -213,8 +213,25 @@ function vendorBundle() {
   return result.outputFiles[0].text + `const {${names.join(',')}} = three_module_exports;\n`;
 }
 
+// ES-модули из src/modules/: esbuild собирает каждый в IIFE с собственным именем;
+// игровой код получает API деструктуризацией фабрики на месте использования
+// (см. shim в 17-route-geometry.js). Первый модуль — route-geometry.
+function moduleBundle(file, globalName) {
+  const result = esbuild.buildSync({
+    entryPoints: [file],
+    bundle: true,
+    format: 'iife',
+    globalName,
+    platform: 'browser',
+    target: 'es2020',
+    write: false,
+    logLevel: 'silent',
+  });
+  return result.outputFiles[0].text;
+}
+
 export function assembleMainJs() {
-  let main = '(() => {\n' + vendorBundle() + assembleJs(MAIN_CHUNKS);
+  let main = '(() => {\n' + vendorBundle() + moduleBundle('src/modules/route-geometry.mjs', 'route_geometry_module') + assembleJs(MAIN_CHUNKS);
   for (const [token, file] of Object.entries(BINARY_TOKENS)) {
     main = substitute(main, token, fs.readFileSync(file).toString('base64'), file);
   }

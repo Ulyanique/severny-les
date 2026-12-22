@@ -1,123 +1,13 @@
 // @module: геометрия трассы: повороты, высоты, станции, поляны (первую строку build.mjs срезает; исходник — legacy v93)
     let allLamps = [];
     const routeLength = 2500;
-    const routeBends = [
-      [34, 108, 0.3],
-      [120, 232, -0.31],
-      [252, 322, 0.315],
-      [343, 410, -0.335],
-      [438, 532, 0.038],
-      [544, 588, 0],
-      [634, 752, -0.255],
-      [795, 892, 0.334],
-      [903, 973, -0.267],
-      [987, 1059, 0.346],
-      [1127, 1244, -0.17],
-      [1260, 1328, -0.33],
-      [1346, 1447, 0.266],
-      [1512, 1614, -0.345],
-      [1631, 1690, 0.216],
-      [1710, 1778, -0.19],
-      [1804, 1920, 0.356],
-      [1929, 2028, -0.28],
-      [2052, 2118, 0.32],
-      [2152, 2246, -0.39],
-      [2272, 2360, 0]
-    ];
-    const bendSpeeds = [80, 72, 58, 55, 77, 92, 95, 70, 58, 58, 80, 87, 68, 70, 55, 68, 76, 65, 56, 60, 78];
-    function roadSlope(s) {
-      if (endless) return rally.x(s, true);
-      let prev = 0;
-      for (const [a, b, k] of routeBends) {
-        if (s <= a) return prev;
-        if (s < b) return prev + (k - prev) * (0.5 - 0.5 * cos(PI * (s - a) / (b - a)));
-        prev = k;
-      }
-      return prev;
-    }
-    function roadX(s) {
-      if (endless) return rally.x(s);
-      let x = -6, prev = 0;
-      for (const [a, b, k] of routeBends) {
-        if (s <= a) break;
-        const length = b - a, u2 = min(1, (s - a) / length);
-        x += (k - prev) * (0.5 * length * (u2 - sin(PI * u2) / PI) + max(0, s - b));
-        prev = k;
-      }
-      return x;
-    }
-    const highPoints = [
-      [100, 0],
-      [268, 8.2],
-      [459, -2.1],
-      [736, 13.3],
-      [998, -1.7],
-      [1232, 11],
-      [1511, -5.7],
-      [1749, 8.2],
-      [1965, -3.6],
-      [2227, 12.4],
-      [2445, 1.3]
-    ];
-    function contour(t) {
-      return t * t * t * (10 + t * (6 * t - 15));
-    }
-    function profileAt(s, grade) {
-      if (endless) return rally.profile(s, grade);
-      let [a, y] = highPoints[0];
-      if (s <= a) return grade ? 0 : y;
-      for (let i = 1; i < highPoints.length; i++) {
-        const [b, z] = highPoints[i];
-        if (s < b) {
-          const t = (s - a) / (b - a);
-          return grade ? (z - y) * 30 * t * t * (1 - t) * (1 - t) / (b - a) : mix(y, z, contour(t));
-        }
-        a = b;
-        y = z;
-      }
-      return grade ? 0 : y;
-    }
-    function roadElevation(s) {
-      return profileAt(s, false);
-    }
-    const bankedTurns = [[3, 4.6], [4, 3.2], [8, 5.2], [10, 5.7], [11, 4.1], [15, 5.4], [18, 3.5], [19, 5.6], [20, 4]].map(([n, deg]) => {
-      const [a, b, k] = routeBends[n - 1], prev = routeBends[n - 2]?.[2] || 0;
-      return [a - (n === 4 ? 6 : 11), b + (n === 3 ? 6 : 10), -Math.sign(k - prev) * Math.tan(deg * PI / 180)];
+    // Чистая геометрия трассы — ES-модуль src/modules/route-geometry.mjs (golden: scripts/golden-route.mjs).
+    const { roadSlope, roadX, contour, profileAt, roadElevation, roadTilt, bankReach, roadLevel, roadAt, trackDistance, routeBends, bendSpeeds, highPoints, bankedTurns, stationLimit } = route_geometry_module.createRouteGeometry({
+      math: { sin, cos, tan: Math.tan, abs, sqrt, PI, min, max, mix },
+      rally: () => rally,
+      isEndless: () => endless,
+      routeLength
     });
-    function roadTilt(s) {
-      const k = roadSlope(s), d = 1 + k * k;
-      let tilt2 = profileAt(s, true) * k / d;
-      if (endless) return tilt2 + rally.bank(s) / sqrt(d);
-      for (const [a, b, slope] of bankedTurns) {
-        if (s <= a) break;
-        if (s < b) {
-          const t = (s - a) / (b - a);
-          tilt2 += slope * contour(min(1, t / 0.48, (1 - t) / 0.41)) / sqrt(d);
-          break;
-        }
-      }
-      return tilt2;
-    }
-    function bankReach(off) {
-      const x = abs(off);
-      return x <= 8 ? off : Math.sign(off) * (8 + 4 * Math.tanh((x - 8) / 4));
-    }
-    function roadLevel(s, off = 0) {
-      return roadElevation(s) + bankReach(off) * roadTilt(s);
-    }
-    function roadAt(s, x) {
-      return roadLevel(s, x - roadX(s));
-    }
-    const stationLimit = routeLength + 192;
-    const routeTable = endless ? null : new Float64Array(stationLimit * 4 + 1);
-    if (!endless) for (let i = 1; i < routeTable.length; i++) routeTable[i] = routeTable[i - 1] + Math.hypot(0.25, roadX(i * 0.25) - roadX((i - 1) * 0.25), roadElevation(i * 0.25) - roadElevation((i - 1) * 0.25));
-    function trackDistance(s) {
-      if (endless) return rally.dist(s);
-      if (s <= 0) return s;
-      let i = Math.floor(s * 4);
-      if (i >= routeTable.length - 1) return routeTable[routeTable.length - 1] + s - stationLimit;
-      return mix(routeTable[i], routeTable[i + 1], 4 * s - i);
-    }
     const verges = endless ? [] : routeBends.map(([a, b, k], i) => {
       const prev = routeBends[i - 1]?.[2] ?? 0, mid = (k + prev) * 0.5;
       const radius = 2 * (b - a) * (1 + mid * mid) ** 1.5 / (PI * abs(k - prev));

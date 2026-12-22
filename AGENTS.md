@@ -12,7 +12,7 @@ npm run dev        # dev-сервер 0.0.0.0:5173, пересборка по в
 npm run build      # сборка dist/index.html из src/ (нужны devDeps: three, esbuild)
 npm run check      # проверки: сборка == эталон legacy/, синтаксис, id, CSS-селекторы, файлы-сироты
 npm run smoke      # браузерный smoke-тест (playwright или Sparticuz, см. ниже)
-npm test           # node --test (юнит-тесты модулей, напр. геометрии трассы)
+npm test           # golden-тесты ES-модулей (scripts/golden-*.mjs, точная сверка с legacy)
 ```
 
 ## Headless-браузер: Chromium от Sparticuz
