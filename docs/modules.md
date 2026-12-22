@@ -15,6 +15,7 @@
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
 | `src/shaders/*.glsl` | — | 90 файлов: статические сегменты шейдеров, подставляются токенами `__GLSL_*__` (check сверяет пары токен↔файл) |
+| `src/modules/camera-math.mjs` | — | поза камеры водителя и импакт-позы (createCameraRig); golden `npm test` (scripts/golden-camera.mjs) |
 | `src/modules/marker-layout.mjs` | — | раскладка маркеров у поворотов: столбы-ориентиры, сдвиг 1.5м, сайты (createMarkerLayout); golden `npm test` (scripts/golden-layout.mjs) |
 | `src/modules/marker-motion.mjs` | — | моушн маркеров-делиниаторов: удар, полёт, ремап, чекпоинты (createMarkerMotion); golden `npm test` (scripts/golden-marker.mjs) |
 | `src/modules/lamp-placement.mjs` | — | расстановка фонарей/проводов трассы: хэш-шум, слоты, секции, плотность (createLampPlacement); golden `npm test` (scripts/golden-lamp.mjs) |
@@ -62,7 +63,7 @@
 | `src/game/drive/28-lantern-words.js` | 55632–56141 | слова-фонари вдоль трассы (3D-текст) |
 | `src/game/drive/28b-lantern-glyphs.js` | 56142–56219 | switch масок слов-фонарей; данные — `src/assets/lantern-glyphs.json`, build генерирует case-строки |
 | `src/game/drive/29-lens-renderer.js` | 56220–56456 | линза, рендерер, render targets и размер кадра |
-| `src/game/drive/30-camera.js` | 56457–56658 | поза камеры водителя и отрисовка кадра |
+| `src/game/drive/30-camera.js` | 56457–56658 | поза камеры водителя и отрисовка кадра; математика поз — `src/modules/camera-math.mjs` |
 | `src/game/drive/31-audio-synth.js` | 56659–57249 | кэши PCM + driveSoundState; DSP-слои — `src/modules/audio-dsp.mjs` |
 | `src/game/drive/32-cabin-audio.js` | 57250–57769 | сведение звука салона |
 | `src/game/drive/33-radio-movie-audio.js` | 57770–58069 | shim: таймлайн/стереомикс — `src/modules/movie-audio.mjs`, MP4-муксер — `src/modules/movie-mux.mjs` |

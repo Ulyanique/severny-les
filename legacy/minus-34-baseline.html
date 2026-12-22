@@ -54950,6 +54950,117 @@ var marker_layout_module = (() => {
   }
   return __toCommonJS(marker_layout_exports);
 })();
+var camera_math_module = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/modules/camera-math.mjs
+  var camera_math_exports = {};
+  __export(camera_math_exports, {
+    createCameraRig: () => createCameraRig
+  });
+  function createCameraRig(deps) {
+    const { sin, exp, abs, min, max, PI } = Math;
+    const { cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre, driverCamera, reducedMotion, smoothEdge, mix, driverAxisX, activeFocal, lookUp, userYaw, userRoll, inspectMirror, pioneerFocus } = deps;
+    function impactPose(st) {
+      const age = st.crashAge;
+      if (driverCamera.shake === 0) return;
+      if (!(age > 0)) {
+        if (st.polePower > 0) {
+          const t = st.poleAge, weight = st.polePower * min(1, driverCamera.shake) * (reducedMotion.matches ? 0.13 : 1);
+          const rebound = smoothEdge(0.35, 0.52, t) * (1 - smoothEdge(0.52, 0.72, t));
+          const reach2 = weight * (0.48 * smoothEdge(0, 0.14, t) * (1 - smoothEdge(0.14, 0.49, t)) - 0.045 * rebound);
+          const dip2 = weight * (0.46 * smoothEdge(0.015, 0.17, t) * (1 - smoothEdge(0.17, 0.53, t)) - 0.035 * rebound);
+          cam.position.z = mix(cam.position.z, -0.341, reach2);
+          cam.position.y = mix(cam.position.y, 0.978, dip2);
+          cam.position.x += 0.035 * reach2 * st.poleSide;
+          cam.rotation.set(
+            mix(cam.rotation.x, -0.44 + 0.16 * smoothEdge(17.5, 35, activeFocal()), dip2),
+            cam.rotation.y + 0.035 * reach2 * st.poleSide,
+            cam.rotation.z - 0.08 * dip2 * st.poleSide,
+            "YXZ"
+          );
+        }
+        return;
+      }
+      const severity = smoothEdge(70, 115, st.crashSpeed);
+      const side = st.crashSide;
+      const amount = min(1, driverCamera.shake) * (reducedMotion.matches ? 0.13 : 1);
+      const contact = 0.248 - 0.055 * severity;
+      const forward = smoothEdge(0, contact, age);
+      const dip = smoothEdge(0.032, contact + 0.045, age);
+      const hit = max(0, age - contact), rest = smoothEdge(0.24, 1.22, hit);
+      const recoil = st.recoverableHit ? 0 : (1 - exp(-hit * 18)) * exp(-hit * 3.1) * (1 + 0.25 * sin(20 * hit));
+      const wobble = st.recoverableHit ? 0 : sin(hit * 27) * exp(-9 * hit);
+      const reach = amount * forward, down = amount * dip;
+      const offset = 0.021 * side + 9e-3 * sin(2.2 * side + 0.7);
+      cam.position.x = mix(cam.position.x, driverAxisX + offset + 0.015 * side * rest, reach);
+      cam.position.y = mix(cam.position.y, 1.003 - 0.025 * severity - 0.027 * rest + 0.03 * recoil - 8e-3 * wobble, down);
+      cam.position.z = mix(cam.position.z, -0.326 - 0.015 * severity + 0.093 * recoil + (st.recoverableHit ? -5e-3 : 0.013) * rest, reach);
+      const narrow = smoothEdge(17.5, 35, activeFocal());
+      const nod = -0.416 - 0.044 * severity - 0.047 * rest + 0.168 * recoil - 0.058 * wobble + 0.175 * narrow;
+      cam.rotation.set(
+        mix(cam.rotation.x, nod, down),
+        mix(cam.rotation.y, 0.036 * side + 0.027 * rest, reach),
+        mix(cam.rotation.z, -0.105 * side - 0.065 * rest + 0.053 * side * wobble, down),
+        "YXZ"
+      );
+    }
+    function cameraPose(st) {
+      const motion = smoothEdge(0.2, 14, st.speed), distance = st.s;
+      const lean = driverCamera.lean * st.headLean, hit = driverCamera.shake;
+      const rough = motion * (85e-5 * sin(1.74 * distance) + 145e-5 * sin(distance * 0.81) + 32e-4 * sin(distance * 0.46) + 0.085 * st.rough);
+      cam.position.set(
+        driverAxisX + driverCamera.x * 0.01 + st.headX + 2e-3 * motion * sin(distance * 0.243) + 0.205 * lean + hit * st.strikeSide,
+        1.083 + driverCamera.y * 0.01 + rough - 0.102 * lean * lean + hit * st.strikeUp,
+        0.14 - driverCamera.forward * 0.01 + st.headZ + st.seatBack - 0.016 * abs(st.look) + hit * 0.26 * st.strikePitch
+      );
+      cam.rotation.set(
+        -0.139 + driverCamera.pitch * PI / 180 + lookUp() + rough * 0.94 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + hit * st.strikePitch,
+        st.look + userYaw() + hit * st.hitHeading,
+        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.61 + userRoll() - lean + hit * st.strikeRoll,
+        "YXZ"
+      );
+      if (st.titleShot) {
+        const f = st.titleShot;
+        cam.position.set(f.x, f.y + rough * 0.25, f.z);
+        cam.rotation.set(f.pitch + rough * 0.28, f.yaw, f.roll + rough * 0.12, "YXZ");
+      } else if (inspectMirror()) {
+        cam.position.set(driverAxisX + driverCamera.x * 0.01, 1.083 + driverCamera.y * 0.01, 0.14 - driverCamera.forward * 0.01);
+        const dx = (inspectMirror() < 0 ? -0.632 : 1.283) - cam.position.x;
+        const dz = 0.878 + cam.position.z;
+        const yaw = Math.atan2(-dx, dz) - (inspectMirror() < 0 ? 0.145 : 0.108);
+        cam.rotation.set(Math.atan2(1.04 - cam.position.y, Math.hypot(dx, dz)), yaw, 0, "YXZ");
+      } else if (pioneerFocus()) {
+        cam.position.set(0.191, 0.925, -0.108);
+        cam.rotation.set(-0.356, -0.174, 0, "YXZ");
+      } else impactPose(st);
+      bodyOrientation.setFromEuler(seatAxes.set(st.roadPitch + st.bodyPitch, -st.body, st.roadRoll + st.bodyRoll, "YXZ"));
+      wc.quaternion.multiplyQuaternions(bodyOrientation, cam.quaternion);
+      headOrigin.set(st.x, cockpitMassCentre.y + 0.217 + st.ht + st.roadY, -st.s);
+      wc.position.copy(cam.position).sub(cockpitMassCentre).applyQuaternion(bodyOrientation).add(headOrigin);
+      wc.updateMatrixWorld();
+      cam.updateMatrixWorld();
+    }
+    return { impactPose, cameraPose };
+  }
+  return __toCommonJS(camera_math_exports);
+})();
   // <stdin>
   var countryNames = { "AD": "Andorra", "AE": "United Arab Emirates", "AF": "Afghanistan", "AG": "Antigua & Barbuda", "AI": "Anguilla", "AL": "Albania", "AM": "Armenia", "AO": "Angola", "AQ": "Antarctica", "AR": "Argentina", "AS": "Samoa (American)", "AT": "Austria", "AU": "Australia", "AW": "Aruba", "AX": "\xC5land Islands", "AZ": "Azerbaijan", "BA": "Bosnia & Herzegovina", "BB": "Barbados", "BD": "Bangladesh", "BE": "Belgium", "BF": "Burkina Faso", "BG": "Bulgaria", "BH": "Bahrain", "BI": "Burundi", "BJ": "Benin", "BL": "St Barthelemy", "BM": "Bermuda", "BN": "Brunei", "BO": "Bolivia", "BQ": "Caribbean NL", "BR": "Brazil", "BS": "Bahamas", "BT": "Bhutan", "BV": "Bouvet Island", "BW": "Botswana", "BY": "Belarus", "BZ": "Belize", "CA": "Canada", "CC": "Cocos (Keeling) Islands", "CD": "Congo (Dem. Rep.)", "CF": "Central African Rep.", "CG": "Congo (Rep.)", "CH": "Switzerland", "CI": "C\xF4te d\u2019Ivoire", "CK": "Cook Islands", "CL": "Chile", "CM": "Cameroon", "CN": "China", "CO": "Colombia", "CR": "Costa Rica", "CU": "Cuba", "CV": "Cape Verde", "CW": "Cura\xE7ao", "CX": "Christmas Island", "CY": "Cyprus", "CZ": "Czech Republic", "DE": "Germany", "DJ": "Djibouti", "DK": "Denmark", "DM": "Dominica", "DO": "Dominican Republic", "DZ": "Algeria", "EC": "Ecuador", "EE": "Estonia", "EG": "Egypt", "EH": "Western Sahara", "ER": "Eritrea", "ES": "Spain", "ET": "Ethiopia", "FI": "Finland", "FJ": "Fiji", "FK": "Falkland Islands", "FM": "Micronesia", "FO": "Faroe Islands", "FR": "France", "GA": "Gabon", "GB": "Britain (UK)", "GD": "Grenada", "GE": "Georgia", "GF": "French Guiana", "GG": "Guernsey", "GH": "Ghana", "GI": "Gibraltar", "GL": "Greenland", "GM": "Gambia", "GN": "Guinea", "GP": "Guadeloupe", "GQ": "Equatorial Guinea", "GR": "Greece", "GS": "South Georgia & the South Sandwich Islands", "GT": "Guatemala", "GU": "Guam", "GW": "Guinea-Bissau", "GY": "Guyana", "HK": "Hong Kong", "HM": "Heard Island & McDonald Islands", "HN": "Honduras", "HR": "Croatia", "HT": "Haiti", "HU": "Hungary", "ID": "Indonesia", "IE": "Ireland", "IL": "Israel", "IM": "Isle of Man", "IN": "India", "IO": "British Indian Ocean Territory", "IQ": "Iraq", "IR": "Iran", "IS": "Iceland", "IT": "Italy", "JE": "Jersey", "JM": "Jamaica", "JO": "Jordan", "JP": "Japan", "KE": "Kenya", "KG": "Kyrgyzstan", "KH": "Cambodia", "KI": "Kiribati", "KM": "Comoros", "KN": "St Kitts & Nevis", "KP": "Korea (North)", "KR": "Korea (South)", "KW": "Kuwait", "KY": "Cayman Islands", "KZ": "Kazakhstan", "LA": "Laos", "LB": "Lebanon", "LC": "St Lucia", "LI": "Liechtenstein", "LK": "Sri Lanka", "LR": "Liberia", "LS": "Lesotho", "LT": "Lithuania", "LU": "Luxembourg", "LV": "Latvia", "LY": "Libya", "MA": "Morocco", "MC": "Monaco", "MD": "Moldova", "ME": "Montenegro", "MF": "St Martin (French)", "MG": "Madagascar", "MH": "Marshall Islands", "MK": "North Macedonia", "ML": "Mali", "MM": "Myanmar (Burma)", "MN": "Mongolia", "MO": "Macau", "MP": "Northern Mariana Islands", "MQ": "Martinique", "MR": "Mauritania", "MS": "Montserrat", "MT": "Malta", "MU": "Mauritius", "MV": "Maldives", "MW": "Malawi", "MX": "Mexico", "MY": "Malaysia", "MZ": "Mozambique", "NA": "Namibia", "NC": "New Caledonia", "NE": "Niger", "NF": "Norfolk Island", "NG": "Nigeria", "NI": "Nicaragua", "NL": "Netherlands", "NO": "Norway", "NP": "Nepal", "NR": "Nauru", "NU": "Niue", "NZ": "New Zealand", "OM": "Oman", "PA": "Panama", "PE": "Peru", "PF": "French Polynesia", "PG": "Papua New Guinea", "PH": "Philippines", "PK": "Pakistan", "PL": "Poland", "PM": "St Pierre & Miquelon", "PN": "Pitcairn", "PR": "Puerto Rico", "PS": "Palestine", "PT": "Portugal", "PW": "Palau", "PY": "Paraguay", "QA": "Qatar", "RE": "R\xE9union", "RO": "Romania", "RS": "Serbia", "RU": "Russia", "RW": "Rwanda", "SA": "Saudi Arabia", "SB": "Solomon Islands", "SC": "Seychelles", "SD": "Sudan", "SE": "Sweden", "SG": "Singapore", "SH": "St Helena", "SI": "Slovenia", "SJ": "Svalbard & Jan Mayen", "SK": "Slovakia", "SL": "Sierra Leone", "SM": "San Marino", "SN": "Senegal", "SO": "Somalia", "SR": "Suriname", "SS": "South Sudan", "ST": "Sao Tome & Principe", "SV": "El Salvador", "SX": "St Maarten (Dutch)", "SY": "Syria", "SZ": "Eswatini (Swaziland)", "TC": "Turks & Caicos Is", "TD": "Chad", "TF": "French S. Terr.", "TG": "Togo", "TH": "Thailand", "TJ": "Tajikistan", "TK": "Tokelau", "TL": "East Timor", "TM": "Turkmenistan", "TN": "Tunisia", "TO": "Tonga", "TR": "Turkey", "TT": "Trinidad & Tobago", "TV": "Tuvalu", "TW": "Taiwan", "TZ": "Tanzania", "UA": "Ukraine", "UG": "Uganda", "UM": "US minor outlying islands", "US": "United States", "UY": "Uruguay", "UZ": "Uzbekistan", "VA": "Vatican City", "VC": "St Vincent", "VE": "Venezuela", "VG": "Virgin Islands (UK)", "VI": "Virgin Islands (US)", "VN": "Vietnam", "VU": "Vanuatu", "WF": "Wallis & Futuna", "WS": "Samoa (western)", "YE": "Yemen", "YT": "Mayotte", "ZA": "South Africa", "ZM": "Zambia", "ZW": "Zimbabwe" };
   /*!
@@ -65437,86 +65548,19 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
     const bodyOrientation = new T.Quaternion(), seatAxes = new T.Euler(), localSeat = V();
     const tilt = V(), headOrigin = V();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function impactPose(st) {
-      const age = st.crashAge;
-      if (driverCamera.shake === 0) return;
-      if (!(age > 0)) {
-        if (st.polePower > 0) {
-          const t = st.poleAge, weight = st.polePower * min(1, driverCamera.shake) * (reducedMotion.matches ? 0.13 : 1);
-          const rebound = smoothEdge(0.35, 0.52, t) * (1 - smoothEdge(0.52, 0.72, t));
-          const reach2 = weight * (0.48 * smoothEdge(0, 0.14, t) * (1 - smoothEdge(0.14, 0.49, t)) - 0.045 * rebound);
-          const dip2 = weight * (0.46 * smoothEdge(0.015, 0.17, t) * (1 - smoothEdge(0.17, 0.53, t)) - 0.035 * rebound);
-          cam.position.z = mix(cam.position.z, -0.341, reach2);
-          cam.position.y = mix(cam.position.y, 0.978, dip2);
-          cam.position.x += 0.035 * reach2 * st.poleSide;
-          cam.rotation.set(
-            mix(cam.rotation.x, -0.44 + 0.16 * smoothEdge(17.5, 35, activeFocal), dip2),
-            cam.rotation.y + 0.035 * reach2 * st.poleSide,
-            cam.rotation.z - 0.08 * dip2 * st.poleSide,
-            "YXZ"
-          );
-        }
-        return;
-      }
-      const severity = smoothEdge(70, 115, st.crashSpeed);
-      const side = st.crashSide;
-      const amount = min(1, driverCamera.shake) * (reducedMotion.matches ? 0.13 : 1);
-      const contact = 0.248 - 0.055 * severity;
-      const forward = smoothEdge(0, contact, age);
-      const dip = smoothEdge(0.032, contact + 0.045, age);
-      const hit = max(0, age - contact), rest = smoothEdge(0.24, 1.22, hit);
-      const recoil = st.recoverableHit ? 0 : (1 - exp(-hit * 18)) * exp(-hit * 3.1) * (1 + 0.25 * sin(20 * hit));
-      const wobble = st.recoverableHit ? 0 : sin(hit * 27) * exp(-9 * hit);
-      const reach = amount * forward, down = amount * dip;
-      const offset = 0.021 * side + 9e-3 * sin(2.2 * side + 0.7);
-      cam.position.x = mix(cam.position.x, driverAxisX + offset + 0.015 * side * rest, reach);
-      cam.position.y = mix(cam.position.y, 1.003 - 0.025 * severity - 0.027 * rest + 0.03 * recoil - 8e-3 * wobble, down);
-      cam.position.z = mix(cam.position.z, -0.326 - 0.015 * severity + 0.093 * recoil + (st.recoverableHit ? -5e-3 : 0.013) * rest, reach);
-      const narrow = smoothEdge(17.5, 35, activeFocal);
-      const nod = -0.416 - 0.044 * severity - 0.047 * rest + 0.168 * recoil - 0.058 * wobble + 0.175 * narrow;
-      cam.rotation.set(
-        mix(cam.rotation.x, nod, down),
-        mix(cam.rotation.y, 0.036 * side + 0.027 * rest, reach),
-        mix(cam.rotation.z, -0.105 * side - 0.065 * rest + 0.053 * side * wobble, down),
-        "YXZ"
-      );
-    }
-    function cameraPose(st) {
-      const motion = smoothEdge(0.2, 14, st.speed), distance = st.s;
-      const lean = driverCamera.lean * st.headLean, hit = driverCamera.shake;
-      const rough = motion * (85e-5 * sin(1.74 * distance) + 145e-5 * sin(distance * 0.81) + 32e-4 * sin(distance * 0.46) + 0.085 * st.rough);
-      cam.position.set(
-        driverAxisX + driverCamera.x * 0.01 + st.headX + 2e-3 * motion * sin(distance * 0.243) + 0.205 * lean + hit * st.strikeSide,
-        1.083 + driverCamera.y * 0.01 + rough - 0.102 * lean * lean + hit * st.strikeUp,
-        0.14 - driverCamera.forward * 0.01 + st.headZ + st.seatBack - 0.016 * abs(st.look) + hit * 0.26 * st.strikePitch
-      );
-      cam.rotation.set(
-        -0.139 + driverCamera.pitch * PI / 180 + lookUp + rough * 0.94 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + hit * st.strikePitch,
-        st.look + userYaw + hit * st.hitHeading,
-        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.61 + userRoll - lean + hit * st.strikeRoll,
-        "YXZ"
-      );
-      if (st.titleShot) {
-        const f = st.titleShot;
-        cam.position.set(f.x, f.y + rough * 0.25, f.z);
-        cam.rotation.set(f.pitch + rough * 0.28, f.yaw, f.roll + rough * 0.12, "YXZ");
-      } else if (inspectMirror) {
-        cam.position.set(driverAxisX + driverCamera.x * 0.01, 1.083 + driverCamera.y * 0.01, 0.14 - driverCamera.forward * 0.01);
-        const dx = (inspectMirror < 0 ? -0.632 : 1.283) - cam.position.x;
-        const dz = 0.878 + cam.position.z;
-        const yaw = Math.atan2(-dx, dz) - (inspectMirror < 0 ? 0.145 : 0.108);
-        cam.rotation.set(Math.atan2(1.04 - cam.position.y, Math.hypot(dx, dz)), yaw, 0, "YXZ");
-      } else if (window.pioneer.focus) {
-        cam.position.set(0.191, 0.925, -0.108);
-        cam.rotation.set(-0.356, -0.174, 0, "YXZ");
-      } else impactPose(st);
-      bodyOrientation.setFromEuler(seatAxes.set(st.roadPitch + st.bodyPitch, -st.body, st.roadRoll + st.bodyRoll, "YXZ"));
-      wc.quaternion.multiplyQuaternions(bodyOrientation, cam.quaternion);
-      headOrigin.set(st.x, cockpitMassCentre.y + 0.217 + st.ht + st.roadY, -st.s);
-      wc.position.copy(cam.position).sub(cockpitMassCentre).applyQuaternion(bodyOrientation).add(headOrigin);
-      wc.updateMatrixWorld();
-      cam.updateMatrixWorld();
-    }
+    // Поза камеры водителя/импактов — ES-модуль src/modules/camera-math.mjs (golden: scripts/golden-camera.mjs).
+    const cameraRig = camera_math_module.createCameraRig({
+      cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre,
+      driverCamera, reducedMotion, smoothEdge, mix, driverAxisX,
+      activeFocal: () => activeFocal,
+      lookUp: () => lookUp,
+      userYaw: () => userYaw,
+      userRoll: () => userRoll,
+      inspectMirror: () => inspectMirror,
+      pioneerFocus: () => window.pioneer.focus
+    });
+    const impactPose = cameraRig.impactPose;
+    const cameraPose = cameraRig.cameraPose;
     const skyBase = new T.Color(), sortedLights = [];
     const darkLampSlots = Array.from({ length: 6 }, (_, i) => new T.Vector4(0, 4096, 4096 + 32 * i, -1));
     const curvedMaterials = /* @__PURE__ */ new Set();
