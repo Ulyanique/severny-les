@@ -32,23 +32,7 @@
       snowCentre = centre;
       snowProfile.needsUpdate = true;
     }
-    const snowTerrainGLSL = `
- uniform highp sampler2D centreline;
- vec4 snowPath(float s){
-   int i=int(floor(s))+128;
-   int n=textureSize(centreline,0).y*1024;
-   int ia=(i+n)%n,ib=(ia+1)%n;
-   vec4 a=texelFetch(centreline,ivec2(ia%1024,ia/1024),0);
-   vec4 b=texelFetch(centreline,ivec2(ib%1024,ib/1024),0);
-   return mix(a,b,fract(s));
- }
- float snowBase(vec2 xz){
-   vec4 row=snowPath(-xz.y);
-   float off=xz.x-row.x;
-   if(abs(off)>8.)off=sign(off)*(8.+4.*tanh((abs(off)-8.)*.25));
-   return row.y+row.z*off;
- }
-`;
+    const snowTerrainGLSL = `__GLSL_SNOW_TERRAIN_GLSL__`;
     function powderFlow(T2, roadX2, halfWidth) {
       let state = 34815721;
       const rand = () => (state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 4294967296;
@@ -111,60 +95,8 @@
         depthWrite: false,
         vertexShader: `
    uniform float windTime,windOrigin,windCentre,widening,wideCentre,halfSpan;
-   ${snowTerrainGLSL}
-   attribute vec4 initial,transport,shape,mixing;
-   varying vec2 offset;
-   varying vec4 layers;
-   void main(){
-     float tau=mod(windTime+initial.w,initial.z);
-     float phase=tau/initial.z;
-     float eddy=transport.w;
-     float life=smoothstep(.00,.155,phase)*(1.-smoothstep(.59,1.,phase));
-     // Parcels pick up speed off the bank, spiral, then spread and settle.
-     float age=tau-.18*(1.-exp(-tau*5.56));
-     float wave=2.66*tau+eddy+.28*sin(1.5*windTime+initial.y*.17);
-     float wind=age*(1.+.065*sin(.85*windTime+.22*initial.y));
-     float x=initial.x+transport.x*wind+transport.z*age*age*.58
-           +.33*(sin(wave)-sin(eddy))+.087*sin(mixing.x+6.*tau)*life;
-     float src=initial.y;
-     ${endless ? "src+=1024.*floor((windOrigin-src+512.)/1024.);" : ""}
-     float s=src+transport.y*wind+.42*(cos(wave*.74)-cos(eddy*.74));
-     float extra=0.;
-     if(widening!=0.){
-       float delta=s-wideCentre;
-       float w=clamp((halfSpan-abs(delta)-(delta<0.?26.:8.))/48.,0.,1.);
-       extra=widening*w*w*w*(10.+w*(6.*w-15.));
-       x*=1.+extra/4.86;
-     }
-     if(s<windOrigin-1.8||s>windOrigin+81.8||abs(x)>${(halfWidth + 0.42).toFixed(2)}+extra||life<.0005){
-       gl_Position=vec4(3.,3.,1.,1.);layers=vec4(0.);offset=vec2(0.);return;
-     }
-     float lift=shape.z*sin(3.14159265*phase)*(.77+.27*cos(wave*1.41));
-     float h=.025+lift+.043*life*sin(5.7*tau+mixing.x);
-     // A shallow vertical gust catches the faster particles. Older snow
-     // loses speed to neighbouring air and its edges diffuse.
-     vec4 row=snowPath(s);
-     vec2 tangent=normalize(vec2(transport.x+1.1*cos(wave)+transport.z*age+
-               transport.y*row.w+mixing.z,transport.y));
-     vec2 normal=vec2(-tangent.y,tangent.x);
-     float stretch=.72+.68*phase;
-     vec2 pos=vec2(row.x+x,s)+tangent*position.x*shape.y*stretch+
-                                      normal*position.y*shape.x*(.78+1.20*phase);
-     offset=position.xy;
-     float spread=(.062+.057*phase)*mixing.y;
-     vec4 delta=(vec4(.04,.14,.27,.43)-h)/spread;
-     float feed=life*shape.w*(1.-smoothstep(${(halfWidth - 0.41).toFixed(2)},${(halfWidth + 0.27).toFixed(2)},abs(x)-extra));
-     layers=1.94*feed*exp(-delta*delta)/(1.+.82*phase);
-     gl_Position=vec4((pos.x-windCentre)/27.2,(pos.y-windOrigin)*.025-1.,0.,1.);
-   }`,
-        fragmentShader: `
-    varying vec4 layers;
-    varying vec2 offset;
-    void main(){
-     float r=dot(offset,offset);
-     float q=max(0.,1.-r);
-     gl_FragColor=layers*(q*q*q);
-    }`
+   ${snowTerrainGLSL}__GLSL_08_SNOW_TERRAIN_VERT_1__${endless ? "src+=1024.*floor((windOrigin-src+512.)/1024.);" : ""}__GLSL_08_SNOW_TERRAIN_VERT_2__${(halfWidth + 0.42).toFixed(2)}__GLSL_08_SNOW_TERRAIN_VERT_3__${(halfWidth - 0.41).toFixed(2)},${(halfWidth + 0.27).toFixed(2)}__GLSL_08_SNOW_TERRAIN_VERT_4__`,
+        fragmentShader: `__GLSL_08_SNOW_TERRAIN_FRAG__`
       });
       const plane = new T2.PlaneGeometry(2, 2);
       for (let i = 0; i < spans.length; i++) {
@@ -196,48 +128,10 @@
         }
       };
     }
-    const layerDensity = `
- uniform sampler2D powderGrid;
- uniform float windOrigin,windCentre;
- varying vec3 driftSection;
- float driftHeight(float t){
-   return driftSection.x+t*(driftSection.y+t*driftSection.z);
- }
- float suspension(vec2 xz,float height){
-   vec4 layer=texture2D(powderGrid,vec2(.5+(xz.x-windCentre)/54.4,(-xz.y-windOrigin)/80.));
-   vec4 h=(height-vec4(.04,.14,.27,.43))/vec4(.077,.086,.102,.115);
-   return dot(layer,exp2(-1.29*h*h));
- }
-`;
+    const layerDensity = `__GLSL_LAYER_DENSITY__`;
     const driftingShadow = `
  ${layerDensity}
- ${snowTerrainGLSL}
- varying float beamTransmission;
- uniform vec3 car,aim;
- float underWind(vec3 p,float across){
-   vec3 path=car-p;float d=length(path);
-   driftSection=vec3(1.,0.,0.);
-   if(d>66.||abs(across)>22.)return 1.;
-   // Fit the height above the banked road over the first 22 m towards
-   // the eye. The fragment loop reuses this curve for all twelve samples.
-   vec3 delta=cameraPosition-p;
-   float fraction=min(1.,22./max(.001,length(delta)));
-   vec3 v=delta*fraction;
-   float a=p.y-snowBase(p.xz);
-   float b=p.y+.5*v.y-snowBase(p.xz+.5*v.xz);
-   float c=p.y+v.y-snowBase(p.xz+v.xz);
-   float bend=2.*(a-2.*b+c);
-   driftSection=vec3(a,c-a-bend,bend);
-   if(abs(across)>6.75||d>52.||dot(-path,aim)<2.||a>.59)return 1.;
-   // Headlamps sit below the driver's eye. Sample their ray at the
-   // corresponding distances along the same local terrain profile.
-   float dy=car.y-cameraPosition.y;
-   float shade=suspension(mix(p.xz,car.xz,.095),driftHeight(.095/fraction)+.095*dy)
-        +.87*suspension(mix(p.xz,car.xz,.26),driftHeight(.26/fraction)+.26*dy)
-        +.53*suspension(mix(p.xz,car.xz,.41),driftHeight(.41/fraction)+.41*dy);
-   return exp(-.47*shade*smoothstep(3.5,7.,d));
- }
-`;
+ ${snowTerrainGLSL}__GLSL_DRIFTING_SHADOW_1__`;
     const groundWind = `
  ${layerDensity}
  vec3 driftOverRoad(vec3 surface,vec3 end){

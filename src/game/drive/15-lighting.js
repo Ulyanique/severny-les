@@ -48,20 +48,7 @@
       map.needsUpdate = true;
       return map;
     }
-    const LOW_BEAM = `
- uniform highp sampler2D beamMap;
- float lampPair(vec3 d){
-   float f=dot(aim,d);
-   if(f<=.35)return 0.;
-   float inv=1./max(1.7,f-.96);
-   float x=dot(cross(aim,beamUp),d);
-   float y=(dot(beamUp,d)+.19)*inv+.64;
-   vec2 left=vec2(.5+((x+.67)*inv+.035)/2.6,y);
-   vec2 right=vec2(.5+((x-.67)*inv-.057)/2.6,y-.002);
-   float power=.49*textureLod(beamMap,left,0.).r+.51*textureLod(beamMap,right,0.).r;
-   return power*smoothstep(.35,2.4,f);
- }
-`;
+    const LOW_BEAM = `__GLSL_LOW_BEAM__`;
     const roseLampColor = new T.Color(1, 0.56, 0.63);
     const lanternFirst = new T.Color(2.2, 0.445, 0.255), lanternLast = new T.Color(8.5, 8e-3, 4e-3);
     const lanternColors = Array.from({ length: 10 }, (_, i) => lanternFirst.clone().lerp(lanternLast, i / 9));
@@ -75,121 +62,13 @@ ${lastLantern ? ` vec3 streetHue(float kind){
    return kind>1.5?${lastLantern ? "streetHue(kind)" : "roseLamp"}*1.29:mix(vec3(.84,.888,.966),vec3(1.47,.69,.198),kind);
  }
 `;
-    const INSCRIPTION_LIGHT = lastLantern ? `
-uniform vec4 wordCenter,wordAxis;
-const vec3 wordHue=vec3(1.,.012,.024);
-vec3 lightFromWords(vec3 p,vec3 n,float air){
-  vec3 v=wordCenter.xyz-p;
-  float x=dot(v,wordAxis.xyz);
-  v-=wordAxis.xyz*clamp(x,-wordAxis.w,wordAxis.w);
-  float d2=dot(v,v)+.16*x*x;
-  float face=max(0.,dot(n,v)*inversesqrt(dot(v,v)+.09));
-  float k=(1.-smoothstep(54.,236.,d2))*mix(.09+.91*face,.88,air);
-  return wordHue*(wordCenter.w*k*16./(d2+6.5));
-}
-` : "";
+    const INSCRIPTION_LIGHT = lastLantern ? `__GLSL_15_LIGHTING_INC__` : "";
     const WORLD_LIGHT = `
 ${INSCRIPTION_LIGHT}
 ${WORLD_SHADOWS}
 ${STREET_LAMP_GLSL}
 uniform vec3 car,aim,beamUp;
-${LOW_BEAM}
-uniform vec4 lamps[6];
-uniform float skyGlow,clearing;
-vec3 winterLightingParts(vec3 p,vec3 n,float beamThrough,float air,out float directBeam) {
- vec3 d=p-car;
-
- float d2=max(dot(d,d),0.01);
- vec3 front=-d*inversesqrt(d2);
- float nd=clamp(dot(n,front),0.,1.);
- float head=lampPair(d);
- head*=beamThrough*min(1.3,350./d2)*mix(min(1.33,nd*11.),.876,air);
- if(head>.001) head*=headShadow(p,n);
- directBeam=head;
- vec3 light=head*vec3(1.,.84,.706);
- for(int i=0;i<6;i++) {
-   vec4 L=lamps[i];
-   if(L.w<0.)continue;
-   vec3 v=L.xyz-p;
-   float rad=dot(v,v)+.1;
-   if(rad>=1250.)continue;
-   float inv=inversesqrt(rad);
-   float vis=mix(clamp(dot(v*inv,n),.0,1.),.92,air);
-   float cone=smoothstep(-.05,.8,v.y*inv);
-   float k=(.35+.65*cone)*vis*60./(rad+5.)*(1.-smoothstep(230.,1250.,rad));
-   if(k>.001) k*=lampShadow(i,p,n);
-   light+=k*lampSurfaceColor(L.w);
- }
- ${lastLantern ? "if(wordCenter.w>0.)light+=lightFromWords(p,n,air);" : ""}
- return light;
-}
-vec3 winterIncident(vec3 p,vec3 n,float beamThrough,float air) {
- float beam;
- return winterLightingParts(p,n,beamThrough,air,beam);
-}
-vec3 winterLight(vec3 p,vec3 n){return winterIncident(p,n,1.,0.);}
-// Optical depth shared by the road, bulb and the scattered light.
-// The short final fade lies inside the geometry streaming range.
-uniform float fogLimit,airTime;
-uniform int fogSamples;
-uniform bool unshadowedMist;
-uniform vec4 cachedRay[6];
-${lampPathGLSL}
-float transmittance(float meters){
-  return exp(-meters*(.014+.005*skyGlow+.000053*meters))*
-     (1.-smoothstep(.765*fogLimit,fogLimit,meters));
-}
-vec3 fogAtLamp(int i,vec3 r,float endT){
- vec4 lamp=lamps[i];
- if(lamp.w<0. || (unshadowedMist && cachedRay[i].w<=0.))return vec3(0.);
- vec3 rel=unshadowedMist?cachedRay[i].xyz:lamp.xyz-cameraPosition;
- float along=dot(rel,r);
- const float radius=13.;
- if(along+radius<0. || along-radius>endT)return vec3(0.);
- vec3 h=rel-r*along;
- float h2=dot(h,h),dist=length(rel);
- if(h2>=radius*radius || dist>=fogLimit+(fogLimit>100.?${forwardLampExtra}.:0.))return vec3(0.);
- float span=sqrt(radius*radius-h2);
- float start=max(-along,-span),finish=min(span,endT-along);
- if(start>=finish)return vec3(0.);
- // Equiangular quadrature. Clipping the integration to the nearest
- // opaque surface leaves only the air between that surface and the eye.
- float b=sqrt(h2+.105);
- float lo=atan(start/b),hi=atan(finish/b);
- float integral=0.;
- int taps=fogSamples;
- for(int k=0;k<6;k++){
-   if(k>=taps)break;
-   float z=b*tan(mix(lo,hi,(float(k)+.5)/float(taps)));
-   vec3 toLamp=h-z*r;
-   float len2=dot(toLamp,toLamp);
-   float inv=inversesqrt(len2+.01);
-   float cone=smoothstep(-.12,.73,toLamp.y*inv);
-   float phase=1./(1.13+.62*z*inv);
-   float falloff=1.-smoothstep(20.,radius*radius,len2);
-   // Mobile integrates the glow in air without projecting a pole shadow.
-   // The road, car and boughs still sample the original surface shadows.
-   float lit=1.;
-   if(!unshadowedMist){
-    vec3 pos=lamp.xyz-toLamp;
-    vec4 q=lampClips[i]*vec4(pos,1.);
-    if(q.w>.30 && max(abs(q.x),abs(q.y))<q.w){
-     vec3 ndc=q.xyz/q.w;
-     vec4 rect=lampTiles[i];
-     vec2 uv=rect.xy+clamp(.5+.5*ndc.xy,vec2(.004),vec2(.996))*rect.zw;
-     float visibility=texture(winterDepth,vec3(uv,ndc.z*.5+.4998));
-     lit=mix(visibility,1.,smoothstep(.84,1.,max(abs(ndc.x),abs(ndc.y))));
-    }
-   }
-   integral+=lit*falloff*phase*(.40+.87*cone);
- }
- vec3 p=lamp.xyz-h;
- float density=1.+.115*sin(dot(p,vec3(.71,.91,.31))-.55*airTime)
-                   +.07*sin(dot(p,vec3(-1.3,1.08,.63))-.33*airTime);
- vec3 tint=lamp.w>1.5?${lastLantern ? "streetHue(lamp.w)" : "roseLamp"}*1.34:mix(vec3(.86,.917,1.),vec3(1.54,.67,.193),lamp.w);
- return tint*(.155*density*integral*(hi-lo)/(b*float(taps))*(unshadowedMist?cachedRay[i].w:transmittance(lampDistance(dist))));
-}
-${lastLantern ? `
+${LOW_BEAM}__GLSL_WORLD_LIGHT_1__${lastLantern ? "if(wordCenter.w>0.)light+=lightFromWords(p,n,air);" : ""}__GLSL_WORLD_LIGHT_2__${lampPathGLSL}__GLSL_WORLD_LIGHT_3__${forwardLampExtra}__GLSL_WORLD_LIGHT_4__${lastLantern ? "streetHue(lamp.w)" : "roseLamp"}__GLSL_WORLD_LIGHT_5__${lastLantern ? `
 // Integrate two overlapping ellipsoids of scattered light along the camera
 // ray. Clip each at the nearest opaque surface, including trunks and banks.
 vec3 mistAtWords(vec3 ray,float endT){
@@ -214,22 +93,7 @@ vec3 mistAtWords(vec3 ray,float endT){
  float core=peak*nearAir*farAir*(.28+.28*smoothstep(24.,66.,along));
  return wordHue*wordCenter.w*depth*pattern*(core+.123*halo*mist);
 }
-` : ""}
-vec3 winterFog(vec3 c,vec3 p) {
- vec3 ray=p-cameraPosition;
- float len=length(ray); vec3 r=ray/max(.001,len);
- float scatter=max(0.,dot(aim,r));
- vec3 haze=vec3(.028,.026,.023)*pow(scatter,34.)*(1.-exp(-len*.044));
- for(int i=0;i<6;i++)haze+=fogAtLamp(i,r,len);
- ${lastLantern ? "if(wordCenter.w>0.)haze+=mistAtWords(r,len);" : ""}
- // Converge to a single, almost black air colour on the trees, snow
- // and sky dome. The low mist dies away above the horizon. Keep the
- // lamp integral intact, including partial occlusion on nearby boughs.
- float through=transmittance(len);
- float low=1.-smoothstep(-.035,.225,r.y);
- vec3 air=vec3(.00020,.00029,.00044)+clearing*low*vec3(.00155,.00185,.00215);
- return c*through+haze+air*(1.-through);
-}`;
+` : ""}__GLSL_WORLD_LIGHT_6__${lastLantern ? "if(wordCenter.w>0.)haze+=mistAtWords(r,len);" : ""}__GLSL_WORLD_LIGHT_7__`;
     const lightUniforms = { beamMap: { value: reflectorMap() }, clearing: { value: 0 }, airTime: { value: 0 }, fogLimit: { value: 109 }, car: { value: V() }, aim: { value: V() }, beamUp: { value: V(0, 1, 0) }, lamps: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, skyGlow: { value: 1 } };
     if (lastLantern) {
       lightUniforms.lanternArc = lanternArc;

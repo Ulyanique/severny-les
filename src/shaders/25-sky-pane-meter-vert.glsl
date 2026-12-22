@@ -1,0 +1,1 @@
+varying vec3 cloud;void main(){ cloud=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);gl_Position.z=gl_Position.w;}

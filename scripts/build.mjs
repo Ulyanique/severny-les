@@ -181,6 +181,15 @@ const TEXT_TOKENS = {
   __PIONEER_CSS__: { file: 'src/styles/pioneer.css', stripHeader: 'css' },
 };
 
+// Шейдеры: каждый src/shaders/*.glsl подставляется токеном __GLSL_<BASENAME>__
+// внутрь template literal'ов чанков (raw-текст: итоговый бандл неизменен,
+// пока содержимое файлов не правили). Один файл = одно вхождение токена.
+const SHADER_TOKENS = {};
+for (const file of fs.readdirSync('src/shaders').filter((f) => f.endsWith('.glsl')).sort()) {
+  const token = '__GLSL_' + file.replace(/\.glsl$/, '').replace(/[^A-Za-z0-9]/g, '_').toUpperCase() + '__';
+  SHADER_TOKENS[token] = 'src/shaders/' + file;
+}
+
 function substitute(text, token, value, where) {
   const count = text.split(token).length - 1;
   if (count !== 1) throw new Error(`${where}: токен ${token} встречается ${count} раз(а), ожидался 1`);
@@ -234,6 +243,9 @@ export function assembleMainJs() {
   let main = '(() => {\n' + vendorBundle() + moduleBundle('src/modules/route-geometry.mjs', 'route_geometry_module') + moduleBundle('src/modules/car-physics.mjs', 'car_physics_module') + moduleBundle('src/modules/audio-dsp.mjs', 'audio_dsp_module') + assembleJs(MAIN_CHUNKS);
   for (const [token, file] of Object.entries(BINARY_TOKENS)) {
     main = substitute(main, token, fs.readFileSync(file).toString('base64'), file);
+  }
+  for (const [token, file] of Object.entries(SHADER_TOKENS)) {
+    main = substitute(main, token, read(file), file);
   }
   for (const [token, spec] of Object.entries(TEXT_TOKENS)) {
     let value = read(spec.file);

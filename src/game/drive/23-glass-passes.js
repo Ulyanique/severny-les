@@ -1,41 +1,7 @@
 // @module: проходы стекла: blur щёток, вода, плёнка (первую строку build.mjs срезает; исходник — legacy v93)
-    const bladeBlurGLSL = `
-uniform sampler2D sweepLeft,sweepRight;
-uniform vec4 sweepBoxL,sweepBoxR;
-uniform vec2 sweepExposure;
-uniform mat4 sweepProjection;
-vec4 integrateWiper(sampler2D layer,vec4 rect,vec2 pivot,float angle,vec2 uv,vec2 glass){
-  // Padded current bounds only. Do not fetch any glass or body colour.
-  if(rect.z<=0.||any(lessThan(uv,rect.xy-vec2(.029,.049)))||
-     any(greaterThan(uv,rect.xy+rect.zw+vec2(.029,.049))))return vec4(0.);
-  vec2 rel=glass-pivot;
-  if(dot(rel,rel)>${(Math.max(...blades.map((b) => b.rMax)) + 0.036) ** 2})return vec4(0.);
-  vec4 mid=sweepProjection*vec4(glass,${paneZ},1.);
-  vec4 tangent=sweepProjection*vec4(-rel.y,rel.x,0.,0.);
-  vec4 radial=sweepProjection*vec4(rel,0.,0.);
-  // Use the original ray as the centre sample to avoid subpixel phase drift.
-  // The actual sample coordinates are perspective-divided after rotation.
-  vec4 sum=vec4(0.);
-  for(int j=-5;j<=5;j++){
-    float a=angle*(float(j)/11.);
-    vec4 delta=sin(a)*tangent+(cos(a)-1.)*radial;
-    vec2 sampleUV=uv+(.5*delta.xy-(uv-.5)*delta.w)/max(.001,mid.w+delta.w);
-    vec2 q=(sampleUV-rect.xy)/rect.zw;
-    // The target has a clear transparent margin. The out-of-bounds test
-    // also covers a blade cropped by the side of the current view.
-    if(all(greaterThanEqual(q,vec2(0.)))&&all(lessThanEqual(q,vec2(1.))))
-      sum+=texture2D(layer,q);
-  }
-  return sum*(1./11.);
-}
-vec4 exposeWipers(vec4 cabinPixel,vec2 uv,vec2 glass){
-  if(abs(sweepExposure.x)<.000001||peek>.5||cabinPixel.a>=.999)return cabinPixel;
-  vec4 l=integrateWiper(sweepLeft,sweepBoxL,vec2(${blades[0].pivotX},${blades[0].pivotY}),sweepExposure.x,uv,glass);
-  vec4 r=integrateWiper(sweepRight,sweepBoxR,vec2(${blades[1].pivotX},${blades[1].pivotY}),sweepExposure.y,uv,glass);
-  // All three layers are premultiplied. The cabin always remains in front.
-  return cabinPixel+(1.-cabinPixel.a)*(l+(1.-l.a)*r);
-}
-`;
+    const bladeBlurGLSL = `__GLSL_BLADE_BLUR_GLSL_1__${(Math.max(...blades.map((b) => b.rMax)) + 0.036) ** 2})return vec4(0.);
+  vec4 mid=sweepProjection*vec4(glass,${paneZ}__GLSL_BLADE_BLUR_GLSL_2__${blades[0].pivotX},${blades[0].pivotY}),sweepExposure.x,uv,glass);
+  vec4 r=integrateWiper(sweepRight,sweepBoxR,vec2(${blades[1].pivotX},${blades[1].pivotY}__GLSL_BLADE_BLUR_GLSL_3__`;
     function makeBladeBlur(T2, renderer2, room2, cam2, cockpit2, uniforms) {
       const pivots = [], lights = [];
       room2.traverse((o) => {
@@ -297,23 +263,11 @@ vec4 exposeWipers(vec4 cabinPixel,vec2 uv,vec2 glass){
         return pair;
       } };
     }
-    const bladeMoistGLSL = `
-uniform sampler2D bladeWater;
-uniform vec3 wipeState;
-float rubberWet(float side,float radius,float contact,float cycle,vec2 span) {
-  if(cycle<0.)return .25;
-  float pair=wipeState.z;
-  if(contact>cycle) {
-    contact=max(contact,${strokeTime}-contact);
+    const bladeMoistGLSL = `__GLSL_BLADE_MOIST_GLSL_1__${strokeTime}-contact);
     pair=1.-pair;
   }
   vec2 q=vec2((radius-span.x)/(span.y-span.x),contact/${strokeTime});
-  vec2 uv=(.5+clamp(q,0.,1.)*${bladeWaterSize - 1}.)/${bladeWaterSize}.;
-  vec4 loads=texture2D(bladeWater,uv);
-  vec2 wet=mix(loads.rg,loads.ba,pair);
-  return .25+.95*mix(wet.x,wet.y,step(.5,side));
-}
-`;
+  vec2 uv=(.5+clamp(q,0.,1.)*${bladeWaterSize - 1}.)/${bladeWaterSize}__GLSL_BLADE_MOIST_GLSL_2__`;
     function makeSlushFilm(snow) {
       const atlas = new T.WebGLRenderTarget(2304, 1376, { depthBuffer: false, stencilBuffer: false });
       atlas.texture.name = "Glass \u2022 slush, melting beads and slipstream rivulets";
@@ -337,60 +291,8 @@ float rubberWet(float side,float radius,float contact,float cycle,vec2 span) {
         blendEquation: T.MaxEquation,
         blendSrc: T.OneFactor,
         blendDst: T.OneFactor,
-        vertexShader: `
-    attribute vec4 slushPatch,pose,liquid;
-    varying vec2 rel;
-    varying vec4 shape,water;
-    void main(){
-      shape=pose;water=liquid;
-      rel=position.xy*2.*slushPatch.zw;
-      vec2 m=slushPatch.xy+rel;
-      vec2 px=pose.x==0.?(m+vec2(.5,.041))*(2304./1.656):
-         vec2(pose.x<0.?0.:1152.,864.)+960.*(m+vec2(.12,.06));
-      gl_Position=vec4(2.*px/vec2(2304.,1376.)-1.,0.,1.);
-    }`,
-        fragmentShader: `
-    varying vec2 rel;
-    varying vec4 shape,water;
-    float hash(vec2 p){
-      vec3 u=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
-      u+=dot(u,u.yzx+33.33);return fract((u.x+u.y)*u.z);
-    }
-    float grain(vec2 p){
-      vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
-      return mix(mix(hash(a),hash(a+vec2(1.,0.)),b.x),
-                 mix(hash(a+vec2(0.,1.)),hash(a+vec2(1.)),b.x),b.y);
-    }
-    vec2 local(vec2 v,float angle){
-       float c=cos(angle),s=sin(angle);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);
-    }
-    void main(){
-      float pane=shape.x;
-      if(pane==0.?gl_FragCoord.y>=864.:(gl_FragCoord.y<864.||(gl_FragCoord.x-1152.)*pane<0.))discard;
-      float ice=shape.y,seed=shape.z,fade=shape.w;
-      vec2 w=local(rel,water.z)/water.xy;
-      if(ice<0.){
-        float h=fade*max(0.,1.-w.x*w.x)*(1.-smoothstep(.59,1.,abs(w.y)));
-        gl_FragColor=vec4(.22*h,.24*h,0.,h);return;
-      }
-      // A rough clump recedes to an elongated lens. Grain positions stay
-      // fixed in metres while ice thins, rather than swimming as it melts.
-      float mass=0.;
-      if(ice>.001){
-        vec2 p=local(rel,seed)/water.w;
-        p.y*=1.+.33*sin(4.21*seed);
-        vec2 g=rel*155.+seed*21.;
-        float coarse=grain(g),fine=grain(3.43*g+3.),crystal=grain(9.27*g+7.);
-        float d=length(p)+.49*(coarse-.5)+.28*(fine-.5)+.21*(crystal-.5);
-        float fill=1.-smoothstep(.54*ice+.15,.68*ice+.47,d);
-        mass=fill*(.39+.32*fine+.23*crystal+.18*coarse)*smoothstep(.0,.56,ice);
-      }
-      w.x*=1.+.24*w.y;
-      float rho=dot(w,w)+.046*sin(4.*w.x+seed)*cos(6.*w.y-seed);
-      float wet=(1.-smoothstep(.60,1.,rho))*(1.-.16*ice);
-      float bulge=wet*sqrt(max(0.,1.-rho))*min(.97,water.x*233.);
-      gl_FragColor=vec4(max(.32*mass,bulge),wet,mass,0.)*fade;
-    }`
+        vertexShader: `__GLSL_23_GLASS_PASSES_VERT__`,
+        fragmentShader: `__GLSL_23_GLASS_PASSES_FRAG__`
       });
       const mesh = new T.Mesh(geo, material);
       mesh.frustumCulled = false;
@@ -487,37 +389,8 @@ float rubberWet(float side,float radius,float contact,float cycle,vec2 span) {
         blendEquation: T.MaxEquation,
         blendSrc: T.OneFactor,
         blendDst: T.OneFactor,
-        vertexShader: `
-    attribute vec4 dropPatch,shape;
-    varying vec2 coord;
-    varying vec4 meta;
-    varying float size;
-    void main(){
-      coord=position.xy*2.;meta=shape;size=dropPatch.z;
-      float c=cos(shape.x),s=sin(shape.x);
-      vec2 q=dropPatch.xy+mat2(c,-s,s,c)*(coord*dropPatch.zw);
-      gl_Position=vec4((q+vec2(.5,.041))*vec2(2./1.656,2./.621)-1.,0.,1.);
-    }`,
-        fragmentShader: `
-    varying vec2 coord;varying vec4 meta;varying float size;
-    void main(){
-      vec2 p=coord;float seed=meta.w;
-      if(meta.z<0.){
-        float crossSection=max(0.,1.-p.x*p.x);
-        float thread=crossSection*(1.-smoothstep(.62,1.,abs(p.y)))*meta.y;
-        gl_FragColor=vec4(.134*thread,0.,0.,thread);
-        return;
-      }
-      float ice=meta.z;
-      float edge=sin(seed+4.7*p.x+2.3*p.y)*sin(seed+5.7*p.y-2.9*p.x);
-      p.x*=1.-.155*p.y;
-      float grit=sin(13.*p.x+seed)*cos(p.y*10.+seed);
-      float rim=dot(p,p)+(.062+.243*ice)*edge+.141*ice*grit;
-      float dome=max(0.,1.-rim);
-      float cover=meta.y*(1.-smoothstep(.69,1.,rim));
-      gl_FragColor=vec4(sqrt(dome)*cover*min(.94,185.*size),
-                      cover*(1.-.62*ice),cover*ice*(.82+.18*grit),0.);
-    }`
+        vertexShader: `__GLSL_23_GLASS_PASSES_VERT_490_1__`,
+        fragmentShader: `__GLSL_23_GLASS_PASSES_FRAG_501_1__`
       });
       const mesh = new T.Mesh(g, filmMat);
       mesh.frustumCulled = false;
@@ -574,37 +447,8 @@ float rubberWet(float side,float radius,float contact,float cycle,vec2 span) {
     }
     const wetGlass = `
 uniform sampler2D film;
-${bladeMoistGLSL}
-vec4 bladeFilm(vec2 p,float sweep,float side,float cycle,float ageBase,vec3 rubber){
- float radius=length(p);
- float radialMask=smoothstep(rubber.x-.001,rubber.x+.001,radius)*
-                  (1.-smoothstep(rubber.y-.0012,rubber.y+.0012,radius));
- float start=asin(clamp(rubber.z/max(.001,radius),-.95,.95))+${bladeCant + bladeRest};
- float a=atan(p.y,p.x)-start;
- float along=smoothstep(-.004,.003,radius*a)*(1.-smoothstep(-.003,.004,radius*(a-sweep)));
- float mask=radialMask*along;
- float outward=asin(pow(clamp(a/sweep,0.,1.),.6666667))*(${strokeTime}/3.14159265);
- float back=${strokeTime}-outward;
- float age=cycle>=back?cycle-back:(cycle>=outward?cycle-outward:ageBase+outward);
- // Controlled by time since contact at this particular point on the glass.
- float load=rubberWet(side,radius,cycle>=back?back:outward,cycle,rubber.xy);
- float fresh=mask*exp(-age*2.87);
- float older=mask*exp(-age*.39);
- float noise=valueNoise(vec2(a*3.5+side*13.,radius*156.));
- float r=radius+.00036*(noise-.5);
- float lines=.25+.75*valueNoise(vec2(r*625.,side*7.9));
- float groove=exp(-abs(r-(.285+side*.061))*970.)+.65*exp(-abs(r-(.382+side*.024))*1450.)
-          +.55*exp(-abs(r-(.421-side*.104))*1030.);
- float edge=exp(-abs(radius-rubber.y)*369.)*along;
- float band=fresh*(.65*lines+noise*.65)+(.06*mask+older*.35)*(groove+.17*lines)+.12*edge;
- float sheen=mask*groove*(.035+.386*older)+.205*edge*(.21+older);
- float blade=sweep*pow(max(0.,sin(3.14159265*clamp(cycle/${strokeTime},0.,1.))),1.5);
- float ridge=radialMask*exp(-abs((a-blade)*radius)*188.)*smoothstep(.0,.13,blade);
- return vec4(band*load,sheen*(.18+.82*load),ridge*load,mask);
-}
-vec4 wipeMarks(vec2 p){
- float cycle=wipeState.x,age=wipeState.y;
- vec4 l=bladeFilm(p-vec2(${blades[0].pivotX},${blades[0].pivotY}),${sweepAngle[0]},0.,cycle,age,vec3(${blades[0].rMin},${blades[0].rMax},${blades[0].bladeCross}));
+${bladeMoistGLSL}__GLSL_WET_GLASS_1__${bladeCant + bladeRest}__GLSL_WET_GLASS_2__${strokeTime}/3.14159265);
+ float back=${strokeTime}__GLSL_WET_GLASS_3__${strokeTime}__GLSL_WET_GLASS_4__${blades[0].pivotX},${blades[0].pivotY}),${sweepAngle[0]},0.,cycle,age,vec3(${blades[0].rMin},${blades[0].rMax},${blades[0].bladeCross}));
  vec4 r=bladeFilm(p-vec2(${blades[1].pivotX},${blades[1].pivotY}),${sweepAngle[1]},1.,cycle,age,vec3(${blades[1].rMin},${blades[1].rMax},${blades[1].bladeCross}));
  return max(l,r);
 }

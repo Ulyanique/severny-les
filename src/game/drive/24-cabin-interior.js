@@ -1291,11 +1291,7 @@
             uniforms: { partView: { value: matrices } },
             vertexShader: `
          attribute float cabinPart;
-         uniform mat4 partView[${limit}];
-         void main(){
-           vec4 mvPosition=partView[int(cabinPart)]*vec4(position,1.);
-           gl_Position=projectionMatrix*mvPosition;
-         }`,
+         uniform mat4 partView[${limit}__GLSL_24_CABIN_INTERIOR_VERT_1__`,
             fragmentShader: "void main(){gl_FragColor=vec4(1.);}"
           });
           mesh.onBeforeShadow = (_renderer, _object, _camera2, shadowCamera) => {

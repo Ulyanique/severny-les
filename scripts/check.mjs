@@ -61,9 +61,18 @@ const buildText = fs.readFileSync('scripts/build.mjs', 'utf8');
 const srcFiles = fs.readdirSync('src', { recursive: true })
   .filter((f) => fs.statSync('src/' + f).isFile())
   .map((f) => 'src/' + f.split('\\').join('/'));
-const orphans = srcFiles.filter((f) => !f.startsWith('src/assets/flags/') && !buildText.includes(f));
+const orphans = srcFiles.filter((f) => !f.startsWith('src/assets/flags/') && !f.startsWith('src/shaders/') && !buildText.includes(f));
 if (orphans.length) fail(`файлы в src/, не подключённые к сборке: ${orphans.join(', ')}`);
 else ok(`все ${srcFiles.length} файлов в src/ подключены к сборке`);
+
+// Шейдеры: каждый токен __GLSL_* в чанках обязан иметь файл в src/shaders/, и наоборот без сирот.
+const shaderFiles = fs.readdirSync('src/shaders').filter((f) => f.endsWith('.glsl'));
+const shaderTokens = new Set([...MAIN_CHUNKS.map((f) => fs.readFileSync(f, 'utf8')).join('\n').matchAll(/__GLSL_[A-Z0-9_]+__/g)].map((m) => m[0]));
+const expectedTokens = new Set(shaderFiles.map((f) => '__GLSL_' + f.replace(/\.glsl$/, '').replace(/[^A-Za-z0-9]/g, '_').toUpperCase() + '__'));
+const danglingTokens = [...shaderTokens].filter((tk) => !expectedTokens.has(tk));
+const danglingFiles = [...expectedTokens].filter((tk) => !shaderTokens.has(tk));
+if (danglingTokens.length || danglingFiles.length) fail(`шейдеры: токены без файлов (${danglingTokens.join(', ')}), файлы без токенов (${danglingFiles.join(', ')})`);
+else ok(`все ${shaderFiles.length} шейдеров подключены токенами`);
 
 // CSS-селекторы по id должны существовать в разметке/JS (ловит опечатки в стилях).
 const cssText = [...BASE_CSS, ...NORTH_CSS, 'src/styles/pioneer.css']

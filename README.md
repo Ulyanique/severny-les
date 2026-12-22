@@ -44,6 +44,8 @@ src/
   game/
     vendor/entry.js         точка входа vendor-бандла: build собирает three@0.187.0
                             через esbuild в three_module_exports (не vendored-копия)
+  shaders/                *.glsl: статические сегменты шейдеров — build
+                            подставляет их токенами __GLSL_*__ в шаблонные литералы
     data/                   country-names, country-flags (генерируется из ассетов),
                             driver-book, online-board
     drive/01..46 + 28b      тело mountDrive по разделам: конфиг → лес/дорога → физика →

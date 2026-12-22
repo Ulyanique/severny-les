@@ -181,22 +181,7 @@
           uniforms: { ...lightUniforms2, forestAlbedo: { value: map } },
           side: barkMode ? THREE.FrontSide : THREE.DoubleSide,
           vertexShader: `
-        ${LANTERN_VERTEX}
-        attribute float shade;
-        varying vec3 vSurface, vTreeNormal;
-        varying vec2 vTreeUv;
-        varying float vShade;
-        ${transition ? "flat varying float vCover;" : ""}
-        void main(){
-          mat4 tree = modelMatrix * instanceMatrix;
-          vec4 p = tree * vec4(position,1.);
-          vSurface=p.xyz;
-          vTreeNormal=normalize(mat3(tree)*normal);
-          vTreeUv=uv;
-          vShade=shade*instanceColor.r;
-          gl_Position=projectionMatrix*viewMatrix*p;
-#ifdef LANTERN_CURVE
-          ${lastLantern ? "if(lanternArc.w>0. && -p.z>lanternArc.x)gl_Position=projectionMatrix*viewMatrix*vec4(lanternProject(p.xyz),p.w);" : ""}
+        ${LANTERN_VERTEX}__GLSL_07_FOREST_VERT_1__${transition ? "flat varying float vCover;" : ""}__GLSL_07_FOREST_VERT_2__${lastLantern ? "if(lanternArc.w>0. && -p.z>lanternArc.x)gl_Position=projectionMatrix*viewMatrix*vec4(lanternProject(p.xyz),p.w);" : ""}
 #endif
           ${transition ? `
           // A whole tree shares its root and coverage, even across draws.
@@ -214,12 +199,7 @@
         }
       `,
           fragmentShader: `
-        ${WORLD_LIGHT}
-        uniform sampler2D forestAlbedo;
-        varying vec3 vSurface, vTreeNormal;
-        varying vec2 vTreeUv;
-        varying float vShade;
-        ${transition ? "flat varying float vCover;" : ""}
+        ${WORLD_LIGHT}__GLSL_07_FOREST_FRAG_1__${transition ? "flat varying float vCover;" : ""}
         void main(){
           vec4 sampleTree=texture2D(forestAlbedo,vTreeUv);
           ${transition ? `
@@ -238,17 +218,7 @@
           if(sampleTree.a<0.37) discard;
           vec3 base=sampleTree.rgb/max(.001,sampleTree.a);
           n=normalize(n+vec3(0.,max(.0,base.g-.27)*.62,0.));
-          `}
-          vec3 albedo=base*base;
-          vec3 col=albedo * vShade * winterLight(vSurface,n);
-          // Pass the last rows of treetops into the same mist as the sky.
-          vec3 ray=vSurface-cameraPosition;
-          float d=length(ray);
-          float dissolve=clearing*smoothstep(19.,76.,d)*smoothstep(.0,.21,ray.y/max(d,.01));
-          gl_FragColor=vec4(winterFog(col*(1.-dissolve),vSurface),1.);
-          #include <colorspace_fragment>
-        }
-      `
+          `}__GLSL_07_FOREST_FRAG_2__`
         });
       }
       const barkMaterial = material(woodTex, true), leafMaterial = material(boughTex, false), farMaterial = material(crownTex, false);
