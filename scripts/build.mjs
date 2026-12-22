@@ -297,6 +297,7 @@ function trackedMain() {
   append(moduleBundle('src/modules/movie-audio.mjs', 'movie_audio_module'), null);
   append(moduleBundle('src/modules/lamp-placement.mjs', 'lamp_placement_module'), null);
   append(moduleBundle('src/modules/marker-motion.mjs', 'marker_motion_module'), null);
+  append(moduleBundle('src/modules/marker-layout.mjs', 'marker_layout_module'), null);
   for (const file of MAIN_CHUNKS) {
     const raw = read(file);
     const stripped = raw.startsWith('// @module:');

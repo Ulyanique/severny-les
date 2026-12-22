@@ -54878,6 +54878,78 @@ var marker_motion_module = (() => {
   }
   return __toCommonJS(marker_motion_exports);
 })();
+var marker_layout_module = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/modules/marker-layout.mjs
+  var marker_layout_exports = {};
+  __export(marker_layout_exports, {
+    createMarkerLayout: () => createMarkerLayout
+  });
+  function createMarkerLayout(deps) {
+    const { endless, rally, lampSlot, lampFixture, wireSite, trackDistance, roadStation, roadX, verges, roadLamps, worldEnd, surface } = deps;
+    function layOutMarkers(centre = 0) {
+      const poles = [];
+      let bends;
+      if (endless) {
+        const lo = centre - 188, hi = centre + 228;
+        bends = rally.bendsBetween(lo, hi).filter((b) => b.a >= lo && b.a <= hi);
+        const lamp = lampSlot(centre), wire = Math.round((centre + 14) / 36);
+        for (let i = lamp - 7; i <= lamp + 7; i++) {
+          const p = lampFixture(i);
+          if (p.active !== false) poles.push(trackDistance(p.s));
+        }
+        for (let i = wire - 7; i <= wire + 7; i++) {
+          const s = wireSite(i);
+          if (s !== null) poles.push(trackDistance(s));
+        }
+      } else {
+        bends = verges;
+        for (const [s] of roadLamps) poles.push(trackDistance(s));
+        for (let s = -86; s < worldEnd - 12; s += 36) poles.push(trackDistance(s));
+      }
+      poles.sort((a, b) => a - b);
+      const sites = [];
+      function pair(target) {
+        let lo = target, hi = target;
+        for (let i = poles.length - 1; i >= 0; i--) if (Math.abs(poles[i] - lo) < 1.5) lo = poles[i] - 1.5;
+        for (const m2 of poles) if (Math.abs(m2 - hi) < 1.5) hi = m2 + 1.5;
+        const m = target - lo < hi - target ? lo : hi;
+        const s = roadStation(m), approach = roadStation(m - 25);
+        for (const side of [-1, 1]) {
+          const offset = side * (surface(s, side).edge + 0.525), x = roadX(s) + offset;
+          const y = surface(s, offset).worldHeight;
+          const yaw = Math.atan2(roadX(approach) - x, s - approach);
+          sites.push({ m, s, side, x, y, z: -s, yaw });
+        }
+      }
+      for (const bend of bends) {
+        if (!bend.tight) continue;
+        for (const ahead of [40, 20, 9, 3]) pair(bend.start - ahead);
+      }
+      if (endless) sites.sort((a, b) => a.s - b.s || a.side - b.side);
+      return sites;
+    }
+    return layOutMarkers;
+  }
+  return __toCommonJS(marker_layout_exports);
+})();
   // <stdin>
   var countryNames = { "AD": "Andorra", "AE": "United Arab Emirates", "AF": "Afghanistan", "AG": "Antigua & Barbuda", "AI": "Anguilla", "AL": "Albania", "AM": "Armenia", "AO": "Angola", "AQ": "Antarctica", "AR": "Argentina", "AS": "Samoa (American)", "AT": "Austria", "AU": "Australia", "AW": "Aruba", "AX": "\xC5land Islands", "AZ": "Azerbaijan", "BA": "Bosnia & Herzegovina", "BB": "Barbados", "BD": "Bangladesh", "BE": "Belgium", "BF": "Burkina Faso", "BG": "Bulgaria", "BH": "Bahrain", "BI": "Burundi", "BJ": "Benin", "BL": "St Barthelemy", "BM": "Bermuda", "BN": "Brunei", "BO": "Bolivia", "BQ": "Caribbean NL", "BR": "Brazil", "BS": "Bahamas", "BT": "Bhutan", "BV": "Bouvet Island", "BW": "Botswana", "BY": "Belarus", "BZ": "Belize", "CA": "Canada", "CC": "Cocos (Keeling) Islands", "CD": "Congo (Dem. Rep.)", "CF": "Central African Rep.", "CG": "Congo (Rep.)", "CH": "Switzerland", "CI": "C\xF4te d\u2019Ivoire", "CK": "Cook Islands", "CL": "Chile", "CM": "Cameroon", "CN": "China", "CO": "Colombia", "CR": "Costa Rica", "CU": "Cuba", "CV": "Cape Verde", "CW": "Cura\xE7ao", "CX": "Christmas Island", "CY": "Cyprus", "CZ": "Czech Republic", "DE": "Germany", "DJ": "Djibouti", "DK": "Denmark", "DM": "Dominica", "DO": "Dominican Republic", "DZ": "Algeria", "EC": "Ecuador", "EE": "Estonia", "EG": "Egypt", "EH": "Western Sahara", "ER": "Eritrea", "ES": "Spain", "ET": "Ethiopia", "FI": "Finland", "FJ": "Fiji", "FK": "Falkland Islands", "FM": "Micronesia", "FO": "Faroe Islands", "FR": "France", "GA": "Gabon", "GB": "Britain (UK)", "GD": "Grenada", "GE": "Georgia", "GF": "French Guiana", "GG": "Guernsey", "GH": "Ghana", "GI": "Gibraltar", "GL": "Greenland", "GM": "Gambia", "GN": "Guinea", "GP": "Guadeloupe", "GQ": "Equatorial Guinea", "GR": "Greece", "GS": "South Georgia & the South Sandwich Islands", "GT": "Guatemala", "GU": "Guam", "GW": "Guinea-Bissau", "GY": "Guyana", "HK": "Hong Kong", "HM": "Heard Island & McDonald Islands", "HN": "Honduras", "HR": "Croatia", "HT": "Haiti", "HU": "Hungary", "ID": "Indonesia", "IE": "Ireland", "IL": "Israel", "IM": "Isle of Man", "IN": "India", "IO": "British Indian Ocean Territory", "IQ": "Iraq", "IR": "Iran", "IS": "Iceland", "IT": "Italy", "JE": "Jersey", "JM": "Jamaica", "JO": "Jordan", "JP": "Japan", "KE": "Kenya", "KG": "Kyrgyzstan", "KH": "Cambodia", "KI": "Kiribati", "KM": "Comoros", "KN": "St Kitts & Nevis", "KP": "Korea (North)", "KR": "Korea (South)", "KW": "Kuwait", "KY": "Cayman Islands", "KZ": "Kazakhstan", "LA": "Laos", "LB": "Lebanon", "LC": "St Lucia", "LI": "Liechtenstein", "LK": "Sri Lanka", "LR": "Liberia", "LS": "Lesotho", "LT": "Lithuania", "LU": "Luxembourg", "LV": "Latvia", "LY": "Libya", "MA": "Morocco", "MC": "Monaco", "MD": "Moldova", "ME": "Montenegro", "MF": "St Martin (French)", "MG": "Madagascar", "MH": "Marshall Islands", "MK": "North Macedonia", "ML": "Mali", "MM": "Myanmar (Burma)", "MN": "Mongolia", "MO": "Macau", "MP": "Northern Mariana Islands", "MQ": "Martinique", "MR": "Mauritania", "MS": "Montserrat", "MT": "Malta", "MU": "Mauritius", "MV": "Maldives", "MW": "Malawi", "MX": "Mexico", "MY": "Malaysia", "MZ": "Mozambique", "NA": "Namibia", "NC": "New Caledonia", "NE": "Niger", "NF": "Norfolk Island", "NG": "Nigeria", "NI": "Nicaragua", "NL": "Netherlands", "NO": "Norway", "NP": "Nepal", "NR": "Nauru", "NU": "Niue", "NZ": "New Zealand", "OM": "Oman", "PA": "Panama", "PE": "Peru", "PF": "French Polynesia", "PG": "Papua New Guinea", "PH": "Philippines", "PK": "Pakistan", "PL": "Poland", "PM": "St Pierre & Miquelon", "PN": "Pitcairn", "PR": "Puerto Rico", "PS": "Palestine", "PT": "Portugal", "PW": "Palau", "PY": "Paraguay", "QA": "Qatar", "RE": "R\xE9union", "RO": "Romania", "RS": "Serbia", "RU": "Russia", "RW": "Rwanda", "SA": "Saudi Arabia", "SB": "Solomon Islands", "SC": "Seychelles", "SD": "Sudan", "SE": "Sweden", "SG": "Singapore", "SH": "St Helena", "SI": "Slovenia", "SJ": "Svalbard & Jan Mayen", "SK": "Slovakia", "SL": "Sierra Leone", "SM": "San Marino", "SN": "Senegal", "SO": "Somalia", "SR": "Suriname", "SS": "South Sudan", "ST": "Sao Tome & Principe", "SV": "El Salvador", "SX": "St Maarten (Dutch)", "SY": "Syria", "SZ": "Eswatini (Swaziland)", "TC": "Turks & Caicos Is", "TD": "Chad", "TF": "French S. Terr.", "TG": "Togo", "TH": "Thailand", "TJ": "Tajikistan", "TK": "Tokelau", "TL": "East Timor", "TM": "Turkmenistan", "TN": "Tunisia", "TO": "Tonga", "TR": "Turkey", "TT": "Trinidad & Tobago", "TV": "Tuvalu", "TW": "Taiwan", "TZ": "Tanzania", "UA": "Ukraine", "UG": "Uganda", "UM": "US minor outlying islands", "US": "United States", "UY": "Uruguay", "UZ": "Uzbekistan", "VA": "Vatican City", "VC": "St Vincent", "VE": "Venezuela", "VG": "Virgin Islands (UK)", "VI": "Virgin Islands (US)", "VN": "Vietnam", "VU": "Vanuatu", "WF": "Wallis & Futuna", "WS": "Samoa (western)", "YE": "Yemen", "YT": "Mayotte", "ZA": "South Africa", "ZM": "Zambia", "ZW": "Zimbabwe" };
   /*!
@@ -59762,48 +59834,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     const { fixtureNoise, lampSlot, lampFixture, lampSite, wireSite } = lamp_placement_module.createLampPlacement({
       rallySeed, lastLantern, smoothEdge, roadStation, trackDistance
     });
-    function layOutMarkers(centre = 0) {
-      const poles = [];
-      let bends;
-      if (endless) {
-        const lo = centre - 188, hi = centre + 228;
-        bends = rally.bendsBetween(lo, hi).filter((b) => b.a >= lo && b.a <= hi);
-        const lamp = lampSlot(centre), wire = Math.round((centre + 14) / 36);
-        for (let i = lamp - 7; i <= lamp + 7; i++) {
-          const p = lampFixture(i);
-          if (p.active !== false) poles.push(trackDistance(p.s));
-        }
-        for (let i = wire - 7; i <= wire + 7; i++) {
-          const s = wireSite(i);
-          if (s !== null) poles.push(trackDistance(s));
-        }
-      } else {
-        bends = verges;
-        for (const [s] of roadLamps) poles.push(trackDistance(s));
-        for (let s = -86; s < worldEnd - 12; s += 36) poles.push(trackDistance(s));
-      }
-      poles.sort((a, b) => a - b);
-      const sites = [];
-      function pair(target) {
-        let lo = target, hi = target;
-        for (let i = poles.length - 1; i >= 0; i--) if (Math.abs(poles[i] - lo) < 1.5) lo = poles[i] - 1.5;
-        for (const m2 of poles) if (Math.abs(m2 - hi) < 1.5) hi = m2 + 1.5;
-        const m = target - lo < hi - target ? lo : hi;
-        const s = roadStation(m), approach = roadStation(m - 25);
-        for (const side of [-1, 1]) {
-          const offset = side * (roadSurface(s, side).edge + 0.525), x = roadX(s) + offset;
-          const y = roadSurface(s, offset).worldHeight;
-          const yaw = Math.atan2(roadX(approach) - x, s - approach);
-          sites.push({ m, s, side, x, y, z: -s, yaw });
-        }
-      }
-      for (const bend of bends) {
-        if (!bend.tight) continue;
-        for (const ahead of [40, 20, 9, 3]) pair(bend.start - ahead);
-      }
-      if (endless) sites.sort((a, b) => a.s - b.s || a.side - b.side);
-      return sites;
-    }
+    // Раскладка маркеров у поворотов — ES-модуль src/modules/marker-layout.mjs (golden: scripts/golden-layout.mjs).
+    const layOutMarkers = marker_layout_module.createMarkerLayout({
+      endless, rally, lampSlot, lampFixture, wireSite,
+      trackDistance, roadStation, roadX, verges, roadLamps, worldEnd,
+      surface: (s, off) => roadSurface(s, off)
+    });
     // Моушн маркеров-делиниаторов — ES-модуль src/modules/marker-motion.mjs (golden: scripts/golden-marker.mjs).
     const makeMarkerMotion = marker_motion_module.createMarkerMotion({
       Vector3: T.Vector3,
