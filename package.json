@@ -13,5 +13,9 @@
     "check": "node scripts/check.mjs",
     "split": "node scripts/split-original.mjs",
     "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "puppeteer-core": "^26.3.0"
   }
 }

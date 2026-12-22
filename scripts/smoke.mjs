@@ -1,20 +1,15 @@
 // Браузерный smoke-тест: открывает собранную игру, ждёт window.isReady,
-// падает на любых pageerror/console.error. Скриншот — по SMOKE_SCREENSHOT=<path>.
+// падает на любых pageerror/console.error. Скриншот: dist/smoke.png
+// (или SMOKE_SCREENSHOT=<path>), отключение — SMOKE_NO_SCREENSHOT=1.
 //
-// Требует playwright (в основную сборку не входит, зависимостей в проекте нет):
-//   npm i -D playwright && npx playwright install chromium
+// Браузер: @sparticuz/chromium + puppeteer-core (см. scripts/browser.mjs и AGENTS.md),
+// fallback — playwright, если установлен.
+//
 // Использование:
 //   npm run build && npm run smoke
 //   SMOKE_URL=http://localhost:5173 npm run smoke   (против dev-сервера)
 import fs from 'node:fs';
-
-let playwright;
-try {
-  playwright = await import('playwright');
-} catch {
-  console.error('playwright не установлен. Поставь его: npm i -D playwright && npx playwright install chromium');
-  process.exit(2);
-}
+import { launchBrowser } from './browser.mjs';
 
 const url = process.env.SMOKE_URL || ('file://' + process.cwd() + '/dist/index.html');
 if (!process.env.SMOKE_URL && !fs.existsSync('dist/index.html')) {
@@ -22,15 +17,28 @@ if (!process.env.SMOKE_URL && !fs.existsSync('dist/index.html')) {
   process.exit(2);
 }
 
-const errors = [];
-const browser = await playwright.chromium.launch();
+let browser;
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  browser = await launchBrowser();
+} catch (error) {
+  console.error(error.message);
+  process.exit(2);
+}
+
+const errors = [];
+try {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 854, height: 480 });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push('console: ' + msg.text()); });
-  await page.goto(url, { waitUntil: 'load', timeout: 60_000 });
-  await page.waitForFunction(() => window.isReady === true, null, { timeout: 60_000 });
-  if (process.env.SMOKE_SCREENSHOT) await page.screenshot({ path: process.env.SMOKE_SCREENSHOT });
+  // DOMContentLoaded, а не load: главному потоку нужно время на компиляцию
+  // 9-МБ страницы (в медленной песочнице — десятки секунд, таймауты с запасом).
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  await page.waitForFunction(() => window.isReady === true, { timeout: 240_000 });
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  if (!process.env.SMOKE_NO_SCREENSHOT) {
+    await page.screenshot({ path: process.env.SMOKE_SCREENSHOT || 'dist/smoke.png' });
+  }
 } catch (error) {
   errors.push('smoke failed: ' + error.message);
 } finally {
