@@ -12,7 +12,7 @@ const geo = createRouteGeometry({
   isEndless: () => false,
   routeLength: 2500
 });
-const { roadSlope, roadX, profileAt, roadTilt, roadAt, trackDistance, bankedTurns, bendSpeeds } = geo;
+const { roadSlope, roadX, profileAt, roadTilt, roadAt, trackDistance, roadStation, bankedTurns, bendSpeeds } = geo;
 
 // [s, roadSlope, roadX, profileAt(s,false), profileAt(s,true), roadTilt, roadAt(s,2.5), roadAt(s,-4), trackDistance]
 const rows = [
@@ -33,6 +33,7 @@ const rows = [
   [2692, 0, -30.77000000000001, 1.3, 0, 0, 1.3, 1.3, 2756.9777016870357],
   ["bankedTurns", 9, -0.08045808961468597, -0.09981326947148203, 0.06992681194351041],
   ["bendSpeeds", "80,72,58,55,77,92,95,70,58,58,80,87,68,70,55,68,76,65,56,60,78"]
+, ['roadStation', [[0, 0], [-5, -5], [0.25, 0.25], [100, 99.15178329759466], [742.5, 727.4740998943971], [2500, 2435.022307061191], [2692, 2627.0222983129647], [3000, 2935.0222983129647], [5000, 4935.022298312964]]]
 ];
 
 let fail = 0;
@@ -41,6 +42,8 @@ for (const r of rows) {
     if (r[0] === 'bankedTurns') {
       const got = [bankedTurns.length, bankedTurns[0][2], bankedTurns[3][2], bankedTurns[8][2]];
       for (let i = 0; i < got.length; i++) if (got[i] !== r[i + 1]) { console.error('bankedTurns mismatch at', i, got[i], r[i + 1]); fail++; }
+    } else if (r[0] === 'roadStation') {
+      for (const [m, want] of r[1]) { const got = roadStation(m); if (got !== want) { console.error('roadStation mismatch at', m, got, want); fail++; } }
     } else if (r[0] === 'bendSpeeds') {
       if (bendSpeeds.join(',') !== r[1]) { console.error('bendSpeeds mismatch'); fail++; }
     }

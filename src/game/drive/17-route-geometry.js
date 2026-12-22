@@ -2,7 +2,7 @@
     let allLamps = [];
     const routeLength = 2500;
     // Чистая геометрия трассы — ES-модуль src/modules/route-geometry.mjs (golden: scripts/golden-route.mjs).
-    const { roadSlope, roadX, contour, profileAt, roadElevation, roadTilt, bankReach, roadLevel, roadAt, trackDistance, routeBends, bendSpeeds, highPoints, bankedTurns, stationLimit } = route_geometry_module.createRouteGeometry({
+    const { roadSlope, roadX, contour, profileAt, roadElevation, roadTilt, bankReach, roadLevel, roadAt, trackDistance, routeBends, bendSpeeds, highPoints, bankedTurns, stationLimit, roadStation } = route_geometry_module.createRouteGeometry({
       math: { sin, cos, tan: Math.tan, abs, sqrt, PI, min, max, mix },
       rally: () => rally,
       isEndless: () => endless,
@@ -108,18 +108,6 @@
       const width = mix(a[k], b[k], t * t * (3 - 2 * t));
       const ripple = 1.35 * sin(0.099 * m + side * 0.9) + 0.78 * sin(0.178 * m - 1.6 * side);
       return width + ripple * Math.min(1, width / 12);
-    }
-    function roadStation(m) {
-      if (endless) return rally.station(m);
-      if (m <= 0) return m;
-      let a = 0, b = routeTable.length - 1;
-      if (m >= routeTable[b]) return stationLimit + m - routeTable[b];
-      while (a + 1 < b) {
-        let k = a + b >> 1;
-        if (routeTable[k] < m) a = k;
-        else b = k;
-      }
-      return 0.25 * (a + (m - routeTable[a]) / (routeTable[b] - routeTable[a]));
     }
     const finishStation = endless ? 0 : roadStation(routeLength);
     const worldEnd = Math.ceil(finishStation) + 156;

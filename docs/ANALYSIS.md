@@ -146,10 +146,11 @@ esbuild: `src/game/vendor/entry.js` собирается в `three_module_export
 1. ✅ **Геометрия трассы** (`src/modules/route-geometry.mjs`): фабрика
    `createRouteGeometry(deps)`; build собирает esbuild'ом в IIFE, 17-й чанк
    получает функции деструктуризацией. Golden `npm test` — 17 проб точно (===).
-2. **Физика машины** (`18-car-physics.js`): `stepCar` детерминирован при фиксированном
-   сиде и вводе — на нём делаются golden-replay тесты: записать ленту ввода
-   (формат уже есть в `onlineBoard`!), прогнать N тиков, сверить ключевые поля состояния.
-   Это заодно защита рейтингового формата `sprintTape`.
+2. ✅ **Физика машины** (`src/modules/car-physics.mjs`): фабрика `createCarPhysics(deps)`,
+   trunkBins/registerImpact/poleImpacts/roadSurface инжектятся. Golden-replay
+   `scripts/golden-physics.mjs`: LCG-лента 90 с + straight 30 с при h=1/120,
+   сверка === снапшотов и всех числовых полей. Crash-ветки с деревьями лентой
+   не покрыты (код перенесён дословно).
 3. **Аудио-синтез** (`31-audio-synth.js`, `32-cabin-audio.js`): функции уже почти
    самодостаточны (PCM теперь ассеты, а не строки в коде) — выносятся в модули,
    принимающие `AudioContext` параметром.

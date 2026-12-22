@@ -146,6 +146,20 @@ export function createRouteGeometry(deps) {
     return routeTable;
   }
 
+  function roadStation(m) {
+    if (isEndless()) return rally().station(m);
+    if (m <= 0) return m;
+    ensureTable();
+    let a = 0, b = routeTable.length - 1;
+    if (m >= routeTable[b]) return stationLimit + m - routeTable[b];
+    while (a + 1 < b) {
+      let k = a + b >> 1;
+      if (routeTable[k] < m) a = k;
+      else b = k;
+    }
+    return 0.25 * (a + (m - routeTable[a]) / (routeTable[b] - routeTable[a]));
+  }
+
   function trackDistance(s) {
     if (isEndless()) return rally().dist(s);
     if (s <= 0) return s;
@@ -157,7 +171,7 @@ export function createRouteGeometry(deps) {
 
   return {
     roadSlope, roadX, contour, profileAt, roadElevation, roadTilt,
-    bankReach, roadLevel, roadAt, trackDistance,
+    bankReach, roadLevel, roadAt, trackDistance, roadStation,
     routeBends: ROUTE_BENDS, bendSpeeds: BEND_SPEEDS, highPoints: HIGH_POINTS,
     bankedTurns, stationLimit
   };
