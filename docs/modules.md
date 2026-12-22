@@ -15,6 +15,7 @@
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
 | `src/shaders/*.glsl` | — | 90 файлов: статические сегменты шейдеров, подставляются токенами `__GLSL_*__` (check сверяет пары токен↔файл) |
+| `src/modules/snow-terrain.mjs` | — | снежный профиль и генерация порошка; golden `npm test` (scripts/golden-snow.mjs) |
 | `src/modules/rally-seed.mjs` | — | генератор бесконечной трассы по сиду (createRally); golden `npm test` (scripts/golden-rally.mjs) |
 | `src/modules/audio-dsp.mjs` | — | аудио-DSP: PCM-декодеры, слои волна/дворники/удар, makeStraightSix; golden `npm test` (scripts/golden-audio.mjs) |
 | `src/modules/car-physics.mjs` | — | физика машины (stepCar и подсистемы), ES-модуль; golden-replay `npm test` (scripts/golden-physics.mjs) |
@@ -32,7 +33,7 @@
 | `src/game/drive/05-country-picker.js` | 45249–45369 | выбор страны водителя с флагами |
 | `src/game/drive/06-driver-menu.js` | 45370–45746 | меню водителя и рекордов |
 | `src/game/drive/07-forest.js` | 45747–46568 | генерация леса вдоль трассы |
-| `src/game/drive/08-snow-terrain.js` | 46569–46836 | снежный рельеф: профиль, порошок, ветер |
+| `src/game/drive/08-snow-terrain.js` | 46569–46836 | снежный рельеф: Three-обёртки; профиль/порошок — `src/modules/snow-terrain.mjs` |
 | `src/game/drive/09-road.js` | 46837–47445 | построение полотна дороги и обочин |
 | `src/game/drive/10-wheel-cluster.js` | 47446–48109 | колесо BMW и цифровая приборная панель |
 | `src/game/drive/11-radio.js` | 48110–48392 | штатная магнитола в салоне (3D) |

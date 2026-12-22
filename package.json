@@ -13,7 +13,7 @@
     "check": "node scripts/check.mjs",
     "split": "node scripts/split-original.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "test": "node scripts/golden-route.mjs && node scripts/golden-route2.mjs && node scripts/golden-physics.mjs && node scripts/golden-audio.mjs && node scripts/golden-rally.mjs",
+    "test": "node scripts/golden-route.mjs && node scripts/golden-route2.mjs && node scripts/golden-physics.mjs && node scripts/golden-audio.mjs && node scripts/golden-rally.mjs && node scripts/golden-snow.mjs",
     "format": "prettier --write \"src/styles/**/*.css\""
   },
   "devDependencies": {

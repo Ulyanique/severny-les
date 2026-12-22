@@ -2,66 +2,22 @@
     let snowProfile;
     function snowProfileMap(T2, roadX2) {
       if (snowProfile) return snowProfile;
-      const rows = endless ? 1 : Math.ceil((worldEnd + 256) / 1024);
+      const rows = snow_terrain_module.snowProfileRows(endless, worldEnd);
       const samples = new Float32Array(4 * 1024 * rows);
-      for (let i = 0; i < samples.length; i += 4) {
-        const s = i / 4 - 128;
-        samples[i] = roadX2(s);
-        samples[i + 1] = roadLevel(s);
-        samples[i + 2] = roadTilt(s);
-        samples[i + 3] = roadSlope(s);
-      }
+      snow_terrain_module.fillSnowSamples(samples, { roadX: roadX2, roadLevel, roadTilt, roadSlope });
       snowProfile = new T2.DataTexture(samples, 1024, rows, T2.RGBAFormat, T2.FloatType);
       snowProfile.needsUpdate = true;
       return snowProfile;
     }
-    let snowCentre = null;
+    let snowStreamer = null;
     function streamSnowProfile(s) {
       if (!snowProfile) return;
-      const centre = Math.floor(s / 128) * 128;
-      if (snowCentre === centre) return;
-      const a = snowProfile.image.data;
-      for (let p = centre - 512; p < centre + 512; p++) {
-        if (snowCentre !== null && p >= snowCentre - 512 && p < snowCentre + 512) continue;
-        const j = (p + 128 & 1023) * 4;
-        a[j] = roadX(p);
-        a[j + 1] = roadLevel(p);
-        a[j + 2] = roadTilt(p);
-        a[j + 3] = roadSlope(p);
-      }
-      snowCentre = centre;
-      snowProfile.needsUpdate = true;
+      snowStreamer ??= snow_terrain_module.createSnowStreamer({ roadX, roadLevel, roadTilt, roadSlope });
+      if (snowStreamer.stream(snowProfile.image.data, s)) snowProfile.needsUpdate = true;
     }
     const snowTerrainGLSL = `__GLSL_SNOW_TERRAIN_GLSL__`;
     function powderFlow(T2, roadX2, halfWidth) {
-      let state = 34815721;
-      const rand = () => (state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 4294967296;
-      const range = (a, b) => a + (b - a) * rand();
-      const initial = [], transport = [], shape = [], mixing = [];
-      const spans = [];
-      for (let s = endless ? 0 : -104; s < (endless ? 1024 : worldEnd); s += range(3.95, 6.8)) {
-        if (!spans.length || s - spans.at(-1).lo >= 48) spans.push({ lo: s, start: initial.length / 4 });
-        spans.at(-1).hi = s;
-        const supply = range(0.68, 1.43), side = rand() < 0.8 ? 1 : -1;
-        const sourceX = side * (rand() < 0.61 ? range(-halfWidth - 0.1, -halfWidth + 0.7) : range(-halfWidth + 0.8, 0.25));
-        const along = range(5.5, 9.8), cross = side * range(1.65, 4.32);
-        const length = range(1.78, 2.52), phase = range(0, length), turn = range(-0.65, 0.65);
-        const tracks = Math.floor(range(3, 6));
-        for (let j = 0; j < tracks; j++) {
-          const dx = 0.32 * (j - (tracks - 1) * 0.5), ds = range(-0.79, 0.79);
-          const speed = along * range(0.8, 1.13), vx = cross * range(0.81, 1.21);
-          const delay = range(-0.52, 0.52), spin = range(0, 6.28), peak = range(0.157, 0.456);
-          for (let i = 0; i < 55; i++) {
-            const birth = (i + rand()) / 55;
-            const jet = 0.019 + 0.981 * (0.5 + 0.5 * cos(birth * PI * 4 + spin)) ** 3.8;
-            initial.push(sourceX + dx + range(-0.05, 0.05), s + ds + range(-0.14, 0.14), length, phase + delay + birth * length);
-            transport.push(vx * range(0.966, 1.035), speed * range(0.972, 1.028), turn + range(-0.08, 0.08), spin + range(-0.38, 0.38));
-            const size = range(0.65, 1.26);
-            shape.push(size * range(0.102, 0.202), size * range(0.56, 1.14), peak * range(0.54, 1.3), range(0.66, 1.6) * jet * supply);
-            mixing.push(range(0, 6.28), range(0.7, 1.42), range(-0.12, 0.12), rand());
-          }
-        }
-      }
+      const { spans, initial, transport, shape, mixing } = snow_terrain_module.generatePowderSpans({ endless, worldEnd, halfWidth, cos: Math.cos, PI: Math.PI });
       const centreline = { value: snowProfileMap(T2, roadX2) };
       const widening = { value: 0 }, wideCentre = { value: 0 }, halfSpan = { value: 0 };
       function setWidth(s) {
