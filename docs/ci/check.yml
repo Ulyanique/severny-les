@@ -1,6 +1,6 @@
-# Готовый workflow. Включить одной командой владельца репозитория:
-#   cp docs/ci/check.yml .github/workflows/check.yml && git add .github && git commit -m ci && git push
-# (Arena-токен без workflows permission — пуш такого файла отклоняется GitHub'ом.)
+# Обновлённый workflow: golden-тесты + smoke заезда и storage. Включает владелец репозитория:
+#   cp docs/ci/check.yml .github/workflows/check.yml && git add .github && git commit -m "ci: golden и smoke-тесты" && git push
+# (У Arena-токена нет права workflows — пуш в .github/workflows GitHub отклоняет.)
 name: check
 
 on:
@@ -16,14 +16,20 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      # Проверяет, что модули src/ собираются в байт-в-байт тот же single-file,
-      # синтаксис цел, а id в разметке и JS не разъехались.
+      # Сборка из src/ байт-в-байт равна принятому эталону, синтаксис цел,
+      # id в разметке и JS не разъехались.
       - run: npm run check
+      # Golden-тесты модулей: физика, трасса, аудио, снег и др.
+      - run: npm test
 
-  # Браузерный smoke: игра открывается, window.isReady, нет ошибок консоли.
-  # В песочнице Arena браузера нет — этот job заработает на GitHub-раннере.
+  # Игра в headless Chromium: титул, заезд с потерей WebGL-контекста, миграция storage.
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        script: ['smoke', 'smoke:drive', 'smoke:storage']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,4 +37,4 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
-      - run: npm run smoke
+      - run: npm run ${{ matrix.script }}

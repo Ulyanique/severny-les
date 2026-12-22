@@ -202,8 +202,9 @@ esbuild: `src/game/vendor/entry.js` собирается в `three_module_export
 5. **Типы для нового кода.** Полный переход на TS не нужен; но новые модули
    шага 2 писать с JSDoc-типами или в TS с `checkJs` — физика и геометрия
    от этого выигрывают больше всего.
-6. **CI-матрица**: `check` (workflow готов в `docs/ci/check.yml`, ждёт прав на
-   `.github/workflows/`) + smoke (P0.1) + сборка артефакта с публикацией
+6. **CI-матрица**: `check` и `smoke` титула уже работают. Обновлённый
+   `docs/ci/check.yml` добавляет `npm test`, `smoke:drive` и `smoke:storage` —
+   его переносит владелец (нужно право `workflows`). Осталось: сборка артефакта с публикацией
    `dist/index.html` в GitHub Releases — тогда «скинуть файл другу» сохранится
    и без ручной сборки.
 
