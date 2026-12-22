@@ -15,6 +15,7 @@
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
 | `src/shaders/*.glsl` | — | 90 файлов: статические сегменты шейдеров, подставляются токенами `__GLSL_*__` (check сверяет пары токен↔файл) |
+| `src/modules/movie-mux.mjs` | — | MP4-муксер киноэкспорта: сборка ftyp/moov из чанков (makeMovieMux); golden `npm test` (scripts/golden-mux.mjs) |
 | `src/modules/pole-physics.mjs` | — | физика падения столбов: knock, поза, сэмплирование столкновений (createPolePhysics); golden `npm test` (scripts/golden-pole.mjs) |
 | `src/modules/snow-terrain.mjs` | — | снежный профиль и генерация порошка; golden `npm test` (scripts/golden-snow.mjs) |
 | `src/modules/rally-seed.mjs` | — | генератор бесконечной трассы по сиду (createRally); golden `npm test` (scripts/golden-rally.mjs) |
@@ -60,7 +61,7 @@
 | `src/game/drive/30-camera.js` | 56457–56658 | поза камеры водителя и отрисовка кадра |
 | `src/game/drive/31-audio-synth.js` | 56659–57249 | кэши PCM + driveSoundState; DSP-слои — `src/modules/audio-dsp.mjs` |
 | `src/game/drive/32-cabin-audio.js` | 57250–57769 | сведение звука салона |
-| `src/game/drive/33-radio-movie-audio.js` | 57770–58069 | таймлайн радио и аудио для киноэкспорта |
+| `src/game/drive/33-radio-movie-audio.js` | 57770–58069 | таймлайн радио и аудио для киноэкспорта; MP4-муксер — `src/modules/movie-mux.mjs` |
 | `src/game/drive/34-movie-recorder.js` | 58070–58371 | запись поездки (видео + звук в MP4) |
 | `src/game/drive/35-menu-glass.js` | 58372–58529 | стеклянный фон меню из живого кадра |
 | `src/game/drive/36-drive-state-a.js` | 58530–58684 | состояние заезда (блок): кадры, дистанция, режимы, старт/финиш |
