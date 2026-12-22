@@ -51,6 +51,11 @@ export const HIGH_POINTS = [
   [2445, 1.3]
 ];
 
+// Плавная ступень 0..1 (quintic smoothstep без клампа) — нужна и генератору ралли.
+export function contour(t) {
+  return t * t * t * (10 + t * (6 * t - 15));
+}
+
 export function createRouteGeometry(deps) {
   const { sin, cos, tan, abs, sqrt, PI, min, max, mix } = deps.math;
   const rally = deps.rally;
@@ -78,10 +83,6 @@ export function createRouteGeometry(deps) {
       prev = k;
     }
     return x;
-  }
-
-  function contour(t) {
-    return t * t * t * (10 + t * (6 * t - 15));
   }
 
   function profileAt(s, grade) {

@@ -15,6 +15,7 @@
 | `src/scripts/locale/06-phone-text.js` | 282–346 | словарь: телефонный HUD/туч |
 | `src/scripts/locale/07-logic.js` | 347–397 | логика выбора языка, tr(), форматирование чисел |
 | `src/shaders/*.glsl` | — | 90 файлов: статические сегменты шейдеров, подставляются токенами `__GLSL_*__` (check сверяет пары токен↔файл) |
+| `src/modules/rally-seed.mjs` | — | генератор бесконечной трассы по сиду (createRally); golden `npm test` (scripts/golden-rally.mjs) |
 | `src/modules/audio-dsp.mjs` | — | аудио-DSP: PCM-декодеры, слои волна/дворники/удар, makeStraightSix; golden `npm test` (scripts/golden-audio.mjs) |
 | `src/modules/car-physics.mjs` | — | физика машины (stepCar и подсистемы), ES-модуль; golden-replay `npm test` (scripts/golden-physics.mjs) |
 | `src/modules/route-geometry.mjs` | — | чистая геометрия трассы, ES-модуль; golden `npm test` (scripts/golden-route.mjs) |
@@ -36,7 +37,7 @@
 | `src/game/drive/10-wheel-cluster.js` | 47446–48109 | колесо BMW и цифровая приборная панель |
 | `src/game/drive/11-radio.js` | 48110–48392 | штатная магнитола в салоне (3D) |
 | `src/game/drive/12-arms.js` | 48393–48725 | руки водителя на руле (3D) |
-| `src/game/drive/13-rally-seed.js` | 48726–49026 | режим игры и генерация трассы по сиду ралли |
+| `src/game/drive/13-rally-seed.js` | 48726–49026 | режим/сид из URL + shim `src/modules/rally-seed.mjs` |
 | `src/game/drive/14-lantern-glsl.js` | 49027–49076 | GLSL фонарей-«волны» на встречной полосе |
 | `src/game/drive/15-lighting.js` | 49077–49334 | освещение: beam map, LOW_BEAM, WORLD_LIGHT, uniforms |
 | `src/game/drive/16-scene-helpers.js` | 49335–49430 | сцены world/room и 3D-хелперы piece/group/emitter |

@@ -290,6 +290,7 @@ function trackedMain() {
   append(moduleBundle('src/modules/route-geometry.mjs', 'route_geometry_module'), null);
   append(moduleBundle('src/modules/car-physics.mjs', 'car_physics_module'), null);
   append(moduleBundle('src/modules/audio-dsp.mjs', 'audio_dsp_module'), null);
+  append(moduleBundle('src/modules/rally-seed.mjs', 'rally_seed_module'), null);
   for (const file of MAIN_CHUNKS) {
     const raw = read(file);
     const stripped = raw.startsWith('// @module:');
