@@ -1,5 +1,6 @@
 // Smoke телефона (эмуляция сенсорного экрана): кнопки целиком на экране, не накрывают друг друга
 // и спидометр ни на одном размере; едут от касаний, в том числе двумя пальцами;
+// боковые зеркала настраиваются с телефона, а панель помещается на экран;
 // слайдер газа из редактора раскладки сохраняется и работает.
 // Использование: npm run build && npm run smoke:phone
 import { runSmoke } from './smoke-page.mjs';
@@ -7,7 +8,7 @@ import { runSmoke } from './smoke-page.mjs';
 const phone = (width, height) => ({ width, height, isMobile: true, hasTouch: true, isLandscape: width > height });
 const SCREENS = [[568, 320], [667, 375], [844, 390], [932, 430], [390, 844], [320, 568], [1024, 768]];
 
-await runSmoke('smoke-phone', 'раскладка на всех размерах, езда касаниями, слайдер газа',
+await runSmoke('smoke-phone', 'раскладка на всех размерах, езда касаниями, зеркала, слайдер газа',
   async ({ open, expect, log, metres, drivenPast }) => {
     const page = await open({
       hash: '#rally=0882B319',
@@ -91,6 +92,38 @@ await runSmoke('smoke-phone', 'раскладка на всех размерах
     // и без GPU идёт секундами, поэтому экранов здесь два: самый ходовой и самый тесный.
     await page.tap('#options');
     await page.waitForFunction(() => !document.getElementById('pause').hidden, { timeout: 300_000 });
+
+    // Боковые зеркала: пункт меню паузы, панель переведена и видна целиком, значения сохраняются.
+    await page.$eval('#openMirrors', (el) => el.scrollIntoView({ block: 'center' }));
+    await page.tap('#openMirrors');
+    await page.waitForFunction(() => !document.getElementById('mirrorPanel').hidden, { timeout: 300_000 });
+    const russian = await page.$eval('#mirrorPanel', (el) => [el, ...el.querySelectorAll('*')]
+      .flatMap((x) => [x.title, x.ariaLabel, x.children.length ? '' : x.textContent]).filter((x) => /[а-яё]/i.test(x)));
+    expect(!russian.length, 'зеркала не переведены: ' + russian.join(', '));
+    for (const [w, h] of [[320, 568], [844, 390], SCREENS[0]]) {
+      await resize(w, h);
+      const box = await page.$eval('#mirrorPanel', (el) => {
+        const { left, top, right, bottom } = el.getBoundingClientRect();
+        return { fits: left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight, scroll: el.scrollHeight - el.clientHeight };
+      });
+      expect(box.fits && box.scroll <= 1, `панель зеркал ${w}×${h}: ${JSON.stringify(box)}`);
+    }
+    const mirrors = () => page.evaluate(() => ['height', 'size'].map((key) => localStorage.getItem('minus34.v1.mirrors.' + key)).join());
+    const defaults = await page.$$eval('#mirrorPanel input', (inputs) => inputs.map((el) => el.defaultValue).join());
+    for (const id of ['mirrorHeight', 'mirrorSize']) {
+      const box = await page.$eval('#' + id, (el) => { const { x, y, width, height } = el.getBoundingClientRect(); return { x, y, width, height }; });
+      await page.touchscreen.tap(box.x + box.width * 0.9, box.y + box.height / 2);
+    }
+    const chosen = await page.$$eval('#mirrorPanel input', (inputs) => inputs.map((el) => el.value).join());
+    expect(chosen !== defaults && await mirrors() === chosen, `зеркала: выбрано ${chosen}, сохранено ${await mirrors()}`);
+    await page.tap('#mirrorRight');
+    expect(await page.$eval('#mirrorRight', (el) => el.ariaPressed) === 'true', 'вид на правое зеркало не включился');
+    await page.tap('#resetMirrors');
+    expect(await mirrors() === defaults, 'сброс зеркал не сработал: ' + await mirrors());
+    await page.tap('#closeMirrors');
+    expect(await page.evaluate(() => !document.getElementById('pause').hidden && document.activeElement.id === 'openMirrors'), 'из зеркал не вернулись в меню паузы');
+    log('зеркала: ' + defaults + ' → ' + chosen + ' → сброс');
+
     await page.$eval('#editTouch', (el) => el.scrollIntoView({ block: 'center' }));
     await page.tap('#editTouch');
     await page.waitForFunction(() => document.getElementById('touchEditor')?.open, { timeout: 300_000 });

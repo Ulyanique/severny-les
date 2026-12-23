@@ -129,8 +129,6 @@
     const updateShadows = setupWorldShadows(T, renderer, world, lightUniforms), updateCar = buildInterior();
     const landscape = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(w, h) }), cockpit = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: offline ? 4 : 0, resolveDepthBuffer: !handheld });
     const fx = new T.Scene(), eyeQuad = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
-    const lensInputs = ["barrel", "fringe", "edgeBlur"].map((name) => document.getElementById(name));
-    const lensDefaults = lensInputs.map((input) => Number(input.defaultValue));
     const u = { readRows: { value: new T.Vector4(1, 0, 0, h) }, noiseOrigin: { value: 0 }, actionLens: { value: 0 }, fringe: { value: 0 }, softEdge: { value: 0 }, previous: { value: new T.Matrix4() }, localBeam: { value: new T.Matrix4() }, eyePos: { value: cam.position }, tex: { value: landscape.texture }, inside: { value: cockpit.texture }, depth: { value: landscape.depthTexture }, tick: { value: 0 }, view: { value: 0 }, peek: { value: 0 }, spray: { value: new T.Vector2() }, glows: { value: Array.from({ length: 6 }, () => new T.Vector4()) } };
     u.sensorCrop = { value: new T.Vector2(1, 1) };
     u.rallyFlash = { value: 0 };
@@ -179,11 +177,9 @@
 varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: FX_SHADER });
     piece(fx, new T.PlaneGeometry(2, 2), screenMaterial);
     const captureLens = finishLens(T, w, h, renderer, eyeQuad, u);
-    function applyLens(values) {
-      const [shape, fringe, blur] = values.map((t) => t * 0.01);
-      u.actionLens.value = shape;
-      u.fringe.value = fringe;
-      u.softEdge.value = blur;
+    function applyLens() {
+      // Бочкообразная дисторсия объектива; аберрации и размытие краёв (fringe, softEdge) выключены.
+      u.actionLens.value = 0.17;
       setDriveFocal(0, true);
     }
     function setDriveFocal(kmh, force = false) {
@@ -198,5 +194,5 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       cam.updateProjectionMatrix();
       wc.updateProjectionMatrix();
     }
-    applyLens(lensDefaults);
+    applyLens();
     if (!handheld) sizeDrive(w, h);

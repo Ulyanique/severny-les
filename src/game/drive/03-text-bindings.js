@@ -7,7 +7,7 @@
         const at = original.indexOf(plain);
         bindings.push(() => target[field] = original.slice(0, at) + tr(plain) + original.slice(at + plain.length));
       }
-      for (const root of document.querySelectorAll("#intro,#pause,#hud,#finish,#crash,#moviePanel,#actions,#audioPanel,#seatPanel,#stage,#touch,#screenHelp")) {
+      for (const root of document.querySelectorAll("#intro,#pause,#hud,#finish,#crash,#moviePanel,#actions,#audioPanel,#seatPanel,#mirrorPanel,#stage,#touch,#screenHelp")) {
         const nodes = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
         let el = root;
         while (el) {

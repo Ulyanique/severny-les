@@ -7,7 +7,7 @@
  root.classList.add('handheld');
  const standalone=()=>root.classList.toggle('standalone',navigator.standalone===true||matchMedia('(display-mode:standalone)').matches);
  standalone();window.addEventListener('pageshow',standalone);
- const gameplay=e=>!e.target.closest?.('#intro,#languageBackdrop,#pause,#seatPanel,#mirrorPanel,#audioPanel,#lensPanel,dialog');
+ const gameplay=e=>!e.target.closest?.('#intro,#languageBackdrop,#pause,#seatPanel,#mirrorPanel,#audioPanel,dialog');
  // If the browser restores an already magnified tab, allow pinching it back.
  const stopZoom=e=>{if(e.cancelable&&gameplay(e)&&!(window.visualViewport?.scale>1.01))e.preventDefault()};
  for(const event of ['gesturestart','gesturechange'])document.addEventListener(event,stopZoom,{passive:false,capture:true});

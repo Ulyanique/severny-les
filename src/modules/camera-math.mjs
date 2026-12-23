@@ -7,12 +7,12 @@
 // deps = { cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre,
 //          driverCamera, reducedMotion, smoothEdge, mix, driverAxisX,
 //          activeFocal: () => число, lookUp/userYaw/userRoll/inspectMirror: () => ...,
-//          pioneerFocus: () => bool }
+//          panelBelow: () => bool (панель зеркал под кадром), pioneerFocus: () => bool }
 // Golden: scripts/golden-camera.mjs.
 
 export function createCameraRig(deps) {
   const { sin, exp, abs, min, max, PI } = Math;
-  const { cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre, driverCamera, reducedMotion, smoothEdge, mix, driverAxisX, activeFocal, lookUp, userYaw, userRoll, inspectMirror, pioneerFocus } = deps;
+  const { cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre, driverCamera, reducedMotion, smoothEdge, mix, driverAxisX, activeFocal, lookUp, userYaw, userRoll, inspectMirror, panelBelow, pioneerFocus } = deps;
 
   function impactPose(st) {
     const age = st.crashAge;
@@ -81,7 +81,9 @@ export function createCameraRig(deps) {
       cam.position.set(driverAxisX + driverCamera.x * 0.01, 1.083 + driverCamera.y * 0.01, 0.14 - driverCamera.forward * 0.01);
       const dx = (inspectMirror() < 0 ? -0.632 : 1.283) - cam.position.x;
       const dz = 0.878 + cam.position.z;
-      const yaw = Math.atan2(-dx, dz) - (inspectMirror() < 0 ? 0.145 : 0.108);
+      // Зеркало чуть левее центра: справа панель настроек. На телефоне в портрете она снизу.
+      const aside = panelBelow() ? 0 : inspectMirror() < 0 ? 0.145 : 0.108;
+      const yaw = Math.atan2(-dx, dz) - aside;
       cam.rotation.set(Math.atan2(1.04 - cam.position.y, Math.hypot(dx, dz)), yaw, 0, "YXZ");
     } else if (pioneerFocus()) {
       cam.position.set(0.191, 0.925, -0.108);

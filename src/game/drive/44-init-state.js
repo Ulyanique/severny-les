@@ -1,7 +1,7 @@
 // @module: инит: состояние mode/car, трекер ввода (первую строку build.mjs срезает; исходник — legacy v93)
-      const opts = get("options"), panel = get("lensPanel"), seatPanel = get("seatPanel"), stepSize = 1 / 120;
+      const opts = get("options"), seatPanel = get("seatPanel"), stepSize = 1 / 120;
       const mirrorPanel = get("mirrorPanel");
-      const tuning = (m) => m === "audio" || m === "lens" || m === "seat" || m === "mirrors";
+      const tuning = (m) => m === "audio" || m === "seat" || m === "mirrors";
       let mode = "ready", returnMode = "ready", car, clockLast = 0, carry = 0, practice = false, assisted = true, showHUD = launch?.hud ?? true;
       const lifetime = new AbortController();
       const watchWindow = (type, fn) => window.addEventListener(type, fn, { signal: lifetime.signal });
@@ -9,7 +9,7 @@
       let rankedRun = null;
       let atGrid = false, waitForTriggers = false, contextLost = false;
       const sprintMode = !endless;
-      let bypass = false, gamepadLast = [], drag = null, toastTimer, dirty = true, lastNote = -1, readyGas = false;
+      let gamepadLast = [], drag = null, toastTimer, dirty = true, lastNote = -1, readyGas = false;
       if (handheld) {
         const viewport = get("stage");
         const resized = () => {

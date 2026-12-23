@@ -290,9 +290,6 @@
         wiped() {
           if (writing && tape.ticks.length) wipe = true;
         },
-        changed() {
-          config = null;
-        },
         modeChanged() {
           if (writing) tape.radio.cut();
           config = null;
