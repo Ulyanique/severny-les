@@ -56,6 +56,7 @@
       if (!launch) driverDesk?.offer();
       if (!driverDesk?.open) offerQualityTip();
       window.isReady = true;
+      audioDrive.prefetch();
       requestAnimationFrame(animate);
     }
   }

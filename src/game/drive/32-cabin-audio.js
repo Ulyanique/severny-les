@@ -21,6 +21,7 @@
       let muted = saved("mute", "0") === "1", preview = "", since = 0, stamp = 0;
       const settings = {}, sliders = [], tabs = {}, controls = byId("mixControls");
       let mixDirty = true, waveReady = false;
+      const layers = /* @__PURE__ */ new Set();
       const idle = byId("testIdle"), gas = byId("testGas"), rpmLabel = byId("mixRPM");
       const bar = byId("duckBar"), reading = byId("duckValue");
       const decimal = (n, d = 0) => n.toFixed(d).replace(".", ",");
@@ -302,21 +303,26 @@
         entrySource.stop(context.currentTime + 0.06);
         entrySource = null;
       }
-      function enterRace() {
-        if (window.pioneer.playing) return;
-        if (!mix2 || muted || !settings.volume || document.hidden || read().mode !== "run") return;
+      function decodeEntry(data) {
+        const clip = context.createBuffer(2, data.length / 6, 48e3);
+        for (let ch = 0; ch < 2; ch++) {
+          const out = clip.getChannelData(ch);
+          for (let i = 0, p = ch * 3; i < out.length; i++, p += 6) {
+            const v = data[p] | data[p + 1] << 8 | data[p + 2] << 16;
+            out[i] = (v << 8) / 2147483648;
+          }
+        }
+        return clip;
+      }
+      const canEnter = () => !window.pioneer.playing && mix2 && !muted && settings.volume && !document.hidden && read().mode === "run";
+      async function enterRace() {
+        if (!canEnter()) return;
         try {
           if (!entryBuffer) {
-            const data = atob("__PCM_CABIN_ENTRY__");
-            const clip = context.createBuffer(2, data.length / 6, 48e3);
-            for (let ch = 0; ch < 2; ch++) {
-              const out = clip.getChannelData(ch);
-              for (let i = 0, p = ch * 3; i < out.length; i++, p += 6) {
-                const v = data.charCodeAt(p) | data.charCodeAt(p + 1) << 8 | data.charCodeAt(p + 2) << 16;
-                out[i] = (v << 8) / 2147483648;
-              }
-            }
-            entryBuffer = clip;
+            const asked = performance.now();
+            entryBuffer = decodeEntry(await getEntryPCM());
+            // Звук входа уместен только в начале заезда: опоздал — пропускаем до следующего.
+            if (performance.now() - asked > 1e3 || !canEnter()) return;
           }
           stopEntry();
           const src = context.createBufferSource();
@@ -352,6 +358,7 @@
         });
       }
       function reset() {
+        loadLayers();
         stopEntry();
         clean = true;
       }
@@ -373,10 +380,8 @@
         } else if (mode === "run" && car) latest = driveSoundState(car, settings.surface * 0.01, clean);
         else return;
         if (!waveReady && lastLantern && car && car.distance > lanternWaveStart - 620 && car.distance < 63300) {
-          const pcm = getWavePCM();
-          if (node.port) node.port.postMessage({ waveLoop: pcm });
-          else node.attachWave(pcm);
           waveReady = true;
+          getWavePCM().then((pcm) => attach("waveLoop", pcm), () => setTimeout(() => waveReady = false, 5e3));
         }
         latest.exhaust = settings.exhaust * 0.01;
         if (!node.port || mixDirty) latest.mix = settings;
@@ -392,6 +397,23 @@
         labels();
         adjust();
         notify(tr("\u0417\u0432\u0443\u043A \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435"));
+      }
+      function attach(layer, pcm) {
+        if (node.port) node.port.postMessage({ [layer]: pcm });
+        else node.attachLayer[layer](pcm);
+      }
+      // Мотор звучит сразу, удары и щётки подключаются по мере загрузки PCM.
+      // Не загрузилось — повторим при рестарте (reset).
+      function loadLayers() {
+        if (!node) return;
+        for (const [layer, load] of [["hitPCM", getImpactPCM], ["wipers", getWiperPCM]]) {
+          if (layers.has(layer)) continue;
+          layers.add(layer);
+          load().then((pcm) => attach(layer, pcm)).catch((error2) => {
+            layers.delete(layer);
+            console.warn("Sound layer unavailable", layer, error2);
+          });
+        }
       }
       async function start() {
         if (!context) {
@@ -413,8 +435,6 @@
             try {
               await context.audioWorklet.addModule(url);
               node = new AudioWorkletNode(context, "winter-six", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
-              node.port.postMessage({ hitPCM: getImpactPCM() });
-              node.port.postMessage({ wipers: getWiperPCM() });
               node.onprocessorerror = failure;
               node.port.onmessage = (e) => meter(e.data);
             } catch {
@@ -425,11 +445,11 @@
           }
           if (!node) {
             const render = makeStraightSix(context.sampleRate);
-            render.impactFx = createImpactLayer(context.sampleRate, getImpactPCM());
-            render.wiperFx = createWiperLayer(context.sampleRate, getWiperPCM());
             node = context.createScriptProcessor(1024, 0, 2);
-            node.attachWave = (pcm) => {
-              render.waveFx = createWaveLayer(context.sampleRate, pcm);
+            node.attachLayer = {
+              hitPCM: (pcm) => render.impactFx = createImpactLayer(context.sampleRate, pcm),
+              wipers: (pcm) => render.wiperFx = createWiperLayer(context.sampleRate, pcm),
+              waveLoop: (pcm) => render.waveFx = createWaveLayer(context.sampleRate, pcm)
             };
             node.onaudioprocess = (e) => {
               const out = e.outputBuffer;
@@ -438,6 +458,7 @@
             };
           }
           node.connect(mix2);
+          loadLayers();
           mixDirty = true;
           sync();
         } finally {
@@ -511,6 +532,9 @@
         stop,
         labels,
         enterRace,
+        prefetch() {
+          if (!muted) void prefetchPCM();
+        },
         dispose() {
           node?.disconnect();
           if (context && context.state !== "closed") context.close().catch(() => {

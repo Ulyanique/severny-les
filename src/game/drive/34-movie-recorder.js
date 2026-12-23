@@ -36,8 +36,8 @@
       const blocksPerFrame = rideSoundRate / fps, block = sampleRate / rideSoundRate;
       const activeSamples = ticks * (sampleRate / rideTickRate);
       const sound = makeStraightSix(sampleRate), pcm = new Float32Array(block * numberOfChannels);
-      sound.impactFx = createImpactLayer(sampleRate, getImpactPCM());
-      sound.wiperFx = createWiperLayer(sampleRate, getWiperPCM());
+      sound.impactFx = createImpactLayer(sampleRate, await getImpactPCM());
+      sound.wiperFx = createWiperLayer(sampleRate, await getWiperPCM());
       const left = pcm.subarray(0, block), right = pcm.subarray(block);
       const time = (i) => Math.round(i * 1e6 / fps);
       try {
@@ -79,7 +79,7 @@
             if (first >= activeSamples) pcm.fill(0);
             else {
               const state = states[b];
-              if (state.wave && !sound.waveFx) sound.waveFx = createWaveLayer(sampleRate, getWavePCM());
+              if (state.wave && !sound.waveFx) sound.waveFx = createWaveLayer(sampleRate, await getWavePCM());
               sound(left, right, state);
               const volume = state.mix.volume * 0.01;
               for (let j = 0; j < block; j++) {

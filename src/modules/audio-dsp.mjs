@@ -6,25 +6,22 @@
 // тела обязаны оставаться автономными (только параметры и Math внутри);
 // golden-тест scripts/golden-audio.mjs проверяет toString-roundtrip.
 //
-// Кэши PCM (waveCache/wiperBank/impactPCM) и driveSoundState остались в бандле:
+// Декодеры принимают Uint8Array: байты приходят из base64 (single-file) или из файла
+// (веб-сборка), см. loadPCM в 31-м чанке. Кэш PCM и driveSoundState остались в бандле:
 // driveSoundState зависит от lanternBend/glassSolver/rallySeed игрового скоупа,
 // а кэши — тривиальная обёртка над декодерами ниже.
 
-export function decodePCM16LE(base64) {
-  const data = atob(base64);
+export function decodePCM16LE(data) {
   const out = new Float32Array(data.length / 2);
   for (let i = 0; i < out.length; i++) {
-    const v = data.charCodeAt(2 * i) | data.charCodeAt(2 * i + 1) << 8;
+    const v = data[2 * i] | data[2 * i + 1] << 8;
     out[i] = (v << 16) / 2147483648;
   }
   return out;
 }
 
-export function decodeFloat32LE(base64) {
-  const bytes = atob(base64);
-  const bytesLE = new Uint8Array(bytes.length);
-  for (let i = 0; i < bytes.length; i++) bytesLE[i] = bytes.charCodeAt(i);
-  const view = new DataView(bytesLE.buffer);
+export function decodeFloat32LE(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const out = new Float32Array(bytes.length / 4);
   for (let i = 0; i < out.length; i++) out[i] = view.getFloat32(i * 4, true);
   return out;

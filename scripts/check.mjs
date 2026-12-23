@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { build, MAIN_CHUNKS, LOCALE_CHUNKS, BASE_CSS, NORTH_CSS } from './build.mjs';
+import { build, buildWeb, MAIN_CHUNKS, LOCALE_CHUNKS, BASE_CSS, NORTH_CSS } from './build.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.error('FAIL', msg); };
@@ -24,6 +24,13 @@ if (html === original) {
   while (i < Math.min(html.length, original.length) && html[i] === original[i]) i++;
   fail(`сборка отличается от оригинала с позиции ${i}:\n  сборка: ${JSON.stringify(html.slice(i - 80, i + 160))}\n  оригинал: ${JSON.stringify(original.slice(i - 80, i + 160))}`);
 }
+
+// Веб-сборка — та же игра: возвращаем ассеты внутрь и получаем single-file.
+const web = buildWeb();
+let inlined = web.html;
+for (const [url, { inline }] of web.files) inlined = inlined.split(url).join(inline);
+if (inlined !== html) fail('веб-сборка с возвращёнными внутрь ассетами не равна single-file');
+else ok(`веб-сборка == single-file: HTML ${web.html.length} chars + ${web.files.size} файлов в assets/`);
 
 // Синтаксис всех скриптов (не выполнение).
 const scripts = [...html.matchAll(/<script>(.*?)<\/script>/gs)].map((m) => m[1]);

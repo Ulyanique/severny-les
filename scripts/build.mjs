@@ -138,17 +138,32 @@ export function assembleCss(files) {
   }).join('');
 }
 
+// Веб-сборка: тяжёлые ассеты — отдельными файлами с хэшем содержимого в имени
+// (можно кешировать навсегда). files: URL -> { data: Buffer, inline: string }, где inline —
+// то, что стоит на этом месте в single-file (check сверяет сборки обратной подстановкой).
+// files === null — single-file, всё внутри HTML.
+function assetRef(files, file, prefix = '') {
+  const data = fs.readFileSync(file);
+  const inline = prefix + data.toString('base64');
+  if (!files) return inline;
+  const { name, ext } = path.parse(file);
+  const hash = crypto.createHash('sha256').update(data).digest('hex').slice(0, 10);
+  const url = `assets/${name}.${hash}${ext}`;
+  files.set(url, { data, inline });
+  return url;
+}
+
 // Объект countryFlags генерируется из россыпи WebP-файлов: один файл — одна страна,
 // порядок записей — по коду страны (как в оригинале).
-function countryFlagsEntries() {
+function countryFlagsEntries(assets) {
   const dir = 'src/assets/flags';
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp')).sort();
   if (!files.length) throw new Error('нет файлов флагов в ' + dir);
   return files.map((file, i) => {
     const code = file.slice(0, -'.webp'.length);
     if (!/^[A-Z]{2}$/.test(code)) throw new Error(`файл флага должен называться <CC>.webp, получено ${file}`);
-    const b64 = fs.readFileSync(path.join(dir, file)).toString('base64');
-    return `    ${code}: "data:image/webp;base64,${b64}"${i < files.length - 1 ? ',' : ''}`;
+    const src = assetRef(assets, path.join(dir, file), 'data:image/webp;base64,');
+    return `    ${code}: "${src}"${i < files.length - 1 ? ',' : ''}`;
   }).join('\n');
 }
 
@@ -243,7 +258,7 @@ function moduleBundle(file, globalName) {
 // строка знает свой исходный файл и строку. Подстановки токенов выполняются по строкам;
 // новые строки от ассетов получают провенанс ассета (шейдеры — честные .glsl-строки).
 // Итоговая строка при выключенной карте байт-в-байт та же, что при прямой конкатенации.
-function trackedMain() {
+function trackedMain(assets) {
   const lines = [];   // тексты строк без '\n'
   const prov = [];    // {file|null, line(1-based)} на строку, null = сгенерировано
   let open = false;   // последняя строка не завершена (нет trailing '\n')
@@ -309,7 +324,7 @@ function trackedMain() {
     append(body, file, stripped ? 2 : 1);
   }
   for (const [token, file] of Object.entries(BINARY_TOKENS)) {
-    subst(token, fs.readFileSync(file).toString('base64'), null, 1, file);
+    subst(token, assetRef(assets, file), null, 1, file);
   }
   for (const [token, file] of Object.entries(SHADER_TOKENS)) {
     subst(token, read(file), file, 1, file);
@@ -320,7 +335,7 @@ function trackedMain() {
     if (spec.stripHeader) { value = stripModuleHeader(value, spec.stripHeader); firstLine = 2; }
     subst(token, value, spec.file, firstLine, spec.file);
   }
-  subst('__COUNTRY_FLAGS__', countryFlagsEntries(), null, 1, 'src/assets/flags/');
+  subst('__COUNTRY_FLAGS__', countryFlagsEntries(assets), null, 1, 'src/assets/flags/');
   subst('__LANTERN_GLYPHS__', lanternGlyphCases(), null, 1, 'src/assets/lantern-glyphs.json');
   // URL API рекордов: config/records-api.json, переопределяется env RECORDS_API_URL.
   const recordsApi = process.env.RECORDS_API_URL || JSON.parse(read('config/records-api.json')).apiBaseUrl;
@@ -360,8 +375,8 @@ function buildSourceMap(prov) {
   return { version: 3, sources, names: [], mappings: mappings.join(';') };
 }
 
-export function assembleMainJs({ sourcemap = false } = {}) {
-  const { lines, prov } = trackedMain();
+export function assembleMainJs({ sourcemap = false, files = null } = {}) {
+  const { lines, prov } = trackedMain(files);
   let main = lines.join('\n');
   if (sourcemap) {
     const map = buildSourceMap(prov);
@@ -370,24 +385,39 @@ export function assembleMainJs({ sourcemap = false } = {}) {
   return main;
 }
 
-export function build({ sourcemap = false } = {}) {
+export function build({ sourcemap = false, files = null } = {}) {
   let html = read('index.html');
   const values = {
     '%%TOUCH_JS%%': stripModuleHeader(read('src/scripts/bootstrap/touch.js'), 'js'),
     '%%STYLE_BASE%%': assembleCss(BASE_CSS),
     '%%STYLE_NORTH%%': assembleCss(NORTH_CSS),
     '%%LOCALE_JS%%': assembleJs(LOCALE_CHUNKS),
-    '%%SOUND_DATA_URI%%': 'data:audio/mp4;base64,' + fs.readFileSync('src/assets/sound-loop.mp4').toString('base64'),
+    '%%SOUND_DATA_URI%%': assetRef(files, 'src/assets/sound-loop.mp4', 'data:audio/mp4;base64,'),
     '%%ERROR_JS%%': stripModuleHeader(read('src/scripts/bootstrap/error-handler.js'), 'js'),
-    '%%MAIN_JS%%': assembleMainJs({ sourcemap }),
+    '%%MAIN_JS%%': assembleMainJs({ sourcemap, files }),
   };
   for (const [token, value] of Object.entries(values)) html = substitute(html, token, value, 'index.html');
   if (html.includes('%%')) throw new Error('в сборке остались токены %%...%%');
   return html;
 }
 
+// Веб-сборка: { html, files }.
+export function buildWeb({ sourcemap = false } = {}) {
+  const files = new Map();
+  return { html: build({ sourcemap, files }), files };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isMain && process.argv.includes('--web')) {
+  const { html, files } = buildWeb();
+  // Старые хэши не должны копиться и попадать в деплой.
+  fs.rmSync('dist/web', { recursive: true, force: true });
+  fs.mkdirSync('dist/web/assets', { recursive: true });
+  for (const [url, { data }] of files) fs.writeFileSync(path.join('dist/web', url), data);
+  fs.writeFileSync('dist/web/index.html', html);
+  const total = [...files.values()].reduce((sum, { data }) => sum + data.length, 0);
+  console.log(`dist/web/index.html  ${html.length} chars, assets/: ${files.size} файлов, ${total} байт`);
+} else if (isMain) {
   const html = build();
   fs.mkdirSync('dist', { recursive: true });
   fs.writeFileSync('dist/index.html', html);
