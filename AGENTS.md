@@ -58,6 +58,9 @@ const browser = await puppeteer.launch({
   `assets/<имя>.<хэш>` в веб-версии; `check` доказывает их равенство обратной
   подстановкой. PCM доступен только асинхронно (`get*PCM()` возвращают Promise и могут
   упасть): без слоёв ударов и щёток звук обязан работать, повтор — в `reset()`.
+- Иконки: мастера `src/assets/icons/icon.svg` и `favicon.svg`, PNG рендерит
+  `npm run icons` и они хранятся в git. Манифест и PNG попадают только в веб-версию;
+  `display` должен оставаться `standalone` — по нему `touch.js` узнаёт режим приложения.
 - `config/records-api.json` — URL API рекордов (Cloudflare Worker);
   env `RECORDS_API_URL` переопределяет при сборке. `npm run dev` по умолчанию
   собирает с `off`: тестовые заезды не должны попадать в боевую таблицу.
