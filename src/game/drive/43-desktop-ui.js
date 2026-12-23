@@ -162,10 +162,12 @@
         get("repeat").title = "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0432\u044B\u0431\u043E\u0440\u0443 \u0437\u0430\u0435\u0437\u0434\u0430";
         get("viewOptions").prepend(get("hidehud"));
         get("viewOptions").after(get("movieTools"));
-        const icons = ["M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8", "M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4", "M3 7h3l2-3h8l2 3h3v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"];
-        for (const [i, id] of ["openControls", "openAudio", "openSeat"].entries()) {
+        const icons = ["M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8", "M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4", "M3 7h3l2-3h8l2 3h3v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0", "M5 6h11a4 4 0 0 1 4 4v1a6 6 0 0 1-6 6H8a4 4 0 0 1-4-4V7zM4 14l-2 4"];
+        // Зеркала настраиваются только на телефоне: на большом экране хватает их обычного размера.
+        const sections = ["openControls", "openAudio", "openSeat", ...phoneLayout ? ["openMirrors"] : []];
+        for (const [i, id] of sections.entries()) {
           const b = get(id);
-          const name = ["\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435", "\u0417\u0432\u0443\u043A", "\u041F\u043E\u0441\u0430\u0434\u043A\u0430 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432"][i];
+          const name = ["\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435", "\u0417\u0432\u0443\u043A", "\u041F\u043E\u0441\u0430\u0434\u043A\u0430 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432", "\u0411\u043E\u043A\u043E\u0432\u044B\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u0430"][i];
           b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><span>${name}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
           get("preferences").append(b);
         }

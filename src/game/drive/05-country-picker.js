@@ -26,6 +26,7 @@
         pic.width = 24;
         pic.height = 18;
         pic.onerror = () => el.textContent = code;
+        pic.loading = "lazy";
         pic.src = countryFlags[code];
         el.append(pic);
         return el;

@@ -73,10 +73,6 @@
           get("openSeat").focus();
           return;
         }
-        if (mode === "lens") {
-          setMode("pause");
-          return;
-        }
         if (mode === "pause") {
           setMode(returnMode);
           return;

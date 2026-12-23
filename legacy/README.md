@@ -2,7 +2,7 @@
 
 | Файл | Что |
 |---|---|
-| `minus-34-baseline.html` | **Принятый эталон сборки**: `npm run check` требует, чтобы `dist/index.html` из `src/` был байт-в-байт равен этому файлу. Сдвигается осознанно при содержательных правках (сначала smoke, потом `cp dist/index.html legacy/minus-34-baseline.html`). Сейчас: v93 + модульность + миграция storage. |
+| `minus-34-baseline.html` | **Принятый эталон сборки**: `npm run check` требует, чтобы `dist/index.html` из `src/` был байт-в-байт равен этому файлу. Сдвигается осознанно при содержательных правках (сначала smoke, потом `cp dist/index.html legacy/minus-34-baseline.html`). Сейчас: v93 + модульность + миграция storage + пауза при потере WebGL-контекста. |
 | `severny-les-v44-iphone.html` | v44 «iphone» — оптимизация производительности v42 для iPhone. Уже включена в v93, отдельного развития не требует. |
 | `severny-les-v42.html` | v42 «Северный лес · BMW Winter Drive» — базовая версия, от которой произошли v44 и v93. |
 

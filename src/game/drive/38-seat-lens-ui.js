@@ -25,7 +25,7 @@
           } catch {
           }
         }
-        if (seat) repaintRanges.push(() => apply(false));
+        if (seat || mirrors) repaintRanges.push(() => apply(false));
         function reset() {
           slider.value = slider.defaultValue;
           apply(true);
@@ -85,16 +85,8 @@
         for (const [id, k] of mirrorViews) get(id).setAttribute("aria-pressed", String(k === side));
         lens();
       }, lens = function() {
-        const vals = lensInputs.map((v) => {
-          v.style.setProperty("--level", v.value + "%");
-          v.previousElementSibling.querySelector("output").value = v.value + "%";
-          return +v.value;
-        });
-        applyLens(bypass ? [0, 0, 0] : vals);
+        applyLens();
         dirty = true;
-        panel.classList.toggle("bypass", bypass);
-        get("compareLens").setAttribute("aria-pressed", String(bypass));
-        get("compareLens").innerHTML = (bypass ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u044D\u0444\u0444\u0435\u043A\u0442\u044B" : "\u0411\u0435\u0437 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432") + " <kbd>B</kbd>";
       }, unfocus = function() {
         audioDrive.stop();
         clearKeys();

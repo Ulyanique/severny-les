@@ -169,7 +169,7 @@
         }
       }, animate = function(now) {
         if (lifetime.signal.aborted) return;
-        if (movie.blocked) {
+        if (movie.blocked || contextLost) {
           clockLast = now;
           requestAnimationFrame(animate);
           return;
@@ -252,14 +252,13 @@
           camera: { ...driverCamera },
           speed: { ...speedLens },
           mirrors: { ...mirrorSettings },
-          optics: bypass ? [0, 0, 0] : lensInputs.map((x) => +x.value),
           audio: audioDrive.preset()
         };
       }, setView = function(p) {
         Object.assign(driverCamera, p.camera);
         Object.assign(speedLens, p.speed);
         updateCar.setMirrors(p.mirrors.height, p.mirrors.size);
-        applyLens(p.optics);
+        applyLens();
       }, takeSnapshot = function() {
         const saved = structuredClone({ car, tracker, userYaw, lookUp, userRoll });
         const resetParts = [glassSolver.checkpoint(), updSnow.checkpoint(), updateCar.checkpoint(), roadside.checkpoint(), poleImpacts.checkpoint()];

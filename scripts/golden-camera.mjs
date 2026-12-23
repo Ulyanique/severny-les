@@ -126,7 +126,7 @@ for (const sc of SCEN) {
     driverCamera: { ...sc.dc }, reducedMotion: { matches: sc.reduced },
     smoothEdge, mix, driverAxisX: -0.05,
     activeFocal: () => env.activeFocal, lookUp: () => env.lookUp, userYaw: () => env.userYaw,
-    userRoll: () => env.userRoll, inspectMirror: () => env.inspectMirror,
+    userRoll: () => env.userRoll, inspectMirror: () => env.inspectMirror, panelBelow: () => false,
     pioneerFocus: () => env.focus
   });
   const snaps = [];

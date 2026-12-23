@@ -149,6 +149,10 @@
         renderer2.render(scene, cam2);
       }
       const lampKeys = Array(6);
+      // Тайлы ламп кешируются по ключу; после потери контекста атлас пуст, поэтому кеш недействителен.
+      renderer2.domElement.addEventListener("webglcontextrestored", () => {
+        for (const slot of slots) slot.key = null;
+      });
       return function updateShadows2(state) {
         const oldTarget = renderer2.getRenderTarget(), auto = renderer2.autoClear;
         const oldXr = renderer2.xr.enabled;

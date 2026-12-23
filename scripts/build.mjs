@@ -138,17 +138,51 @@ export function assembleCss(files) {
   }).join('');
 }
 
+// Веб-сборка: тяжёлые ассеты — отдельными файлами с хэшем содержимого в имени
+// (можно кешировать навсегда). files: URL -> { data: Buffer, inline: string }, где inline —
+// то, что стоит на этом месте в single-file (check сверяет сборки обратной подстановкой).
+// files === null — single-file, всё внутри HTML.
+function assetRef(files, file, prefix = '') {
+  const data = fs.readFileSync(file);
+  const inline = prefix + data.toString('base64');
+  if (!files) return inline;
+  const { name, ext } = path.parse(file);
+  const hash = crypto.createHash('sha256').update(data).digest('hex').slice(0, 10);
+  const url = `assets/${name}.${hash}${ext}`;
+  files.set(url, { data, inline });
+  return url;
+}
+
+// Иконки: favicon есть в обеих сборках (в single-file — внутри HTML). PNG для Safari/iOS и
+// манифест нужны только сайту: установить на экран «Домой» можно лишь страницу по HTTP.
+// PNG рендерит scripts/icons.mjs из src/assets/icons/icon.svg и favicon.svg.
+// Имя манифеста постоянное, без хэша: по нему браузер узнаёт установленное приложение.
+const ICONS = 'src/assets/icons/';
+function faviconTag(files) {
+  return `<link rel="icon" type="image/svg+xml" href="${assetRef(files, 'src/assets/icons/favicon.svg', 'data:image/svg+xml;base64,')}">`;
+}
+function webIconTags(files) {
+  const manifest = JSON.parse(read('src/assets/icons/manifest.webmanifest'));
+  for (const icon of manifest.icons) icon.src = assetRef(files, ICONS + icon.src);
+  files.set('manifest.webmanifest', { data: Buffer.from(JSON.stringify(manifest)), inline: null });
+  return [
+    `<link rel="icon" type="image/png" sizes="32x32" href="${assetRef(files, 'src/assets/icons/favicon-32.png')}">`,
+    `<link rel="apple-touch-icon" href="${assetRef(files, 'src/assets/icons/apple-touch-icon.png')}">`,
+    '<link rel="manifest" href="manifest.webmanifest">',
+  ].map((tag) => tag + '\n').join('');
+}
+
 // Объект countryFlags генерируется из россыпи WebP-файлов: один файл — одна страна,
 // порядок записей — по коду страны (как в оригинале).
-function countryFlagsEntries() {
+function countryFlagsEntries(assets) {
   const dir = 'src/assets/flags';
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp')).sort();
   if (!files.length) throw new Error('нет файлов флагов в ' + dir);
   return files.map((file, i) => {
     const code = file.slice(0, -'.webp'.length);
     if (!/^[A-Z]{2}$/.test(code)) throw new Error(`файл флага должен называться <CC>.webp, получено ${file}`);
-    const b64 = fs.readFileSync(path.join(dir, file)).toString('base64');
-    return `    ${code}: "data:image/webp;base64,${b64}"${i < files.length - 1 ? ',' : ''}`;
+    const src = assetRef(assets, path.join(dir, file), 'data:image/webp;base64,');
+    return `    ${code}: "${src}"${i < files.length - 1 ? ',' : ''}`;
   }).join('\n');
 }
 
@@ -243,7 +277,7 @@ function moduleBundle(file, globalName) {
 // строка знает свой исходный файл и строку. Подстановки токенов выполняются по строкам;
 // новые строки от ассетов получают провенанс ассета (шейдеры — честные .glsl-строки).
 // Итоговая строка при выключенной карте байт-в-байт та же, что при прямой конкатенации.
-function trackedMain() {
+function trackedMain(assets) {
   const lines = [];   // тексты строк без '\n'
   const prov = [];    // {file|null, line(1-based)} на строку, null = сгенерировано
   let open = false;   // последняя строка не завершена (нет trailing '\n')
@@ -309,7 +343,7 @@ function trackedMain() {
     append(body, file, stripped ? 2 : 1);
   }
   for (const [token, file] of Object.entries(BINARY_TOKENS)) {
-    subst(token, fs.readFileSync(file).toString('base64'), null, 1, file);
+    subst(token, assetRef(assets, file), null, 1, file);
   }
   for (const [token, file] of Object.entries(SHADER_TOKENS)) {
     subst(token, read(file), file, 1, file);
@@ -320,7 +354,7 @@ function trackedMain() {
     if (spec.stripHeader) { value = stripModuleHeader(value, spec.stripHeader); firstLine = 2; }
     subst(token, value, spec.file, firstLine, spec.file);
   }
-  subst('__COUNTRY_FLAGS__', countryFlagsEntries(), null, 1, 'src/assets/flags/');
+  subst('__COUNTRY_FLAGS__', countryFlagsEntries(assets), null, 1, 'src/assets/flags/');
   subst('__LANTERN_GLYPHS__', lanternGlyphCases(), null, 1, 'src/assets/lantern-glyphs.json');
   // URL API рекордов: config/records-api.json, переопределяется env RECORDS_API_URL.
   const recordsApi = process.env.RECORDS_API_URL || JSON.parse(read('config/records-api.json')).apiBaseUrl;
@@ -360,8 +394,8 @@ function buildSourceMap(prov) {
   return { version: 3, sources, names: [], mappings: mappings.join(';') };
 }
 
-export function assembleMainJs({ sourcemap = false } = {}) {
-  const { lines, prov } = trackedMain();
+export function assembleMainJs({ sourcemap = false, files = null } = {}) {
+  const { lines, prov } = trackedMain(files);
   let main = lines.join('\n');
   if (sourcemap) {
     const map = buildSourceMap(prov);
@@ -370,24 +404,59 @@ export function assembleMainJs({ sourcemap = false } = {}) {
   return main;
 }
 
-export function build({ sourcemap = false } = {}) {
+export function build({ sourcemap = false, files = null, webHead = '' } = {}) {
   let html = read('index.html');
   const values = {
+    '%%ICONS%%': webHead + faviconTag(files),
     '%%TOUCH_JS%%': stripModuleHeader(read('src/scripts/bootstrap/touch.js'), 'js'),
     '%%STYLE_BASE%%': assembleCss(BASE_CSS),
     '%%STYLE_NORTH%%': assembleCss(NORTH_CSS),
     '%%LOCALE_JS%%': assembleJs(LOCALE_CHUNKS),
-    '%%SOUND_DATA_URI%%': 'data:audio/mp4;base64,' + fs.readFileSync('src/assets/sound-loop.mp4').toString('base64'),
+    '%%SOUND_DATA_URI%%': assetRef(files, 'src/assets/sound-loop.mp4', 'data:audio/mp4;base64,'),
     '%%ERROR_JS%%': stripModuleHeader(read('src/scripts/bootstrap/error-handler.js'), 'js'),
-    '%%MAIN_JS%%': assembleMainJs({ sourcemap }),
+    '%%MAIN_JS%%': assembleMainJs({ sourcemap, files }),
   };
   for (const [token, value] of Object.entries(values)) html = substitute(html, token, value, 'index.html');
   if (html.includes('%%')) throw new Error('в сборке остались токены %%...%%');
   return html;
 }
 
+// Регистрация service worker — после титула и фоновой докачки звука (событие шлёт 46-init-run.js):
+// первую загрузку она не задерживает, а звук попадает в кеш из HTTP-кеша, без второго скачивания.
+const OFFLINE_SCRIPT = `<script>navigator.serviceWorker&&addEventListener('minus34-loaded',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),{once:true})</script>\n`;
+
+// Игра без интернета: sw.js знает хэш страницы, звук качает сразу, флаги — по мере показа.
+function serviceWorker(html, files) {
+  const assets = [...files.keys()].filter((url) => url.startsWith('assets/'));
+  const offline = {
+    pageHash: 'sha256-' + crypto.createHash('sha256').update(html).digest('base64'),
+    sounds: assets.filter((url) => url.endsWith('.bin')),
+    assets,
+  };
+  return Buffer.from(substitute(read('src/web/sw.js').replace(/^(\/\/.*\n)+/, ''), '__OFFLINE__', JSON.stringify(offline), 'sw.js'));
+}
+
+// Веб-сборка: { html, files, webHead }; webHead — теги, которых нет в single-file.
+// offline: false — без service worker (dev-сервер: его кеш мешал бы разработке).
+export function buildWeb({ sourcemap = false, offline = true } = {}) {
+  const files = new Map();
+  const webHead = webIconTags(files) + (offline ? OFFLINE_SCRIPT : '');
+  const html = build({ sourcemap, files, webHead });
+  if (offline) files.set('sw.js', { data: serviceWorker(html, files), inline: null });
+  return { html, files, webHead };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isMain && process.argv.includes('--web')) {
+  const { html, files } = buildWeb();
+  // Старые хэши не должны копиться и попадать в деплой.
+  fs.rmSync('dist/web', { recursive: true, force: true });
+  fs.mkdirSync('dist/web/assets', { recursive: true });
+  for (const [url, { data }] of files) fs.writeFileSync(path.join('dist/web', url), data);
+  fs.writeFileSync('dist/web/index.html', html);
+  const total = [...files.values()].reduce((sum, { data }) => sum + data.length, 0);
+  console.log(`dist/web/index.html  ${html.length} chars, assets/: ${files.size} файлов, ${total} байт`);
+} else if (isMain) {
   const html = build();
   fs.mkdirSync('dist', { recursive: true });
   fs.writeFileSync('dist/index.html', html);

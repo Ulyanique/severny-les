@@ -3,6 +3,7 @@
     const tilt = V(), headOrigin = V();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     // Поза камеры водителя/импактов — ES-модуль src/modules/camera-math.mjs (golden: scripts/golden-camera.mjs).
+    const stackedPanel = window.matchMedia("(max-width: 565px) and (orientation: portrait)");
     const cameraRig = camera_math_module.createCameraRig({
       cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre,
       driverCamera, reducedMotion, smoothEdge, mix, driverAxisX,
@@ -11,6 +12,7 @@
       userYaw: () => userYaw,
       userRoll: () => userRoll,
       inspectMirror: () => inspectMirror,
+      panelBelow: () => stackedPanel.matches,
       pioneerFocus: () => window.pioneer.focus
     });
     const impactPose = cameraRig.impactPose;

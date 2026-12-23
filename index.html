@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+%%ICONS%%
 <title>−34° · Ралли и спринт · v93 · Pioneer</title>
 <script>%%TOUCH_JS%%</script>
 <style>%%STYLE_BASE%%</style><style>%%STYLE_NORTH%%</style>
@@ -95,7 +96,7 @@
 <div id="pauseMode" class="tag">−34° &nbsp; / &nbsp; 2,5 км</div><h2 id="menuTitle">Пауза</h2>
 <div class="row"><button id="resume" class="primary">Продолжить</button><button id="repeat" title="С начала · R">На старт</button></div>
 <div id="frameReport" hidden><span id="frameValues"></span><span id="frameLow"></span></div>
-<div class="options"><button id="assist" aria-pressed="true">Помощь · вкл</button><button id="optic">Оптика</button><button id="hidehud" aria-pressed="true">Интерфейс</button><button id="wipe">Взмах щёток</button></div>
+<div class="options"><button id="assist" aria-pressed="true">Помощь · вкл</button><button id="hidehud" aria-pressed="true">Интерфейс</button><button id="wipe">Взмах щёток</button></div>
 <div id="movieTools">
 <button id="moviePause" title="MP4 · Full HD · 30 кадров/с · Стерео" aria-keyshortcuts="V"><i aria-hidden="true"></i><strong id="moviePauseText">Записать заезд</strong><kbd>V</kbd></button>
 <button id="movieRetry" hidden>Повторить экспорт</button><button id="movieLast" hidden>Последний MP4</button></div>
@@ -177,19 +178,6 @@
  </div>
  <div class="row"><button id="resetSeat" title="Вернуть начальные настройки посадки и объектива">Сбросить</button><button id="closeSeat" class="primary">Готово <kbd>Esc</kbd></button></div>
 </section>
-<section id="lensPanel" aria-label="Оптика" hidden>
- <div class="topline"><strong>Оптика</strong><button id="closeLens" title="Закрыть" aria-label="Закрыть настройки"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
- <div id="sliders">
- <label for="barrel">Искажение<output for="barrel">17%</output></label>
- <input type="range" min="0" max="100" step="1" value="17" id="barrel" aria-label="Бочкообразная дисторсия">
- <label for="fringe">Хроматические аберрации<output for="fringe">0%</output></label>
- <input type="range" min="0" max="100" step="1" value="0" id="fringe" aria-label="Хроматические аберрации">
- <label for="edgeBlur">Размытие краёв<output for="edgeBlur">0%</output></label>
- <input type="range" min="0" max="100" step="1" value="0" id="edgeBlur" aria-label="Размытие краёв">
- </div>
- <div class="row"><button id="compareLens" aria-pressed="false">Без эффектов <kbd>B</kbd></button><button id="resetLens" title="Начальные значения">Сбросить</button></div>
-</section>
-
 <section id="finish" hidden><div><div class="tag" id="finishTitle">Финиш &nbsp; / &nbsp; 2,5 км</div><h2 id="total"></h2>
 <p id="result"></p><div class="row"><button id="again" class="primary" aria-keyshortcuts="R Enter"><kbd>R</kbd> Ещё заезд</button><button id="finishMenu">Меню</button></div></div></section>
 <section id="crash" hidden aria-labelledby="crashTitle" aria-describedby="crashDistance">

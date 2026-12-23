@@ -376,6 +376,7 @@ html.handheld body.north.home.driverPage #intro h1[dir] {
     #pause,
     #audioPanel,
     #seatPanel,
+    #mirrorPanel,
     #moviePanel,
     #finish,
     #crash
@@ -477,24 +478,27 @@ html.handheld body.north.home.driverPage #intro h1[dir] {
   min-width: 0;
   flex: 1;
 }
-.handheld .north #seatPanel {
+.handheld .north :is(#seatPanel, #mirrorPanel) {
   padding: 14px;
   max-height: var(--phone-safe);
   right: var(--edgeR);
   width: min(340px, 46vw);
 }
-.handheld .north #seatPanel button {
+.handheld .north :is(#seatPanel, #mirrorPanel) button {
   white-space: normal;
   height: auto;
   min-height: 38px;
 }
-.handheld .north :is(#audioPanel, #seatPanel, #pause) input[type="range"] {
+.handheld
+  .north
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
+  input[type="range"] {
   height: 34px;
   touch-action: pan-y;
 }
 .handheld
   .north
-  :is(#audioPanel, #seatPanel, #pause)
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
   input[type="range"]::-webkit-slider-thumb {
   height: 18px;
   width: 18px;
@@ -502,18 +506,21 @@ html.handheld body.north.home.driverPage #intro h1[dir] {
 }
 .handheld
   .north
-  :is(#audioPanel, #seatPanel, #pause)
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
   input[type="range"]::-moz-range-thumb {
   height: 18px;
   width: 18px;
 }
 @media (orientation: portrait) and (max-width: 565px) {
-  .handheld .north #seatPanel {
+  .handheld .north :is(#seatPanel, #mirrorPanel) {
     width: min(376px, var(--phone-w));
     right: 50%;
     bottom: var(--edgeB);
     max-height: calc(50dvh - var(--edgeB));
     padding: 12px 15px;
+  }
+  .handheld .north #mirrorPanel {
+    max-height: calc(50dvh + 10px);
   }
 }
 .handheld .north dialog.menu {

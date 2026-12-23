@@ -152,10 +152,10 @@
   white-space: nowrap;
   min-width: 40px;
 }
-.north #seatPanel .cameraScale {
+.north :is(#seatPanel, #mirrorPanel) .cameraScale {
   gap: 6px;
 }
-.north :is(#seatPanel, #audioPanel) output {
+.north :is(#seatPanel, #mirrorPanel, #audioPanel) output {
   white-space: nowrap;
 }
 .north #qualityHint span {
@@ -174,6 +174,7 @@
     #actions #qualityHint span,
     #pause,
     #seatPanel,
+    #mirrorPanel,
     #audioPanel,
     #finish,
     #crash,
@@ -200,6 +201,7 @@
     #pause *,
     #audioPanel *,
     #seatPanel *,
+    #mirrorPanel *,
     #moviePanel *,
     #rallyBest,
     #noteDistance,
@@ -235,7 +237,7 @@
 }
 :lang(ar) .north #preferences span,
 :lang(ar) .north #qualityHint span,
-:lang(ar) .north #seatPanel .cameraScale,
+:lang(ar) .north :is(#seatPanel, #mirrorPanel) .cameraScale,
 :lang(ar) .north #audioPanel label {
   text-align: right;
 }
@@ -265,7 +267,11 @@
 :lang(ar) .north #note > div {
   text-align: right;
 }
-:lang(ar) .north :is(#seatPanel, #audioPanel) .cameraScale output {
+:lang(ar)
+  .north
+  :is(#seatPanel, #mirrorPanel, #audioPanel)
+  .cameraScale
+  output {
   margin-inline-start: auto;
 }
 :lang(ar) .north #qualityHint {

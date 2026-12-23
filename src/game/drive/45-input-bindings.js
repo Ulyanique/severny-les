@@ -130,24 +130,6 @@
         for (const reset of mirrorDefaults) reset();
       });
       click("closeMirrors", pause);
-      for (const v of lensInputs) {
-        v.value = v.defaultValue;
-        v.oninput = () => {
-          bypass = false;
-          lens();
-        };
-      }
-      click("optic", () => setMode("lens"));
-      click("closeLens", () => setMode("pause"));
-      click("compareLens", () => {
-        bypass = !bypass;
-        lens();
-      });
-      click("resetLens", () => {
-        lensInputs.forEach((v, i) => v.value = lensDefaults[i]);
-        bypass = false;
-        lens();
-      });
       get("pause").onpointerdown = (e) => {
         if (e.target === get("pause")) pause();
       };
@@ -211,12 +193,6 @@
           screenSize();
           return;
         }
-        if (phoneLayout && key === "KeyB") {
-          bypass = !bypass;
-          lens();
-          movie.changed();
-          return;
-        }
         if (key === "KeyR") {
           restartGrid();
           return;
@@ -258,6 +234,20 @@
         if (document.hidden) unfocus();
         clockLast = performance.now();
       });
+      // Потеря WebGL-контекста (сон телефона, сброс драйвера): без кадра ехать нельзя —
+      // ставим паузу и замораживаем animate, пока браузер не вернёт контекст.
+      // lifetime отсекает намеренный forceContextLoss при смене трассы.
+      canvas.addEventListener("webglcontextlost", () => {
+        contextLost = true;
+        if (exportingMovie) movie.dismiss();
+        unfocus();
+      }, { signal: lifetime.signal });
+      canvas.addEventListener("webglcontextrestored", () => {
+        contextLost = false;
+        unfocus();
+        nextRear = null;
+        dirty = true;
+      }, { signal: lifetime.signal });
       canvas.onpointerdown = (e) => {
         if (car.crashing || car.wakeAge < 0.62 || drag || e.pointerType === "touch" && !e.isPrimary) return;
         if (tuning(mode)) {

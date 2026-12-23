@@ -397,6 +397,10 @@
       room2.add(mesh);
       u.film = { value: field.texture };
       let prior = -1, revision = -1;
+      // Плёнка не перерисовывается при неизменном t (пауза); новый контекст требует перерисовки.
+      renderer.domElement.addEventListener("webglcontextrestored", () => {
+        prior = revision = -1;
+      });
       return function flushFilm2(t) {
         if (t === prior && revision === live.revision) return;
         prior = t;

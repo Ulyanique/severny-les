@@ -138,7 +138,6 @@
         get("actions").hidden = m === "pause" || tuning(m);
         mirrorPanel.hidden = m !== "mirrors";
         seatPanel.hidden = m !== "seat";
-        panel.hidden = m !== "lens";
         get("toast").hidden = true;
         opts.querySelector("path").setAttribute("d", m === "run" ? "M8 5v14m8-14v14" : "M5 5h14M5 12h14M5 19h14");
         opts.querySelector("span").textContent = m === "run" ? "\u041F\u0430\u0443\u0437\u0430" : "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435";

@@ -87,16 +87,17 @@
 | `src/game/99-boot.js` | 62238–62239 | бутстрап: mountDrive() и закрытие IIFE |
 | `src/assets/radio/texture-chunks.json` | — | текстуры-материалы радио (14 слоёв, JSON), токен `__RADIO_TEXTURE_CHUNKS__` |
 | `src/assets/sound-loop.mp4` | — | зацикленный звук салона (data-URI в разметке) |
-| `src/assets/audio/wave-pcm.bin` | — | PCM-поток для `atob("__PCM_WAVE__")`, build кодирует в base64 |
-| `src/assets/audio/wiper-pcm.bin` | — | PCM-поток для `atob("__PCM_WIPER__")`, build кодирует в base64 |
-| `src/assets/audio/impact-pcm.bin` | — | PCM-поток для `atob("__PCM_IMPACT__")`, build кодирует в base64 |
-| `src/assets/audio/cabin-entry-pcm.bin` | — | PCM-поток для `atob("__PCM_CABIN_ENTRY__")`, build кодирует в base64 |
+| `src/assets/audio/wave-pcm.bin` | — | PCM-поток, токен `__PCM_WAVE__`: base64 в single-file, файл в `assets/` в веб-версии |
+| `src/assets/audio/wiper-pcm.bin` | — | PCM-поток, токен `__PCM_WIPER__`: base64 в single-file, файл в `assets/` в веб-версии |
+| `src/assets/audio/impact-pcm.bin` | — | PCM-поток, токен `__PCM_IMPACT__`: base64 в single-file, файл в `assets/` в веб-версии |
+| `src/assets/audio/cabin-entry-pcm.bin` | — | PCM-поток, токен `__PCM_CABIN_ENTRY__`: base64 в single-file, файл в `assets/` в веб-версии |
 
 ## Ассеты и конфиг (шаг 2)
 
 | Файл | Что |
 |---|---|
 | `src/assets/flags/<CC>.webp` ×249 | флаги стран (flag-icons 7.9.0, 4:3 WebP); build вставляет base64 в объект `countryFlags` по коду страны |
+| `src/web/sw.js` | service worker веб-версии; токен `__OFFLINE__`: хэш страницы и список файлов `assets/` |
 | `src/assets/lantern-glyphs.json` | маски 36 фраз слов-фонарей (ключ — фраза); build генерирует switch |
 | `src/assets/pioneer-copy-rows.txt` | строки переводов Pioneer (9 языков, `|`-разделители); токен `__PIONEER_ROWS__` |
 | `config/records-api.json` | `apiBaseUrl` воркера рекордов; токен `__RECORDS_API_URL__` в online-board; env `RECORDS_API_URL` переопределяет |

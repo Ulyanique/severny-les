@@ -6,10 +6,11 @@
 // 4) Каждый id, который JS запрашивает через get("...")/getElementById/querySelector("#..."),
 //    где-то определён: в разметке, в JS-шаблонах (id="...") или присваиванием .id = "...".
 //    Динамические id с ${...} исключены.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { build, MAIN_CHUNKS, LOCALE_CHUNKS, BASE_CSS, NORTH_CSS } from './build.mjs';
+import { build, buildWeb, MAIN_CHUNKS, LOCALE_CHUNKS, BASE_CSS, NORTH_CSS } from './build.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.error('FAIL', msg); };
@@ -24,6 +25,33 @@ if (html === original) {
   while (i < Math.min(html.length, original.length) && html[i] === original[i]) i++;
   fail(`сборка отличается от оригинала с позиции ${i}:\n  сборка: ${JSON.stringify(html.slice(i - 80, i + 160))}\n  оригинал: ${JSON.stringify(original.slice(i - 80, i + 160))}`);
 }
+
+// Веб-сборка — та же игра: возвращаем ассеты внутрь и получаем single-file.
+const web = buildWeb();
+let inlined = web.html.replace(web.webHead, '');
+for (const [url, { inline }] of web.files) if (inline !== null) inlined = inlined.split(url).join(inline);
+if (inlined !== html) fail('веб-сборка с возвращёнными внутрь ассетами не равна single-file');
+else ok(`веб-сборка == single-file: HTML ${web.html.length} chars + ${web.files.size} файлов в assets/`);
+
+// Манифест: иконки есть в сборке, PNG действительно заявленного размера.
+const manifest = JSON.parse(web.files.get('manifest.webmanifest').data);
+const pngSize = (data) => `${data.readUInt32BE(16)}x${data.readUInt32BE(20)}`;
+const badIcons = manifest.icons.filter(({ src, sizes, type }) =>
+  !web.files.has(src) || type === 'image/png' && pngSize(web.files.get(src).data) !== sizes);
+if (badIcons.length) fail(`манифест: неверные иконки ${JSON.stringify(badIcons)}`);
+else ok(`манифест: ${manifest.icons.length} иконки на месте, размеры верны`);
+
+// Service worker: знает ровно эту страницу и все файлы веб-сборки, звук качает заранее.
+const worker = web.files.get('sw.js').data.toString();
+try {
+  new vm.Script(worker);
+  const offline = JSON.parse(worker.match(/= (\{"pageHash".*\});/)[1]);
+  const hash = 'sha256-' + crypto.createHash('sha256').update(web.html).digest('base64');
+  if (offline.pageHash !== hash) fail('sw.js: хэш страницы не совпадает');
+  else if (offline.sounds.length !== 4 || offline.assets.some((url) => !web.files.has(url))) fail('sw.js: неверный список файлов');
+  else ok(`service worker: страница, ${offline.sounds.length} звука заранее, всего файлов ${offline.assets.length}`);
+} catch (e) { fail('sw.js: ' + e.message); }
+if (buildWeb({ offline: false }).files.has('sw.js')) fail('sw.js попал в dev-сборку');
 
 // Синтаксис всех скриптов (не выполнение).
 const scripts = [...html.matchAll(/<script>(.*?)<\/script>/gs)].map((m) => m[1]);
@@ -61,7 +89,8 @@ const buildText = fs.readFileSync('scripts/build.mjs', 'utf8');
 const srcFiles = fs.readdirSync('src', { recursive: true })
   .filter((f) => fs.statSync('src/' + f).isFile())
   .map((f) => 'src/' + f.split('\\').join('/'));
-const orphans = srcFiles.filter((f) => !f.startsWith('src/assets/flags/') && !f.startsWith('src/shaders/') && !buildText.includes(f));
+const manifestIcons = JSON.parse(fs.readFileSync('src/assets/icons/manifest.webmanifest', 'utf8')).icons.map(({ src }) => 'src/assets/icons/' + src);
+const orphans = srcFiles.filter((f) => !manifestIcons.includes(f) && !f.startsWith('src/assets/flags/') && !f.startsWith('src/shaders/') && !buildText.includes(f));
 if (orphans.length) fail(`файлы в src/, не подключённые к сборке: ${orphans.join(', ')}`);
 else ok(`все ${srcFiles.length} файлов в src/ подключены к сборке`);
 
