@@ -17,7 +17,7 @@ if (!fs.existsSync(ROOT + '/index.html')) {
 
 let audioDown = true;
 let requests = [];
-const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.mp4': 'audio/mp4', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.mp4': 'audio/mp4', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   requests.push(pathname);

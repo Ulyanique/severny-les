@@ -421,11 +421,29 @@ export function build({ sourcemap = false, files = null, webHead = '' } = {}) {
   return html;
 }
 
+// Регистрация service worker — после титула и фоновой докачки звука (событие шлёт 46-init-run.js):
+// первую загрузку она не задерживает, а звук попадает в кеш из HTTP-кеша, без второго скачивания.
+const OFFLINE_SCRIPT = `<script>navigator.serviceWorker&&addEventListener('minus34-loaded',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),{once:true})</script>\n`;
+
+// Игра без интернета: sw.js знает хэш страницы, звук качает сразу, флаги — по мере показа.
+function serviceWorker(html, files) {
+  const assets = [...files.keys()].filter((url) => url.startsWith('assets/'));
+  const offline = {
+    pageHash: 'sha256-' + crypto.createHash('sha256').update(html).digest('base64'),
+    sounds: assets.filter((url) => url.endsWith('.bin')),
+    assets,
+  };
+  return Buffer.from(substitute(read('src/web/sw.js').replace(/^(\/\/.*\n)+/, ''), '__OFFLINE__', JSON.stringify(offline), 'sw.js'));
+}
+
 // Веб-сборка: { html, files, webHead }; webHead — теги, которых нет в single-file.
-export function buildWeb({ sourcemap = false } = {}) {
+// offline: false — без service worker (dev-сервер: его кеш мешал бы разработке).
+export function buildWeb({ sourcemap = false, offline = true } = {}) {
   const files = new Map();
-  const webHead = webIconTags(files);
-  return { html: build({ sourcemap, files, webHead }), files, webHead };
+  const webHead = webIconTags(files) + (offline ? OFFLINE_SCRIPT : '');
+  const html = build({ sourcemap, files, webHead });
+  if (offline) files.set('sw.js', { data: serviceWorker(html, files), inline: null });
+  return { html, files, webHead };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

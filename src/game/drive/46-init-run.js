@@ -56,7 +56,8 @@
       if (!launch) driverDesk?.offer();
       if (!driverDesk?.open) offerQualityTip();
       window.isReady = true;
-      audioDrive.prefetch();
+      // Сигнал веб-сборке: загрузка закончена, можно готовить игру к работе без интернета.
+      void audioDrive.prefetch().then(() => window.dispatchEvent(new Event("minus34-loaded")));
       requestAnimationFrame(animate);
     }
   }

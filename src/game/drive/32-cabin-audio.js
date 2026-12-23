@@ -532,8 +532,8 @@
         stop,
         labels,
         enterRace,
-        prefetch() {
-          if (!muted) void prefetchPCM();
+        async prefetch() {
+          if (!muted) await prefetchPCM();
         },
         dispose() {
           node?.disconnect();

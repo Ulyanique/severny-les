@@ -6,6 +6,7 @@
 // 4) Каждый id, который JS запрашивает через get("...")/getElementById/querySelector("#..."),
 //    где-то определён: в разметке, в JS-шаблонах (id="...") или присваиванием .id = "...".
 //    Динамические id с ${...} исключены.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -39,6 +40,18 @@ const badIcons = manifest.icons.filter(({ src, sizes, type }) =>
   !web.files.has(src) || type === 'image/png' && pngSize(web.files.get(src).data) !== sizes);
 if (badIcons.length) fail(`манифест: неверные иконки ${JSON.stringify(badIcons)}`);
 else ok(`манифест: ${manifest.icons.length} иконки на месте, размеры верны`);
+
+// Service worker: знает ровно эту страницу и все файлы веб-сборки, звук качает заранее.
+const worker = web.files.get('sw.js').data.toString();
+try {
+  new vm.Script(worker);
+  const offline = JSON.parse(worker.match(/= (\{"pageHash".*\});/)[1]);
+  const hash = 'sha256-' + crypto.createHash('sha256').update(web.html).digest('base64');
+  if (offline.pageHash !== hash) fail('sw.js: хэш страницы не совпадает');
+  else if (offline.sounds.length !== 4 || offline.assets.some((url) => !web.files.has(url))) fail('sw.js: неверный список файлов');
+  else ok(`service worker: страница, ${offline.sounds.length} звука заранее, всего файлов ${offline.assets.length}`);
+} catch (e) { fail('sw.js: ' + e.message); }
+if (buildWeb({ offline: false }).files.has('sw.js')) fail('sw.js попал в dev-сборку');
 
 // Синтаксис всех скриптов (не выполнение).
 const scripts = [...html.matchAll(/<script>(.*?)<\/script>/gs)].map((m) => m[1]);
