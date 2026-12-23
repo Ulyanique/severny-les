@@ -16,7 +16,7 @@
  root.classList.add('handheld');
  const standalone=()=>root.classList.toggle('standalone',navigator.standalone===true||matchMedia('(display-mode:standalone)').matches);
  standalone();window.addEventListener('pageshow',standalone);
- const gameplay=e=>!e.target.closest?.('#intro,#languageBackdrop,#pause,#seatPanel,#mirrorPanel,#audioPanel,#lensPanel,dialog');
+ const gameplay=e=>!e.target.closest?.('#intro,#languageBackdrop,#pause,#seatPanel,#mirrorPanel,#audioPanel,dialog');
  // If the browser restores an already magnified tab, allow pinching it back.
  const stopZoom=e=>{if(e.cancelable&&gameplay(e)&&!(window.visualViewport?.scale>1.01))e.preventDefault()};
  for(const event of ['gesturestart','gesturechange'])document.addEventListener(event,stopZoom,{passive:false,capture:true});
@@ -768,13 +768,6 @@ kbd {
   font-size: 13px;
   margin: 16px 0 0;
 }
-#lensPanel {
-  z-index: 7 !important;
-  top: 50%;
-  left: 50%;
-  bottom: auto !important;
-  transform: translate(-50%, -50%);
-}
 #finish h2 {
   font-variant-numeric: tabular-nums;
   margin-bottom: 12px;
@@ -1022,137 +1015,6 @@ body.clean #actions {
   }
   #finish p {
     font-size: 13px;
-  }
-}
-#lensPanel[hidden] {
-  display: none;
-}
-#lensPanel {
-  position: fixed;
-  right: max(15px, 3vw);
-  bottom: calc(68px + env(safe-area-inset-bottom));
-  box-sizing: border-box;
-  width: min(318px, calc(100vw - 30px));
-  z-index: 4;
-  color: #f8f6f1;
-  background: linear-gradient(120deg, #1d2025ef, #0c1016f5);
-  backdrop-filter: blur(20px);
-  border: 1px solid #fff2;
-  border-radius: 17px;
-  box-shadow: 0 10px 42px #0006;
-  padding: 14px 19px 16px;
-  max-height: calc(100dvh - 84px);
-  overflow: auto;
-  font-size: 13px;
-  font-weight: 450;
-  user-select: none;
-}
-#lensPanel .topline,
-#lensPanel .row,
-#lensPanel label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-#lensPanel .topline {
-  font-size: 16px;
-  margin: 0 -7px 12px 0;
-}
-#lensPanel strong {
-  font-weight: 620;
-  letter-spacing: -0.02em;
-}
-#lensPanel label {
-  cursor: pointer;
-  line-height: 20px;
-}
-#lensPanel output {
-  color: #ffc489;
-  font-variant-numeric: tabular-nums;
-}
-#lensPanel input {
-  display: block;
-  width: 100%;
-  margin: 1px 0 10px;
-  appearance: none;
-  background: linear-gradient(
-      90deg,
-      #ffb778 var(--level),
-      #ffffff36 var(--level)
-    )
-    center / 100% 3px no-repeat;
-  height: 22px;
-  cursor: pointer;
-  touch-action: none;
-}
-#lensPanel input::-webkit-slider-thumb {
-  appearance: none;
-  box-shadow: 0 1px 4px #0007;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #ffedd9;
-}
-#lensPanel input::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #ffedd9;
-  border: none;
-}
-#lensPanel button {
-  min-height: 0;
-  min-width: 28px;
-  height: 29px;
-  font-size: 13px;
-  border-radius: 7px;
-  padding: 4px 8px;
-}
-#lensPanel .row {
-  border-top: 1px solid #fff2;
-  padding-top: 12px;
-  margin: 2px -4px 0;
-}
-#compareLens {
-  background: #ffffff12;
-}
-#compareLens:hover {
-  background: #ffffff24;
-}
-#lensPanel kbd {
-  font: 11px system-ui;
-  display: inline-block;
-  padding: 0 4px;
-  border: 1px solid #fff4;
-  border-radius: 4px;
-}
-#resetLens {
-  color: #cbcdd2;
-}
-#lensPanel.bypass #sliders {
-  opacity: 0.52;
-}
-@media (max-width: 550px) {
-  #optic span {
-    display: none;
-  }
-  #optic {
-    padding: 5px;
-  }
-}
-@media (max-height: 430px) {
-  #lensPanel {
-    padding-block: 8px;
-  }
-  #lensPanel .topline {
-    margin-bottom: 5px;
-  }
-  #lensPanel input {
-    margin-bottom: 3px;
-    height: 18px;
-  }
-  #lensPanel .row {
-    padding-top: 6px;
   }
 }
 
@@ -2158,7 +2020,7 @@ body.marathon #line {
 .handheld #actions .btnLabel {
   display: none;
 }
-.handheld :is(#lensPanel, #seatPanel, #mirrorPanel) {
+.handheld :is(#seatPanel, #mirrorPanel) {
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
@@ -2214,7 +2076,7 @@ body.marathon #line {
   backdrop-filter: none;
 }
 @media (orientation: landscape) {
-  .handheld :is(#lensPanel, #seatPanel, #mirrorPanel) {
+  .handheld :is(#seatPanel, #mirrorPanel) {
     right: var(--edgeR);
   }
   .handheld #note {
@@ -3986,10 +3848,10 @@ body.north {
   white-space: nowrap;
   min-width: 40px;
 }
-.north #seatPanel .cameraScale {
+.north :is(#seatPanel, #mirrorPanel) .cameraScale {
   gap: 6px;
 }
-.north :is(#seatPanel, #audioPanel) output {
+.north :is(#seatPanel, #mirrorPanel, #audioPanel) output {
   white-space: nowrap;
 }
 .north #qualityHint span {
@@ -4008,6 +3870,7 @@ body.north {
     #actions #qualityHint span,
     #pause,
     #seatPanel,
+    #mirrorPanel,
     #audioPanel,
     #finish,
     #crash,
@@ -4034,6 +3897,7 @@ body.north {
     #pause *,
     #audioPanel *,
     #seatPanel *,
+    #mirrorPanel *,
     #moviePanel *,
     #rallyBest,
     #noteDistance,
@@ -4069,7 +3933,7 @@ body.north {
 }
 :lang(ar) .north #preferences span,
 :lang(ar) .north #qualityHint span,
-:lang(ar) .north #seatPanel .cameraScale,
+:lang(ar) .north :is(#seatPanel, #mirrorPanel) .cameraScale,
 :lang(ar) .north #audioPanel label {
   text-align: right;
 }
@@ -4099,7 +3963,11 @@ body.north {
 :lang(ar) .north #note > div {
   text-align: right;
 }
-:lang(ar) .north :is(#seatPanel, #audioPanel) .cameraScale output {
+:lang(ar)
+  .north
+  :is(#seatPanel, #mirrorPanel, #audioPanel)
+  .cameraScale
+  output {
   margin-inline-start: auto;
 }
 :lang(ar) .north #qualityHint {
@@ -5738,6 +5606,7 @@ html.handheld body.north.home.driverPage #intro h1[dir] {
     #pause,
     #audioPanel,
     #seatPanel,
+    #mirrorPanel,
     #moviePanel,
     #finish,
     #crash
@@ -5839,24 +5708,27 @@ html.handheld body.north.home.driverPage #intro h1[dir] {
   min-width: 0;
   flex: 1;
 }
-.handheld .north #seatPanel {
+.handheld .north :is(#seatPanel, #mirrorPanel) {
   padding: 14px;
   max-height: var(--phone-safe);
   right: var(--edgeR);
   width: min(340px, 46vw);
 }
-.handheld .north #seatPanel button {
+.handheld .north :is(#seatPanel, #mirrorPanel) button {
   white-space: normal;
   height: auto;
   min-height: 38px;
 }
-.handheld .north :is(#audioPanel, #seatPanel, #pause) input[type="range"] {
+.handheld
+  .north
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
+  input[type="range"] {
   height: 34px;
   touch-action: pan-y;
 }
 .handheld
   .north
-  :is(#audioPanel, #seatPanel, #pause)
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
   input[type="range"]::-webkit-slider-thumb {
   height: 18px;
   width: 18px;
@@ -5864,18 +5736,21 @@ html.handheld body.north.home.driverPage #intro h1[dir] {
 }
 .handheld
   .north
-  :is(#audioPanel, #seatPanel, #pause)
+  :is(#audioPanel, #seatPanel, #mirrorPanel, #pause)
   input[type="range"]::-moz-range-thumb {
   height: 18px;
   width: 18px;
 }
 @media (orientation: portrait) and (max-width: 565px) {
-  .handheld .north #seatPanel {
+  .handheld .north :is(#seatPanel, #mirrorPanel) {
     width: min(376px, var(--phone-w));
     right: 50%;
     bottom: var(--edgeB);
     max-height: calc(50dvh - var(--edgeB));
     padding: 12px 15px;
+  }
+  .handheld .north #mirrorPanel {
+    max-height: calc(50dvh + 10px);
   }
 }
 .handheld .north dialog.menu {
@@ -7092,6 +6967,16 @@ const menuText={
   "Конечное фокусное": ["Final focal length","Endbrennweite","Focale finale","Distancia focal final","Distância focal final","البعد البؤري النهائي","最終焦点距離","最终焦距"],
   "Предпросмотр": ["Preview","Vorschau","Aperçu","Vista previa","Prévia","معاينة","プレビュー","预览"],
   "В кадре сейчас": ["Current focal length","Aktuelle Brennweite","Focale actuelle","Distancia focal actual","Distância focal atual","البعد البؤري الحالي","現在の焦点距離","当前焦距"],
+  "Боковые зеркала": ["Side mirrors","Außenspiegel","Rétroviseurs extérieurs","Retrovisores exteriores","Retrovisores externos","المرايا الجانبية","サイドミラー","外后视镜"],
+  "Ракурс для проверки": ["Preview angle","Blickwinkel zur Kontrolle","Angle de vérification","Ángulo de comprobación","Ângulo de verificação","زاوية المعاينة","確認用の視点","预览视角"],
+  "Посмотреть на левое зеркало": ["Look at the left mirror","Linken Spiegel ansehen","Regarder le rétroviseur gauche","Mirar el retrovisor izquierdo","Olhar o retrovisor esquerdo","النظر إلى المرآة اليسرى","左のミラーを見る","查看左后视镜"],
+  "Посмотреть на правое зеркало": ["Look at the right mirror","Rechten Spiegel ansehen","Regarder le rétroviseur droit","Mirar el retrovisor derecho","Olhar o retrovisor direito","النظر إلى المرآة اليمنى","右のミラーを見る","查看右后视镜"],
+  "Левое": ["Left","Links","Gauche","Izquierdo","Esquerdo","اليسرى","左","左侧"],
+  "Правое": ["Right","Rechts","Droit","Derecho","Direito","اليمنى","右","右侧"],
+  "За рулём": ["Driver","Fahrer","Au volant","Al volante","Ao volante","السائق","運転席","驾驶位"],
+  "Высота на стойке": ["Height","Höhe","Hauteur","Altura","Altura","الارتفاع","高さ","高度"],
+  "Размер с креплением": ["Size with mount","Größe mit Halterung","Taille avec support","Tamaño con soporte","Tamanho com suporte","الحجم مع القاعدة","サイズ（取付部込み）","尺寸（含支架）"],
+  "Оба зеркала меняются вместе. Основание каждого остаётся на стойке.": ["Both mirrors change together. Each base stays on its pillar.","Beide Spiegel ändern sich gemeinsam. Der Fuß bleibt jeweils an der Säule.","Les deux rétroviseurs changent ensemble. Chaque base reste sur son montant.","Ambos retrovisores cambian a la vez. Cada base permanece en su montante.","Os dois retrovisores mudam juntos. Cada base permanece na coluna.","تتغيّر المرآتان معًا، وتبقى قاعدة كل منهما في مكانها.","左右のミラーは同時に変わります。取付位置はそのままです。","两侧后视镜同时调整，底座位置保持不变。"],
   "Сбросить": ["Reset","Zurücksetzen","Réinitialiser","Restablecer","Redefinir","إعادة الضبط","リセット","重置"],
   "Готово": ["Done","Fertig","Terminé","Listo","Concluir","تم","完了","完成"],
   "Сбросить расширение на скорости": ["Reset speed-based view widening","Tempoabhängige Sichtfelderweiterung zurücksetzen","Réinitialiser l’élargissement du champ de vision en fonction de la vitesse","Restablecer la ampliación del campo de visión según la velocidad","Redefinir a ampliação do campo de visão com a velocidade","إعادة ضبط اتساع مجال الرؤية مع السرعة","速度に応じた視野の変化をリセット","重置随车速扩大的视野"],
@@ -7486,7 +7371,7 @@ const phoneText={
 <div id="pauseMode" class="tag">−34° &nbsp; / &nbsp; 2,5 км</div><h2 id="menuTitle">Пауза</h2>
 <div class="row"><button id="resume" class="primary">Продолжить</button><button id="repeat" title="С начала · R">На старт</button></div>
 <div id="frameReport" hidden><span id="frameValues"></span><span id="frameLow"></span></div>
-<div class="options"><button id="assist" aria-pressed="true">Помощь · вкл</button><button id="optic">Оптика</button><button id="hidehud" aria-pressed="true">Интерфейс</button><button id="wipe">Взмах щёток</button></div>
+<div class="options"><button id="assist" aria-pressed="true">Помощь · вкл</button><button id="hidehud" aria-pressed="true">Интерфейс</button><button id="wipe">Взмах щёток</button></div>
 <div id="movieTools">
 <button id="moviePause" title="MP4 · Full HD · 30 кадров/с · Стерео" aria-keyshortcuts="V"><i aria-hidden="true"></i><strong id="moviePauseText">Записать заезд</strong><kbd>V</kbd></button>
 <button id="movieRetry" hidden>Повторить экспорт</button><button id="movieLast" hidden>Последний MP4</button></div>
@@ -7568,19 +7453,6 @@ const phoneText={
  </div>
  <div class="row"><button id="resetSeat" title="Вернуть начальные настройки посадки и объектива">Сбросить</button><button id="closeSeat" class="primary">Готово <kbd>Esc</kbd></button></div>
 </section>
-<section id="lensPanel" aria-label="Оптика" hidden>
- <div class="topline"><strong>Оптика</strong><button id="closeLens" title="Закрыть" aria-label="Закрыть настройки"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
- <div id="sliders">
- <label for="barrel">Искажение<output for="barrel">17%</output></label>
- <input type="range" min="0" max="100" step="1" value="17" id="barrel" aria-label="Бочкообразная дисторсия">
- <label for="fringe">Хроматические аберрации<output for="fringe">0%</output></label>
- <input type="range" min="0" max="100" step="1" value="0" id="fringe" aria-label="Хроматические аберрации">
- <label for="edgeBlur">Размытие краёв<output for="edgeBlur">0%</output></label>
- <input type="range" min="0" max="100" step="1" value="0" id="edgeBlur" aria-label="Размытие краёв">
- </div>
- <div class="row"><button id="compareLens" aria-pressed="false">Без эффектов <kbd>B</kbd></button><button id="resetLens" title="Начальные значения">Сбросить</button></div>
-</section>
-
 <section id="finish" hidden><div><div class="tag" id="finishTitle">Финиш &nbsp; / &nbsp; 2,5 км</div><h2 id="total"></h2>
 <p id="result"></p><div class="row"><button id="again" class="primary" aria-keyshortcuts="R Enter"><kbd>R</kbd> Ещё заезд</button><button id="finishMenu">Меню</button></div></div></section>
 <section id="crash" hidden aria-labelledby="crashTitle" aria-describedby="crashDistance">
@@ -54973,7 +54845,7 @@ var camera_math_module = (() => {
   });
   function createCameraRig(deps) {
     const { sin, exp, abs, min, max, PI } = Math;
-    const { cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre, driverCamera, reducedMotion, smoothEdge, mix, driverAxisX, activeFocal, lookUp, userYaw, userRoll, inspectMirror, pioneerFocus } = deps;
+    const { cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre, driverCamera, reducedMotion, smoothEdge, mix, driverAxisX, activeFocal, lookUp, userYaw, userRoll, inspectMirror, panelBelow, pioneerFocus } = deps;
     function impactPose(st) {
       const age = st.crashAge;
       if (driverCamera.shake === 0) return;
@@ -55041,7 +54913,8 @@ var camera_math_module = (() => {
         cam.position.set(driverAxisX + driverCamera.x * 0.01, 1.083 + driverCamera.y * 0.01, 0.14 - driverCamera.forward * 0.01);
         const dx = (inspectMirror() < 0 ? -0.632 : 1.283) - cam.position.x;
         const dz = 0.878 + cam.position.z;
-        const yaw = Math.atan2(-dx, dz) - (inspectMirror() < 0 ? 0.145 : 0.108);
+        const aside = panelBelow() ? 0 : inspectMirror() < 0 ? 0.145 : 0.108;
+        const yaw = Math.atan2(-dx, dz) - aside;
         cam.rotation.set(Math.atan2(1.04 - cam.position.y, Math.hypot(dx, dz)), yaw, 0, "YXZ");
       } else if (pioneerFocus()) {
         cam.position.set(0.191, 0.925, -0.108);
@@ -56555,7 +56428,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         const at = original.indexOf(plain);
         bindings.push(() => target[field] = original.slice(0, at) + tr(plain) + original.slice(at + plain.length));
       }
-      for (const root of document.querySelectorAll("#intro,#pause,#hud,#finish,#crash,#moviePanel,#actions,#audioPanel,#seatPanel,#stage,#touch,#screenHelp")) {
+      for (const root of document.querySelectorAll("#intro,#pause,#hud,#finish,#crash,#moviePanel,#actions,#audioPanel,#seatPanel,#mirrorPanel,#stage,#touch,#screenHelp")) {
         const nodes = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
         let el = root;
         while (el) {
@@ -65566,8 +65439,6 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
     const updateShadows = setupWorldShadows(T, renderer, world, lightUniforms), updateCar = buildInterior();
     const landscape = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(w, h) }), cockpit = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: offline ? 4 : 0, resolveDepthBuffer: !handheld });
     const fx = new T.Scene(), eyeQuad = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
-    const lensInputs = ["barrel", "fringe", "edgeBlur"].map((name) => document.getElementById(name));
-    const lensDefaults = lensInputs.map((input) => Number(input.defaultValue));
     const u = { readRows: { value: new T.Vector4(1, 0, 0, h) }, noiseOrigin: { value: 0 }, actionLens: { value: 0 }, fringe: { value: 0 }, softEdge: { value: 0 }, previous: { value: new T.Matrix4() }, localBeam: { value: new T.Matrix4() }, eyePos: { value: cam.position }, tex: { value: landscape.texture }, inside: { value: cockpit.texture }, depth: { value: landscape.depthTexture }, tick: { value: 0 }, view: { value: 0 }, peek: { value: 0 }, spray: { value: new T.Vector2() }, glows: { value: Array.from({ length: 6 }, () => new T.Vector4()) } };
     u.sensorCrop = { value: new T.Vector2(1, 1) };
     u.rallyFlash = { value: 0 };
@@ -65616,11 +65487,9 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
 varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: FX_SHADER });
     piece(fx, new T.PlaneGeometry(2, 2), screenMaterial);
     const captureLens = finishLens(T, w, h, renderer, eyeQuad, u);
-    function applyLens(values) {
-      const [shape, fringe, blur] = values.map((t) => t * 0.01);
-      u.actionLens.value = shape;
-      u.fringe.value = fringe;
-      u.softEdge.value = blur;
+    function applyLens() {
+      // Бочкообразная дисторсия объектива; аберрации и размытие краёв (fringe, softEdge) выключены.
+      u.actionLens.value = 0.17;
       setDriveFocal(0, true);
     }
     function setDriveFocal(kmh, force = false) {
@@ -65635,12 +65504,13 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       cam.updateProjectionMatrix();
       wc.updateProjectionMatrix();
     }
-    applyLens(lensDefaults);
+    applyLens();
     if (!handheld) sizeDrive(w, h);
     const bodyOrientation = new T.Quaternion(), seatAxes = new T.Euler(), localSeat = V();
     const tilt = V(), headOrigin = V();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     // Поза камеры водителя/импактов — ES-модуль src/modules/camera-math.mjs (golden: scripts/golden-camera.mjs).
+    const stackedPanel = window.matchMedia("(max-width: 565px) and (orientation: portrait)");
     const cameraRig = camera_math_module.createCameraRig({
       cam, wc, bodyOrientation, seatAxes, headOrigin, cockpitMassCentre,
       driverCamera, reducedMotion, smoothEdge, mix, driverAxisX,
@@ -65649,6 +65519,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       userYaw: () => userYaw,
       userRoll: () => userRoll,
       inspectMirror: () => inspectMirror,
+      panelBelow: () => stackedPanel.matches,
       pioneerFocus: () => window.pioneer.focus
     });
     const impactPose = cameraRig.impactPose;
@@ -66370,8 +66241,8 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         stop,
         labels,
         enterRace,
-        prefetch() {
-          if (!muted) void prefetchPCM();
+        async prefetch() {
+          if (!muted) await prefetchPCM();
         },
         dispose() {
           node?.disconnect();
@@ -66681,9 +66552,6 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         wiped() {
           if (writing && tape.ticks.length) wipe = true;
         },
-        changed() {
-          config = null;
-        },
         modeChanged() {
           if (writing) tape.radio.cut();
           config = null;
@@ -66989,7 +66857,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("actions").hidden = m === "pause" || tuning(m);
         mirrorPanel.hidden = m !== "mirrors";
         seatPanel.hidden = m !== "seat";
-        panel.hidden = m !== "lens";
         get("toast").hidden = true;
         opts.querySelector("path").setAttribute("d", m === "run" ? "M8 5v14m8-14v14" : "M5 5h14M5 12h14M5 19h14");
         opts.querySelector("span").textContent = m === "run" ? "\u041F\u0430\u0443\u0437\u0430" : "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435";
@@ -67077,10 +66944,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (mode === "seat") {
           setMode("pause");
           get("openSeat").focus();
-          return;
-        }
-        if (mode === "lens") {
-          setMode("pause");
           return;
         }
         if (mode === "pause") {
@@ -67202,7 +67065,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           } catch {
           }
         }
-        if (seat) repaintRanges.push(() => apply(false));
+        if (seat || mirrors) repaintRanges.push(() => apply(false));
         function reset() {
           slider.value = slider.defaultValue;
           apply(true);
@@ -67262,16 +67125,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         for (const [id, k] of mirrorViews) get(id).setAttribute("aria-pressed", String(k === side));
         lens();
       }, lens = function() {
-        const vals = lensInputs.map((v) => {
-          v.style.setProperty("--level", v.value + "%");
-          v.previousElementSibling.querySelector("output").value = v.value + "%";
-          return +v.value;
-        });
-        applyLens(bypass ? [0, 0, 0] : vals);
+        applyLens();
         dirty = true;
-        panel.classList.toggle("bypass", bypass);
-        get("compareLens").setAttribute("aria-pressed", String(bypass));
-        get("compareLens").innerHTML = (bypass ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u044D\u0444\u0444\u0435\u043A\u0442\u044B" : "\u0411\u0435\u0437 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432") + " <kbd>B</kbd>";
       }, unfocus = function() {
         audioDrive.stop();
         clearKeys();
@@ -68228,14 +68083,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           camera: { ...driverCamera },
           speed: { ...speedLens },
           mirrors: { ...mirrorSettings },
-          optics: bypass ? [0, 0, 0] : lensInputs.map((x) => +x.value),
           audio: audioDrive.preset()
         };
       }, setView = function(p) {
         Object.assign(driverCamera, p.camera);
         Object.assign(speedLens, p.speed);
         updateCar.setMirrors(p.mirrors.height, p.mirrors.size);
-        applyLens(p.optics);
+        applyLens();
       }, takeSnapshot = function() {
         const saved = structuredClone({ car, tracker, userYaw, lookUp, userRoll });
         const resetParts = [glassSolver.checkpoint(), updSnow.checkpoint(), updateCar.checkpoint(), roadside.checkpoint(), poleImpacts.checkpoint()];
@@ -68593,10 +68447,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("repeat").title = "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0432\u044B\u0431\u043E\u0440\u0443 \u0437\u0430\u0435\u0437\u0434\u0430";
         get("viewOptions").prepend(get("hidehud"));
         get("viewOptions").after(get("movieTools"));
-        const icons = ["M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8", "M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4", "M3 7h3l2-3h8l2 3h3v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"];
-        for (const [i, id] of ["openControls", "openAudio", "openSeat"].entries()) {
+        const icons = ["M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8", "M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4", "M3 7h3l2-3h8l2 3h3v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0", "M5 6h11a4 4 0 0 1 4 4v1a6 6 0 0 1-6 6H8a4 4 0 0 1-4-4V7zM4 14l-2 4"];
+        // Зеркала настраиваются только на телефоне: на большом экране хватает их обычного размера.
+        const sections = ["openControls", "openAudio", "openSeat", ...phoneLayout ? ["openMirrors"] : []];
+        for (const [i, id] of sections.entries()) {
           const b = get(id);
-          const name = ["\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435", "\u0417\u0432\u0443\u043A", "\u041F\u043E\u0441\u0430\u0434\u043A\u0430 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432"][i];
+          const name = ["\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435", "\u0417\u0432\u0443\u043A", "\u041F\u043E\u0441\u0430\u0434\u043A\u0430 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432", "\u0411\u043E\u043A\u043E\u0432\u044B\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u0430"][i];
           b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><span>${name}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
           get("preferences").append(b);
         }
@@ -68766,9 +68622,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       };
       const get = (id) => document.getElementById(id), keys = /* @__PURE__ */ new Set(), canvas = renderer.domElement;
       const graphicsSelect = get("resolution");
-      const opts = get("options"), panel = get("lensPanel"), seatPanel = get("seatPanel"), stepSize = 1 / 120;
+      const opts = get("options"), seatPanel = get("seatPanel"), stepSize = 1 / 120;
       const mirrorPanel = get("mirrorPanel");
-      const tuning = (m) => m === "audio" || m === "lens" || m === "seat" || m === "mirrors";
+      const tuning = (m) => m === "audio" || m === "seat" || m === "mirrors";
       let mode = "ready", returnMode = "ready", car, clockLast = 0, carry = 0, practice = false, assisted = true, showHUD = launch?.hud ?? true;
       const lifetime = new AbortController();
       const watchWindow = (type, fn) => window.addEventListener(type, fn, { signal: lifetime.signal });
@@ -68776,7 +68632,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       let rankedRun = null;
       let atGrid = false, waitForTriggers = false, contextLost = false;
       const sprintMode = !endless;
-      let bypass = false, gamepadLast = [], drag = null, toastTimer, dirty = true, lastNote = -1, readyGas = false;
+      let gamepadLast = [], drag = null, toastTimer, dirty = true, lastNote = -1, readyGas = false;
       if (handheld) {
         const viewport = get("stage");
         const resized = () => {
@@ -69010,24 +68866,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         for (const reset of mirrorDefaults) reset();
       });
       click("closeMirrors", pause);
-      for (const v of lensInputs) {
-        v.value = v.defaultValue;
-        v.oninput = () => {
-          bypass = false;
-          lens();
-        };
-      }
-      click("optic", () => setMode("lens"));
-      click("closeLens", () => setMode("pause"));
-      click("compareLens", () => {
-        bypass = !bypass;
-        lens();
-      });
-      click("resetLens", () => {
-        lensInputs.forEach((v, i) => v.value = lensDefaults[i]);
-        bypass = false;
-        lens();
-      });
       get("pause").onpointerdown = (e) => {
         if (e.target === get("pause")) pause();
       };
@@ -69089,12 +68927,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (mode === "audio") return;
         if (key === "KeyF") {
           screenSize();
-          return;
-        }
-        if (phoneLayout && key === "KeyB") {
-          bypass = !bypass;
-          lens();
-          movie.changed();
           return;
         }
         if (key === "KeyR") {
@@ -69323,7 +69155,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       if (!launch) driverDesk?.offer();
       if (!driverDesk?.open) offerQualityTip();
       window.isReady = true;
-      audioDrive.prefetch();
+      // Сигнал веб-сборке: загрузка закончена, можно готовить игру к работе без интернета.
+      void audioDrive.prefetch().then(() => window.dispatchEvent(new Event("minus34-loaded")));
       requestAnimationFrame(animate);
     }
   }
