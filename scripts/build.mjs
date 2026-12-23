@@ -153,6 +153,25 @@ function assetRef(files, file, prefix = '') {
   return url;
 }
 
+// Иконки: favicon есть в обеих сборках (в single-file — внутри HTML). PNG для Safari/iOS и
+// манифест нужны только сайту: установить на экран «Домой» можно лишь страницу по HTTP.
+// PNG рендерит scripts/icons.mjs из src/assets/icons/icon.svg и favicon.svg.
+// Имя манифеста постоянное, без хэша: по нему браузер узнаёт установленное приложение.
+const ICONS = 'src/assets/icons/';
+function faviconTag(files) {
+  return `<link rel="icon" type="image/svg+xml" href="${assetRef(files, 'src/assets/icons/favicon.svg', 'data:image/svg+xml;base64,')}">`;
+}
+function webIconTags(files) {
+  const manifest = JSON.parse(read('src/assets/icons/manifest.webmanifest'));
+  for (const icon of manifest.icons) icon.src = assetRef(files, ICONS + icon.src);
+  files.set('manifest.webmanifest', { data: Buffer.from(JSON.stringify(manifest)), inline: null });
+  return [
+    `<link rel="icon" type="image/png" sizes="32x32" href="${assetRef(files, 'src/assets/icons/favicon-32.png')}">`,
+    `<link rel="apple-touch-icon" href="${assetRef(files, 'src/assets/icons/apple-touch-icon.png')}">`,
+    '<link rel="manifest" href="manifest.webmanifest">',
+  ].map((tag) => tag + '\n').join('');
+}
+
 // Объект countryFlags генерируется из россыпи WebP-файлов: один файл — одна страна,
 // порядок записей — по коду страны (как в оригинале).
 function countryFlagsEntries(assets) {
@@ -385,9 +404,10 @@ export function assembleMainJs({ sourcemap = false, files = null } = {}) {
   return main;
 }
 
-export function build({ sourcemap = false, files = null } = {}) {
+export function build({ sourcemap = false, files = null, webHead = '' } = {}) {
   let html = read('index.html');
   const values = {
+    '%%ICONS%%': webHead + faviconTag(files),
     '%%TOUCH_JS%%': stripModuleHeader(read('src/scripts/bootstrap/touch.js'), 'js'),
     '%%STYLE_BASE%%': assembleCss(BASE_CSS),
     '%%STYLE_NORTH%%': assembleCss(NORTH_CSS),
@@ -401,10 +421,11 @@ export function build({ sourcemap = false, files = null } = {}) {
   return html;
 }
 
-// Веб-сборка: { html, files }.
+// Веб-сборка: { html, files, webHead }; webHead — теги, которых нет в single-file.
 export function buildWeb({ sourcemap = false } = {}) {
   const files = new Map();
-  return { html: build({ sourcemap, files }), files };
+  const webHead = webIconTags(files);
+  return { html: build({ sourcemap, files, webHead }), files, webHead };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

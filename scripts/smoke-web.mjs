@@ -2,7 +2,7 @@
 // 1) звук недоступен (503) — титул и заезд работают, а после починки слои удара и щёток
 //    подключаются на следующем старте;
 // 2) обычная загрузка — до window.isReady не качается ничего из assets/, затем докачиваются
-//    все PCM, а флаги грузятся только на экране выбора страны.
+//    все PCM, а флаги грузятся только на экране выбора страны; сайт можно установить.
 // Использование: npm run build:web && npm run smoke:web
 import fs from 'node:fs';
 import http from 'node:http';
@@ -17,7 +17,7 @@ if (!fs.existsSync(ROOT + '/index.html')) {
 
 let audioDown = true;
 let requests = [];
-const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.mp4': 'audio/mp4' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.mp4': 'audio/mp4', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   requests.push(pathname);
@@ -104,6 +104,11 @@ try {
   page = await open(null);
   const early = await page.evaluate(() => window.__assetsAtReady);
   expect(early.length === 0, 'до титула скачаны ассеты: ' + early.join(', '));
+  const cdp = await page.createCDPSession();
+  const { errors: manifestErrors, url: manifestUrl } = await cdp.send('Page.getAppManifest');
+  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+  expect(manifestUrl && !manifestErrors.length, 'манифест не читается: ' + JSON.stringify(manifestErrors));
+  expect(!installabilityErrors.length, 'сайт нельзя установить: ' + JSON.stringify(installabilityErrors));
   await until(() => new Set(pcm()).size === 4, 'фоновая докачка PCM', 60_000);
   expect(pcm()[0].includes('cabin-entry'), 'первым должен качаться звук входа, а не ' + pcm()[0]);
   expect(flags().length === 0, `флаги скачаны до выбора страны: ${flags().length}`);
@@ -127,4 +132,4 @@ if (errors.length) {
   console.error('SMOKE-WEB FAIL\n' + errors.join('\n'));
   process.exit(1);
 }
-console.log('SMOKE-WEB OK: титул не ждёт assets/, звук докачивается и переживает сбой, флаги ленивые');
+console.log('SMOKE-WEB OK: титул не ждёт assets/, звук докачивается и переживает сбой, флаги ленивые, сайт устанавливается');

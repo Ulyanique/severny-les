@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "−34° · Северный лес",
+  "short_name": "−34°",
+  "description": "Зимнее ралли и спринт от первого лица из салона BMW",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020304",
+  "theme_color": "#020304",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

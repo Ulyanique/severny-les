@@ -12,6 +12,7 @@
     "build": "node scripts/build.mjs",
     "build:web": "node scripts/build.mjs --web",
     "check": "node scripts/check.mjs",
+    "icons": "node scripts/icons.mjs",
     "split": "node scripts/split-original.mjs",
     "smoke": "node scripts/smoke.mjs",
     "smoke:drive": "node scripts/smoke-drive.mjs",

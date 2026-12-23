@@ -57,6 +57,9 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.mp4': 'audio/mp4',
   '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.bin': 'application/octet-stream',
   '.md': 'text/markdown; charset=utf-8',
 };
@@ -85,7 +88,7 @@ const server = http.createServer((req, res) => {
   }
   const asset = files.get(pathname.slice(1));
   if (asset) {
-    res.writeHead(200, { 'content-type': MIME[path.extname(pathname)] || 'application/octet-stream', 'content-length': asset.data.length, 'cache-control': 'public, max-age=31536000, immutable' });
+    res.writeHead(200, { 'content-type': MIME[path.extname(pathname)] || 'application/octet-stream', 'content-length': asset.data.length, 'cache-control': pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-store' });
     return res.end(asset.data);
   }
   if (pathname.startsWith('/src/') || pathname.startsWith('/config/')) {

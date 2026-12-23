@@ -27,10 +27,18 @@ if (html === original) {
 
 // Веб-сборка — та же игра: возвращаем ассеты внутрь и получаем single-file.
 const web = buildWeb();
-let inlined = web.html;
-for (const [url, { inline }] of web.files) inlined = inlined.split(url).join(inline);
+let inlined = web.html.replace(web.webHead, '');
+for (const [url, { inline }] of web.files) if (inline !== null) inlined = inlined.split(url).join(inline);
 if (inlined !== html) fail('веб-сборка с возвращёнными внутрь ассетами не равна single-file');
 else ok(`веб-сборка == single-file: HTML ${web.html.length} chars + ${web.files.size} файлов в assets/`);
+
+// Манифест: иконки есть в сборке, PNG действительно заявленного размера.
+const manifest = JSON.parse(web.files.get('manifest.webmanifest').data);
+const pngSize = (data) => `${data.readUInt32BE(16)}x${data.readUInt32BE(20)}`;
+const badIcons = manifest.icons.filter(({ src, sizes, type }) =>
+  !web.files.has(src) || type === 'image/png' && pngSize(web.files.get(src).data) !== sizes);
+if (badIcons.length) fail(`манифест: неверные иконки ${JSON.stringify(badIcons)}`);
+else ok(`манифест: ${manifest.icons.length} иконки на месте, размеры верны`);
 
 // Синтаксис всех скриптов (не выполнение).
 const scripts = [...html.matchAll(/<script>(.*?)<\/script>/gs)].map((m) => m[1]);
@@ -68,7 +76,8 @@ const buildText = fs.readFileSync('scripts/build.mjs', 'utf8');
 const srcFiles = fs.readdirSync('src', { recursive: true })
   .filter((f) => fs.statSync('src/' + f).isFile())
   .map((f) => 'src/' + f.split('\\').join('/'));
-const orphans = srcFiles.filter((f) => !f.startsWith('src/assets/flags/') && !f.startsWith('src/shaders/') && !buildText.includes(f));
+const manifestIcons = JSON.parse(fs.readFileSync('src/assets/icons/manifest.webmanifest', 'utf8')).icons.map(({ src }) => 'src/assets/icons/' + src);
+const orphans = srcFiles.filter((f) => !manifestIcons.includes(f) && !f.startsWith('src/assets/flags/') && !f.startsWith('src/shaders/') && !buildText.includes(f));
 if (orphans.length) fail(`файлы в src/, не подключённые к сборке: ${orphans.join(', ')}`);
 else ok(`все ${srcFiles.length} файлов в src/ подключены к сборке`);
 

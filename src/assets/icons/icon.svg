@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Мастер иконки приложения. Знак целиком внутри безопасного круга maskable (r=205). PNG: npm run icons -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05080d"/><stop offset=".72" stop-color="#101a26"/><stop offset="1" stop-color="#18222d"/></linearGradient>
+    <radialGradient id="beam" cx="256" cy="418" r="250" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 209) scale(1 .5)"><stop offset="0" stop-color="#ffc489" stop-opacity=".85"/><stop offset=".45" stop-color="#ffb574" stop-opacity=".28"/><stop offset="1" stop-color="#ffb574" stop-opacity="0"/></radialGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8795a5"/><stop offset="1" stop-color="#36414e"/></linearGradient>
+    <path id="spruce" d="M0-150 26-96H13L40-52H20L54 0H-54L-20-52H-40L-13-96H-26Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h512v512H0z"/>
+  <g fill="#1d2b3a"><use href="#spruce" x="150" y="404"/><use href="#spruce" x="366" y="404"/><use href="#spruce" transform="translate(92 408) scale(1.3)"/><use href="#spruce" transform="translate(424 408) scale(1.3)"/></g>
+  <path fill="url(#snow)" d="M0 402q256-22 512 0v110H0z"/>
+  <path fill="#1c2530" d="M242 392h28l130 120H112z"/>
+  <path fill="url(#beam)" d="M0 250h512v262H0z"/>
+  <g fill="#04070b"><use href="#spruce" transform="translate(2 560) scale(2.5)"/><use href="#spruce" transform="translate(510 560) scale(2.5)"/></g>
+  <g fill="none" stroke="#f6f8fa" stroke-width="25" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 226) scale(.95) translate(-263 -236)">
+    <path d="M86 236h46M182 176A38 38 0 1 1 218 226 42 42 0 1 1 178 281M370 310V150L298 264h104"/>
+    <circle cx="424" cy="164" r="18" stroke="#ffb574" stroke-width="14"/>
+  </g>
+</svg>
