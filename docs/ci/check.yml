@@ -1,4 +1,4 @@
-# Обновлённый workflow: golden-тесты + smoke заезда и storage. Включает владелец репозитория:
+# Обновлённый workflow: golden-тесты + smoke заезда, storage и веб-версии. Включает владелец репозитория:
 #   cp docs/ci/check.yml .github/workflows/check.yml && git add .github && git commit -m "ci: golden и smoke-тесты" && git push
 # (У Arena-токена нет права workflows — пуш в .github/workflows GitHub отклоняет.)
 name: check
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: ['smoke', 'smoke:drive', 'smoke:storage']
+        script: ['smoke', 'smoke:drive', 'smoke:storage', 'smoke:web']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,4 +37,5 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
+      - run: npm run build:web
       - run: npm run ${{ matrix.script }}

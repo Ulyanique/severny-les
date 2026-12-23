@@ -16,17 +16,25 @@ Cloudflare Worker `minus34-records.minus34-rally.workers.dev`), 9 языков �
 npm install     # dev-зависимости (один раз)
 npm run dev     # dev-сервер на http://0.0.0.0:5173 — сборка в памяти + авто-перезагрузка при правках в src/
 npm run build   # собрать самодостаточный single-file dist/index.html
+npm run build:web  # веб-версия dist/web/: звук и флаги отдельными файлами, первая загрузка в 4,6 раза легче
 npm run check   # проверки: сборка == принятый эталон legacy/minus-34-baseline.html, синтаксис, id-разметка/JS/CSS, файлы-сироты
 npm test        # golden-тесты ES-модулей (физика, трасса, аудио, снег, …)
 npm run smoke          # титульный экран в headless Chromium: window.isReady, нет ошибок консоли
 npm run smoke:drive    # заезд: спринт едет, потеря WebGL-контекста ставит паузу и переживается
 npm run smoke:storage  # миграция старых ключей localStorage
+npm run smoke:web      # веб-версия: порядок загрузки, сбой звука, ленивые флаги (после build:web)
 ```
 
 `dist/index.html` — один файл на ~9.4 МБ, как раньше: его можно открыть напрямую,
-отдать на статический хостинг (для Vercel уже настроен `vercel.json`: build → `dist/`)
-или скинуть другу одним файлом. Отдельной загрузки ассетов страница не делает:
+отдать на статический хостинг
+или скинуть другу одним файлом. Этот файл ничего не загружает отдельно:
 звук, флаги стран, PCM-сэмплы и текстуры зашиваются при сборке.
+
+Для сайта — `dist/web/`: тот же код, но PCM и флаги лежат в `assets/` с хэшем
+содержимого в имени и кешируются навсегда. До титула скачивается 1,1 МБ вместо 5,2 МБ
+(gzip); звук докачивается в фоне, флаги — на экране выбора страны. Нужен
+HTTP-сервер: по `file://` браузер не даст загрузить звук. Vercel (`vercel.json`)
+и `npm run dev` используют эту версию.
 
 ## Структура
 
@@ -59,10 +67,10 @@ config/
   records-api.json          URL API рекордов (env RECORDS_API_URL переопределяет)
 
 scripts/
-  build.mjs                 сборка modules → dist/index.html (+ токены ассетов)
+  build.mjs                 сборка modules → dist/index.html, с --web → dist/web/
   dev.mjs                   dev-сервер с пересборкой и автоперезагрузкой
   check.mjs                 проверки (см. выше)
-  smoke*.mjs                браузерные тесты: титул, заезд, миграция storage
+  smoke*.mjs                браузерные тесты: титул, заезд, миграция storage, веб-версия
   golden-*.mjs              golden-тесты модулей из src/modules/
   split-original.mjs        одноразовая порезка legacy v93 на эти модули (провенанс)
 legacy/                     замороженные single-file снапшоты v42 / v44 / v93 (не редактировать)

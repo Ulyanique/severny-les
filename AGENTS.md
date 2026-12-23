@@ -10,10 +10,12 @@
 ```bash
 npm run dev        # dev-сервер 0.0.0.0:5173, пересборка по вотчеру, авто-reload, инлайн-sourcemap главного JS
 npm run build      # сборка dist/index.html из src/ (нужны devDeps: three, esbuild)
+npm run build:web  # dist/web/: index.html + assets/ с хэшами (Vercel и dev-сервер)
 npm run check      # проверки: сборка == эталон legacy/, синтаксис, id, CSS-селекторы, файлы-сироты
 npm run smoke      # браузерный smoke-тест титула (Sparticuz или playwright, см. ниже)
 npm run smoke:drive    # заезд + потеря/возврат WebGL-контекста (на 2 ядрах ~6 минут)
 npm run smoke:storage  # миграция localStorage
+npm run smoke:web      # веб-версия по HTTP (после build:web)
 npm test           # golden-тесты ES-модулей: геометрия ×2 + физика + аудио + ралли + снег + столбы + muxer + киноаудио + лампы + маркеры ×2 + камера + стекло + лес (scripts/golden-*.mjs)
 npm run format     # prettier для CSS в src/styles/ (меняет байты сборки — обновить эталон)
 ```
@@ -52,6 +54,10 @@ const browser = await puppeteer.launch({
 - Токены `__...__` внутри чанков build заменяет содержимым ассетов/конфига
   (PCM, радио-текстуры, Pioneer CSS/строки, флаги, глифы, URL API рекордов).
   Новый бинарный контент — всегда файлом в `src/assets/`, не строкой base64 в коде.
+- **Две сборки из одного кода.** PCM-токены и флаги — base64 в single-file и URL
+  `assets/<имя>.<хэш>` в веб-версии; `check` доказывает их равенство обратной
+  подстановкой. PCM доступен только асинхронно (`get*PCM()` возвращают Promise и могут
+  упасть): без слоёв ударов и щёток звук обязан работать, повтор — в `reset()`.
 - `config/records-api.json` — URL API рекордов (Cloudflare Worker);
   env `RECORDS_API_URL` переопределяет при сборке. `npm run dev` по умолчанию
   собирает с `off`: тестовые заезды не должны попадать в боевую таблицу.
@@ -66,4 +72,5 @@ const browser = await puppeteer.launch({
 - `legacy/` (v42/v44 снапшоты) и `src/game/vendor/` (генерируется из npm three)
   руками не редактировать.
 - Перед пушем: `npm run check && npm test && npm run smoke` — все зелёные; если трогали
-  цикл, рендер или ввод — ещё `npm run smoke:drive`, хранилище — `npm run smoke:storage`.
+  цикл, рендер или ввод — ещё `npm run smoke:drive`, хранилище — `npm run smoke:storage`,
+  звук или загрузку ассетов — `npm run build:web && npm run smoke:web`.

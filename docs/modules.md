@@ -87,7 +87,7 @@
 | `src/game/99-boot.js` | 62238–62239 | бутстрап: mountDrive() и закрытие IIFE |
 | `src/assets/radio/texture-chunks.json` | — | текстуры-материалы радио (14 слоёв, JSON), токен `__RADIO_TEXTURE_CHUNKS__` |
 | `src/assets/sound-loop.mp4` | — | зацикленный звук салона (data-URI в разметке) |
-| `src/assets/audio/wave-pcm.bin` | — | PCM-поток для `atob("__PCM_WAVE__")`, build кодирует в base64 |
+| `src/assets/audio/wave-pcm.bin` | — | PCM-поток, токен `__PCM_WAVE__`: base64 в single-file, файл в `assets/` в веб-версии |
 | `src/assets/audio/wiper-pcm.bin` | — | PCM-поток для `atob("__PCM_WIPER__")`, build кодирует в base64 |
 | `src/assets/audio/impact-pcm.bin` | — | PCM-поток для `atob("__PCM_IMPACT__")`, build кодирует в base64 |
 | `src/assets/audio/cabin-entry-pcm.bin` | — | PCM-поток для `atob("__PCM_CABIN_ENTRY__")`, build кодирует в base64 |
