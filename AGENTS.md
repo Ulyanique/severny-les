@@ -16,6 +16,9 @@ npm run smoke      # браузерный smoke-тест титула (Sparticuz
 npm run smoke:drive    # заезд + потеря/возврат WebGL-контекста (на 2 ядрах ~6 минут)
 npm run smoke:storage  # миграция localStorage
 npm run smoke:web      # веб-версия по HTTP (после build:web)
+npm run smoke:rally    # ралли и смена режима (10–15 минут, как и два следующих)
+npm run smoke:phone    # телефон: раскладка и касания
+npm run smoke:movie    # запись MP4; AAC в Chromium для тестов нет, звуковой кодер подменён
 npm test           # golden-тесты ES-модулей: геометрия ×2 + физика + аудио + ралли + снег + столбы + muxer + киноаудио + лампы + маркеры ×2 + камера + стекло + лес (scripts/golden-*.mjs)
 npm run format     # prettier для CSS в src/styles/ (меняет байты сборки — обновить эталон)
 ```
@@ -76,4 +79,5 @@ const browser = await puppeteer.launch({
   руками не редактировать.
 - Перед пушем: `npm run check && npm test && npm run smoke` — все зелёные; если трогали
   цикл, рендер или ввод — ещё `npm run smoke:drive`, хранилище — `npm run smoke:storage`,
-  звук или загрузку ассетов — `npm run build:web && npm run smoke:web`.
+  звук или загрузку ассетов — `npm run build:web && npm run smoke:web`,
+  ралли — `smoke:rally`, сенсор и вёрстку — `smoke:phone`, запись — `smoke:movie`.

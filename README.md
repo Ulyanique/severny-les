@@ -23,6 +23,9 @@ npm run smoke          # титульный экран в headless Chromium: win
 npm run smoke:drive    # заезд: спринт едет, потеря WebGL-контекста ставит паузу и переживается
 npm run smoke:storage  # миграция старых ключей localStorage
 npm run smoke:web      # веб-версия: порядок загрузки, сбой звука, ленивые флаги, установка (после build:web)
+npm run smoke:rally    # бесконечное ралли: трасса по ссылке, рекорд, смена режима на титуле
+npm run smoke:phone    # эмуляция телефона: раскладка на 7 экранах, езда касаниями, слайдер газа
+npm run smoke:movie    # запись заезда: обрыв экспорта, повтор, целый MP4
 npm run icons          # перерисовать PNG-иконки после правки src/assets/icons/*.svg
 ```
 
@@ -72,7 +75,8 @@ scripts/
   build.mjs                 сборка modules → dist/index.html, с --web → dist/web/
   dev.mjs                   dev-сервер с пересборкой и автоперезагрузкой
   check.mjs                 проверки (см. выше)
-  smoke*.mjs                браузерные тесты: титул, заезд, миграция storage, веб-версия
+  smoke*.mjs                браузерные тесты: титул, заезд, storage, веб-версия, ралли, телефон, MP4
+  smoke-page.mjs             общая обвязка для ралли, телефона и MP4
   golden-*.mjs              golden-тесты модулей из src/modules/
   split-original.mjs        одноразовая порезка legacy v93 на эти модули (провенанс)
 legacy/                     замороженные single-file снапшоты v42 / v44 / v93 (не редактировать)
@@ -104,7 +108,7 @@ JS ищет в DOM, действительно существует. После 
 smoke-тесты и примите новый эталон отдельным коммитом (см. AGENTS.md).
 
 Браузерные тесты берут Chromium из npm-пакета `@sparticuz/chromium`, системный Chrome
-не нужен. На программном рендере они идут минуты: `smoke:drive` дольше всех.
+не нужен. На программном рендере они идут минуты: `smoke:rally`, `smoke:phone` и `smoke:movie` — по 10–15 каждый.
 
 `npm run dev` собирает игру без онлайн-таблицы рекордов, чтобы тестовые заезды не
 попадали в боевую. Для работы с таблицей: `RECORDS_API_URL=https://… npm run dev`.
