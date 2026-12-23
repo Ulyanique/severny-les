@@ -16,6 +16,7 @@ npm run smoke      # браузерный smoke-тест титула (Sparticuz
 npm run smoke:drive    # заезд + потеря/возврат WebGL-контекста (на 2 ядрах ~6 минут)
 npm run smoke:storage  # миграция localStorage
 npm run smoke:web      # веб-версия по HTTP (после build:web)
+npm run smoke:offline  # игра без интернета и обновление версии (после build:web, ~12 минут)
 npm run smoke:rally    # ралли и смена режима (10–15 минут, как и два следующих)
 npm run smoke:phone    # телефон: раскладка и касания
 npm run smoke:movie    # запись MP4; AAC в Chromium для тестов нет, звуковой кодер подменён
@@ -64,6 +65,11 @@ const browser = await puppeteer.launch({
 - Иконки: мастера `src/assets/icons/icon.svg` и `favicon.svg`, PNG рендерит
   `npm run icons` и они хранятся в git. Манифест и PNG попадают только в веб-версию;
   `display` должен оставаться `standalone` — по нему `touch.js` узнаёт режим приложения.
+- Service worker (`src/web/sw.js`) есть только в `build:web`: страница всегда сначала из сети,
+  кеш — запасной; новая версия заменяет сохранённую только целиком и с верным хэшем.
+  Это защита от «застрявшей» старой версии, не менять на cache-first. Хостинг не должен
+  дописывать что-либо в `index.html`: хэш не сойдётся, и офлайн не обновится.
+  Dev-сервер собирает с `offline: false`.
 - `config/records-api.json` — URL API рекордов (Cloudflare Worker);
   env `RECORDS_API_URL` переопределяет при сборке. `npm run dev` по умолчанию
   собирает с `off`: тестовые заезды не должны попадать в боевую таблицу.
@@ -80,4 +86,5 @@ const browser = await puppeteer.launch({
 - Перед пушем: `npm run check && npm test && npm run smoke` — все зелёные; если трогали
   цикл, рендер или ввод — ещё `npm run smoke:drive`, хранилище — `npm run smoke:storage`,
   звук или загрузку ассетов — `npm run build:web && npm run smoke:web`,
+  `sw.js` — `npm run build:web && npm run smoke:offline`,
   ралли — `smoke:rally`, сенсор и вёрстку — `smoke:phone`, запись — `smoke:movie`.

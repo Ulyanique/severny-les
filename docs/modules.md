@@ -97,6 +97,7 @@
 | Файл | Что |
 |---|---|
 | `src/assets/flags/<CC>.webp` ×249 | флаги стран (flag-icons 7.9.0, 4:3 WebP); build вставляет base64 в объект `countryFlags` по коду страны |
+| `src/web/sw.js` | service worker веб-версии; токен `__OFFLINE__`: хэш страницы и список файлов `assets/` |
 | `src/assets/lantern-glyphs.json` | маски 36 фраз слов-фонарей (ключ — фраза); build генерирует switch |
 | `src/assets/pioneer-copy-rows.txt` | строки переводов Pioneer (9 языков, `|`-разделители); токен `__PIONEER_ROWS__` |
 | `config/records-api.json` | `apiBaseUrl` воркера рекордов; токен `__RECORDS_API_URL__` в online-board; env `RECORDS_API_URL` переопределяет |

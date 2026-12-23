@@ -23,14 +23,14 @@ jobs:
       - run: npm test
 
   # Игра в headless Chromium: титул, заезд с потерей WebGL-контекста, миграция storage,
-  # веб-версия, ралли, телефон, запись MP4.
+  # веб-версия, офлайн, ралли, телефон, запись MP4.
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        script: ['smoke', 'smoke:drive', 'smoke:storage', 'smoke:web', 'smoke:rally', 'smoke:phone', 'smoke:movie']
+        script: ['smoke', 'smoke:drive', 'smoke:storage', 'smoke:web', 'smoke:offline', 'smoke:rally', 'smoke:phone', 'smoke:movie']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
